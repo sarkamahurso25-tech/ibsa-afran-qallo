@@ -5555,5 +5555,286 @@
 })();
 </script>
 
+
+<script id="allSixPagesFullLangFixScript">
+(function () {
+  if (window.__ibsaAllSixPagesBound) return;
+  window.__ibsaAllSixPagesBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  const PAGE_MAP = {
+    EN: [
+      ["Liqii Haaraa Loginchuu (Birrii ykn Meeshaa)", "Add New Loan (Money or Item)"],
+      ["Liqii Haaraa Galchuu (Birrii ykn Meeshaa)", "Add New Loan (Money or Item)"],
+      ["Maallaqa", "Money"],
+      ["Yaada", "Note"],
+      ["WaliiLogina (ETB)", "Total (ETB)"],
+      ["Waliigala (ETB)", "Total (ETB)"],
+      ["Guyyaa", "Daily"],
+      ["Torban", "Weekly"],
+      ["Ji'a", "Monthly"],
+      ["Waggaa", "Yearly"],
+      ["Hunda (Hojjetaa)", "All (Staff)"],
+      ["Hunda", "All"],
+      ["Maxxansi (Print)", "Print"],
+      ["Admin (Waajjira Gidduu)", "Admin (Head Office)"],
+      ["Waajjira Gidduu", "Head Office"],
+      ["Reports Hojjettootaa (Adda Addaan)", "Staff Reports (Individual)"],
+      ["Suuraa", "Photo"],
+      ["Hojjetaa", "Staff"],
+      ["Location / Bakka", "Location"],
+      ["Meeshaa Barbaadamu (Yoo Stock Keessa Hin Jiraanne)", "Needed Item (If Not in Stock)"],
+      ["Item Name barbaaddu fi ibsa isaa asitti barreessi...", "Enter the needed item name and details here..."],
+      ["Chat — Bulchaa, Gurguraa & Maamila (Barreeffama, Suuraa, Viidiyoo, Faayila)", "Chat — Admin, Seller & Customer (Text, Photo, Video, File)"],
+      ["Baga nagaan dhuftan! Sales, Customer Order, fi Liqii asirratti wal-qunnamuu dandeessu.", "Welcome! You can connect here regarding Sales, Customer Order, and Loans."],
+      ["Ergaa Barreeffamaa", "Message"],
+      ["Suuraa / Viidiyoo / Faayila", "Photo / Video / File"],
+      ["Ergi", "Send"],
+      ["Maqaa Guutuu", "Full Name"],
+      ["Gahee Hojii", "Role"],
+      ["Stock Yeroo", "Periodic Stock"],
+      ["Deebisi (JSON)", "Restore (JSON)"],
+      ["Deebisi", "Restore"]
+    ],
+    OM: [
+      ["Add New Loan (Money or Item)", "Liqii Haaraa Galchuu (Birrii ykn Meeshaa)"],
+      ["Liqii Haaraa Loginchuu (Birrii ykn Meeshaa)", "Liqii Haaraa Galchuu (Birrii ykn Meeshaa)"],
+      ["Money", "Maallaqa"],
+      ["Note", "Yaada"],
+      ["Total (ETB)", "Waliigala (ETB)"],
+      ["WaliiLogina (ETB)", "Waliigala (ETB)"],
+      ["Daily", "Guyyaa"],
+      ["Weekly", "Torban"],
+      ["Monthly", "Ji'a"],
+      ["Yearly", "Waggaa"],
+      ["All (Staff)", "Hunda (Hojjetaa)"],
+      ["All", "Hunda"],
+      ["Print", "Maxxansi (Print)"],
+      ["Admin (Head Office)", "Admin (Waajjira Gidduu)"],
+      ["Head Office", "Waajjira Gidduu"],
+      ["Staff Reports (Individual)", "Reports Hojjettootaa (Adda Addaan)"],
+      ["Photo", "Suuraa"],
+      ["Staff", "Hojjetaa"],
+      ["Needed Item (If Not in Stock)", "Meeshaa Barbaadamu (Yoo Stock Keessa Hin Jiraanne)"],
+      ["Message", "Ergaa Barreeffamaa"],
+      ["Send", "Ergi"],
+      ["Full Name", "Maqaa Guutuu"],
+      ["Role", "Gahee Hojii"],
+      ["Periodic Stock", "Stock Yeroo"],
+      ["Restore (JSON)", "Deebisi (JSON)"],
+      ["Restore", "Deebisi"]
+    ],
+    AM: [
+      ["Liqii Haaraa Loginchuu (Birrii ykn Meeshaa)", "አዲስ ብድር ያስገቡ (ገንዘብ ወይም እቃ)"],
+      ["Add New Loan (Money or Item)", "አዲስ ብድር ያስገቡ (ገንዘብ ወይም እቃ)"],
+      ["Maallaqa", "ገንዘብ"],
+      ["Money", "ገንዘብ"],
+      ["Yaada", "ማስታወሻ"],
+      ["Note", "ማስታወሻ"],
+      ["WaliiLogina (ETB)", "ድምር (ETB)"],
+      ["Total (ETB)", "ድምር (ETB)"],
+      ["Guyyaa", "ዕለታዊ"],
+      ["Daily", "ዕለታዊ"],
+      ["Torban", "ሳምንታዊ"],
+      ["Weekly", "ሳምንታዊ"],
+      ["Ji'a", "ወርሃዊ"],
+      ["Monthly", "ወርሃዊ"],
+      ["Waggaa", "ዓመታዊ"],
+      ["Yearly", "ዓመታዊ"],
+      ["Hunda (Hojjetaa)", "ሁሉም (ሰራተኛ)"],
+      ["All (Staff)", "ሁሉም (ሰራተኛ)"],
+      ["Hunda", "ሁሉም"],
+      ["All", "ሁሉም"],
+      ["Maxxansi (Print)", "አትም (Print)"],
+      ["Print", "አትም (Print)"],
+      ["Admin (Waajjira Gidduu)", "አስተዳዳሪ (ዋና ቢሮ)"],
+      ["Waajjira Gidduu", "ዋና ቢሮ"],
+      ["Reports Hojjettootaa (Adda Addaan)", "የሰራተኞች ሪፖርት (በተናጠል)"],
+      ["Staff Reports (Individual)", "የሰራተኞች ሪፖርት (በተናጠል)"],
+      ["Suuraa", "ፎቶ"],
+      ["Photo", "ፎቶ"],
+      ["Hojjetaa", "ሰራተኛ"],
+      ["Staff", "ሰራተኛ"],
+      ["Location / Bakka", "ቦታ"],
+      ["Meeshaa Barbaadamu (Yoo Stock Keessa Hin Jiraanne)", "የሚፈለግ እቃ (በክምችት ከሌለ)"],
+      ["Needed Item (If Not in Stock)", "የሚፈለግ እቃ (በክምችት ከሌለ)"],
+      ["Chat — Bulchaa, Gurguraa & Maamila (Barreeffama, Suuraa, Viidiyoo, Faayila)", "ውይይት — አስተዳዳሪ፣ ሻጭ እና ደንበኛ (ጽሑፍ፣ ፎቶ፣ ቪዲዮ፣ ፋይል)"],
+      ["Chat — Admin, Seller & Customer (Text, Photo, Video, File)", "ውይይት — አስተዳዳሪ፣ ሻጭ እና ደንበኛ (ጽሑፍ፣ ፎቶ፣ ቪዲዮ፣ ፋይል)"],
+      ["Ergaa Barreeffamaa", "መልዕክት"],
+      ["Message", "መልዕክት"],
+      ["Suuraa / Viidiyoo / Faayila", "ፎቶ / ቪዲዮ / ፋይል"],
+      ["Ergi", "ላክ"],
+      ["Send", "ላክ"],
+      ["Maqaa Guutuu", "ሙሉ ስም"],
+      ["Full Name", "ሙሉ ስም"],
+      ["Gahee Hojii", "የስራ ድርሻ"],
+      ["Role", "የስራ ድርሻ"],
+      ["Stock Yeroo", "ወቅታዊ ክምችት"],
+      ["Periodic Stock", "ወቅታዊ ክምችት"],
+      ["Deebisi (JSON)", "መልስ (JSON)"],
+      ["Restore (JSON)", "መልስ (JSON)"],
+      ["Deebisi", "መልስ"],
+      ["Restore", "መልስ"]
+    ],
+    SO: [
+      ["Liqii Haaraa Loginchuu (Birrii ykn Meeshaa)", "Ku Dar Deyn Cusub (Lacag ama Alaab)"],
+      ["Add New Loan (Money or Item)", "Ku Dar Deyn Cusub (Lacag ama Alaab)"],
+      ["Maallaqa", "Lacag"],
+      ["Money", "Lacag"],
+      ["Yaada", "Xusuus"],
+      ["Note", "Xusuus"],
+      ["WaliiLogina (ETB)", "Wadar (ETB)"],
+      ["Total (ETB)", "Wadar (ETB)"],
+      ["Guyyaa", "Maalinle"],
+      ["Daily", "Maalinle"],
+      ["Torban", "Toddobaadle"],
+      ["Weekly", "Toddobaadle"],
+      ["Ji'a", "Bille"],
+      ["Monthly", "Bille"],
+      ["Waggaa", "Sannadle"],
+      ["Yearly", "Sannadle"],
+      ["Hunda (Hojjetaa)", "Dhammaan (Shaqaale)"],
+      ["All (Staff)", "Dhammaan (Shaqaale)"],
+      ["Hunda", "Dhammaan"],
+      ["All", "Dhammaan"],
+      ["Maxxansi (Print)", "Daabac (Print)"],
+      ["Print", "Daabac (Print)"],
+      ["Admin (Waajjira Gidduu)", "Maamule (Xafiiska Dhexe)"],
+      ["Waajjira Gidduu", "Xafiiska Dhexe"],
+      ["Reports Hojjettootaa (Adda Addaan)", "Warbixinnada Shaqaalaha (Mid Mid)"],
+      ["Staff Reports (Individual)", "Warbixinnada Shaqaalaha (Mid Mid)"],
+      ["Suuraa", "Sawir"],
+      ["Photo", "Sawir"],
+      ["Hojjetaa", "Shaqaale"],
+      ["Staff", "Shaqaale"],
+      ["Location / Bakka", "Goobta"],
+      ["Meeshaa Barbaadamu (Yoo Stock Keessa Hin Jiraanne)", "Alaabta Loo Baahan Yahay (Haddii Kaydka Aanay Ku Jirin)"],
+      ["Needed Item (If Not in Stock)", "Alaabta Loo Baahan Yahay (Haddii Kaydka Aanay Ku Jirin)"],
+      ["Chat — Bulchaa, Gurguraa & Maamila (Barreeffama, Suuraa, Viidiyoo, Faayila)", "Sheeko — Maamule, Iibiye & Macmiil (Qoraal, Sawir, Muuqaal, Fayl)"],
+      ["Chat — Admin, Seller & Customer (Text, Photo, Video, File)", "Sheeko — Maamule, Iibiye & Macmiil (Qoraal, Sawir, Muuqaal, Fayl)"],
+      ["Ergaa Barreeffamaa", "Fariin"],
+      ["Message", "Fariin"],
+      ["Suuraa / Viidiyoo / Faayila", "Sawir / Muuqaal / Fayl"],
+      ["Ergi", "Dir"],
+      ["Send", "Dir"],
+      ["Maqaa Guutuu", "Magaca Oo Buuxa"],
+      ["Full Name", "Magaca Oo Buuxa"],
+      ["Gahee Hojii", "Doorka Shaqada"],
+      ["Role", "Doorka Shaqada"],
+      ["Stock Yeroo", "Kayd Xilliyeed"],
+      ["Periodic Stock", "Kayd Xilliyeed"],
+      ["Deebisi (JSON)", "Soo Celi (JSON)"],
+      ["Restore (JSON)", "Soo Celi (JSON)"],
+      ["Deebisi", "Soo Celi"],
+      ["Restore", "Soo Celi"]
+    ]
+  };
+
+  function getActiveLangCode() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  let busy = false;
+  function applyAllPagesLanguage() {
+    if (busy) return;
+    const lang = getActiveLangCode();
+    if (!lang || !PAGE_MAP[lang]) return;
+    busy = true;
+    try {
+      const pairs = PAGE_MAP[lang];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node || !node.parentElement) return NodeFilter.FILTER_REJECT;
+          const tag = node.parentElement.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
+          const t = (node.nodeValue || "").trim();
+          if (!t || t.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      nodes.forEach((tn) => {
+        let s = tn.nodeValue || "";
+        for (const [src, dst] of pairs) {
+          if (s.includes(src)) {
+            s = s.split(src).join(dst);
+          }
+        }
+        if (s !== tn.nodeValue) tn.nodeValue = s;
+      });
+
+      document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach((el) => {
+        let ph = el.getAttribute("placeholder") || "";
+        for (const [src, dst] of pairs) {
+          if (ph.includes(src)) {
+            ph = ph.split(src).join(dst);
+          }
+        }
+        if (ph !== (el.getAttribute("placeholder") || "")) {
+          el.setAttribute("placeholder", ph);
+        }
+      });
+
+      document.querySelectorAll('input[type="text"], input:not([type])').forEach((inp) => {
+        if (inp.type === "password" || inp.type === "number" || inp.type === "hidden") return;
+        const cur = (inp.value || "").trim();
+        if (!cur) return;
+        for (const [src, dst] of pairs) {
+          if (cur === src) {
+            inp.value = dst;
+            break;
+          }
+        }
+      });
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(applyAllPagesLanguage, 40);
+      setTimeout(applyAllPagesLanguage, 220);
+      setTimeout(applyAllPagesLanguage, 650);
+    }
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(applyAllPagesLanguage, 80);
+    setTimeout(applyAllPagesLanguage, 350);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      applyAllPagesLanguage();
+      setTimeout(applyAllPagesLanguage, 250);
+      setTimeout(applyAllPagesLanguage, 800);
+    });
+  } else {
+    applyAllPagesLanguage();
+    setTimeout(applyAllPagesLanguage, 250);
+    setTimeout(applyAllPagesLanguage, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
