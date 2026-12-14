@@ -5899,5 +5899,164 @@
 })();
 </script>
 
+
+<script id="loansRepayCleanLangScript">
+(function () {
+  if (window.__ibsaLoansRepayCleanBound) return;
+  window.__ibsaLoansRepayCleanBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  const LOANS_MAP = {
+    EN: [
+      ["Deebii Liqii Loginchuu", "Record Loan Repayment"],
+      ["Deebii Liqii Galchuu", "Record Loan Repayment"],
+      ["Maamila Waliigalaa", "General Customer"],
+      ["Customer Waliigalaa", "General Customer"],
+      ["Hafe WaliiLogina", "Remaining Balance"],
+      ["Hafe Waliigalaa", "Remaining Balance"],
+      ["Hafe Waliig", "Remaining"],
+      ["Hafe", "Remaining"],
+      ["WaliiLogina (ETB)", "Total (ETB)"],
+      ["WaliiLogina", "Total"],
+      ["Deebii Liqii Loginch", "Repayment"],
+      ["Deebii Liqii", "Repayment"],
+      ["Login & Registration • Order Items from your Location & Chat", "Loans & Repayments"]
+    ],
+    OM: [
+      ["Record Loan Repayment", "Deebii Liqii Galchuu"],
+      ["Deebii Liqii Loginchuu", "Deebii Liqii Galchuu"],
+      ["General Customer", "Maamila Waliigalaa"],
+      ["Customer Waliigalaa", "Maamila Waliigalaa"],
+      ["Remaining Balance", "Hafe Waliigalaa"],
+      ["Hafe WaliiLogina", "Hafe Waliigalaa"],
+      ["WaliiLogina (ETB)", "Waliigala (ETB)"],
+      ["WaliiLogina", "Waliigala"],
+      ["Deebii Liqii Loginch", "Deebii Liqii"],
+      ["Login & Registration • Order Items from your Location & Chat", "Liqii fi Deebii"]
+    ],
+    AM: [
+      ["Deebii Liqii Loginchuu", "የብድር ክፍያ ይመዝግቡ"],
+      ["Deebii Liqii Galchuu", "የብድር ክፍያ ይመዝግቡ"],
+      ["Record Loan Repayment", "የብድር ክፍያ ይመዝግቡ"],
+      ["Maamila Waliigalaa", "አጠቃላይ ደንበኛ"],
+      ["General Customer", "አጠቃላይ ደንበኛ"],
+      ["Customer Waliigalaa", "አጠቃላይ ደንበኛ"],
+      ["Hafe WaliiLogina", "ቀሪ ሂሳብ"],
+      ["Remaining Balance", "ቀሪ ሂሳብ"],
+      ["WaliiLogina (ETB)", "ድምር (ETB)"],
+      ["WaliiLogina", "ድምር"],
+      ["Deebii Liqii Loginch", "ክፍያ"],
+      ["Login & Registration • Order Items from your Location & Chat", "ብድር እና ክፍያ"]
+    ],
+    SO: [
+      ["Deebii Liqii Loginchuu", "Diiwaangeli Bixin Deyn"],
+      ["Deebii Liqii Galchuu", "Diiwaangeli Bixin Deyn"],
+      ["Record Loan Repayment", "Diiwaangeli Bixin Deyn"],
+      ["Maamila Waliigalaa", "Macmiil Guud"],
+      ["General Customer", "Macmiil Guud"],
+      ["Customer Waliigalaa", "Macmiil Guud"],
+      ["Hafe WaliiLogina", "Haraaga Hadhay"],
+      ["Remaining Balance", "Haraaga Hadhay"],
+      ["WaliiLogina (ETB)", "Wadar (ETB)"],
+      ["WaliiLogina", "Wadar"],
+      ["Deebii Liqii Loginch", "Bixin"],
+      ["Login & Registration • Order Items from your Location & Chat", "Deynta & Bixinta"]
+    ]
+  };
+
+  function resolveLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  let busy = false;
+  function cleanLoansAndRepay() {
+    if (busy) return;
+    const lang = resolveLang();
+    if (!lang || !LOANS_MAP[lang]) return;
+    busy = true;
+    try {
+      const pairs = LOANS_MAP[lang];
+
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node || !node.parentElement) return NodeFilter.FILTER_REJECT;
+          const tag = node.parentElement.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE") return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
+          const t = (node.nodeValue || "").trim();
+          if (!t || t.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      nodes.forEach((tn) => {
+        let s = tn.nodeValue || "";
+        for (const [src, dst] of pairs) {
+          if (s.includes(src)) {
+            s = s.split(src).join(dst);
+          }
+        }
+        if (s !== tn.nodeValue) tn.nodeValue = s;
+      });
+
+      document.querySelectorAll('input[type="text"], input:not([type])').forEach((inp) => {
+        if (inp.type === "password" || inp.type === "number" || inp.type === "hidden") return;
+        let cur = inp.value || "";
+        for (const [src, dst] of pairs) {
+          if (cur.includes(src)) {
+            cur = cur.split(src).join(dst);
+          }
+        }
+        if (cur !== (inp.value || "")) inp.value = cur;
+      });
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(cleanLoansAndRepay, 40);
+      setTimeout(cleanLoansAndRepay, 220);
+      setTimeout(cleanLoansAndRepay, 650);
+    }
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(cleanLoansAndRepay, 80);
+    setTimeout(cleanLoansAndRepay, 350);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      cleanLoansAndRepay();
+      setTimeout(cleanLoansAndRepay, 250);
+      setTimeout(cleanLoansAndRepay, 800);
+    });
+  } else {
+    cleanLoansAndRepay();
+    setTimeout(cleanLoansAndRepay, 250);
+    setTimeout(cleanLoansAndRepay, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
