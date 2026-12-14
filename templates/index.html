@@ -4291,103 +4291,68 @@
 
 
 
+
+
+
 <script id="ibsaGlobalLangLockScript">
 (function () {
-  if (window.__ibsaCleanSingleLangBound) return;
-  window.__ibsaCleanSingleLangBound = true;
+  if (window.__ibsaPureLangEngineBound) return;
+  window.__ibsaPureLangEngineBound = true;
 
   const LANG_KEY = "ibsa_chosen_lang_only";
 
-  // Phrase & word replacements from OM / EN into target language (AM, SO, EN, OM)
-  const PHRASES = {
-    AM: [
-      ["Seensa & Galmee", "መግቢያ እና ምዝገባ"],
-      ["Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "ካሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ"],
-      ["Iddoo jirtanii meeshaa ajajadhaa", "ካሉበት ቦታ እቃ ይዘዙ"],
-      ["Haasaa godhaa", "ውይይት ያድርጉ"],
-      ["Seeni ->", "ይግቡ ->"],
-      ["Seeni", "ይግቡ"],
-      ["Dukkana", "መደብር"],
-      ["GPS: Ifa", "GPS: ግልጽ"],
-      ["GPS Bani", "GPS ክፈት"],
-      ["Google Earth", "Google Earth"],
-      ["Herrega", "ሂሳብ"],
-      ["Guyyaa", "ቀን"],
-      ["Gabaasa", "ሪፖርት"],
-      ["Haasaa", "ውይይት"],
-      ["Bulchiinsa", "አስተዳዳሪ"],
-      ["Meeshaalee", "እቃዎች"],
-      ["Kuusaa", "ክምችት"],
-      ["Gurgurtaa", "ሽያጭ"],
-      ["Ergi", "ላክ"],
-      ["Suuraa", "ፎቶ"],
-      ["Dashboard", "ዳሽቦርድ"],
-      ["Items", "እቃዎች"],
-      ["Stock", "ክምችት"],
-      ["Sales", "ሽያጭ"],
-      ["Sale", "ሽያጭ"],
-      ["Credits", "ብድር"],
-      ["Chat", "ውይይት"],
-      ["Reports", "ሪፖርት"],
-      ["Report", "ሪፖርት"],
-      ["Admin", "አስተዳዳሪ"]
-    ],
-    SO: [
-      ["Seensa & Galmee", "Hordhac & Diiwaangelin"],
-      ["Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Meel kasta aad joogto alaab dalbo & Sheekayso"],
-      ["Iddoo jirtanii meeshaa ajajadhaa", "Meel kasta aad joogto alaab dalbo"],
-      ["Haasaa godhaa", "Sheekayso"],
-      ["Seeni ->", "Gal ->"],
-      ["Seeni", "Gal"],
-      ["Dukkana", "Dukaan"],
-      ["GPS: Ifa", "GPS: Cad"],
-      ["GPS Bani", "Fur GPS"],
-      ["Google Earth", "Google Earth"],
-      ["Herrega", "Xisaab"],
-      ["Guyyaa", "Maalin"],
-      ["Gabaasa", "Warbixin"],
-      ["Haasaa", "Sheeko"],
-      ["Bulchiinsa", "Maamule"],
-      ["Meeshaalee", "Alaabta"],
-      ["Kuusaa", "Kaydka"],
-      ["Gurgurtaa", "Iibka"],
-      ["Ergi", "Dir"],
-      ["Suuraa", "Sawir"],
-      ["Dashboard", "Dashboard"],
-      ["Items", "Alaabta"],
-      ["Stock", "Kaydka"],
-      ["Sales", "Iibka"],
-      ["Sale", "Iibka"],
-      ["Credits", "Amaahda"],
-      ["Chat", "Sheeko"],
-      ["Reports", "Warbixin"],
-      ["Report", "Warbixin"],
-      ["Admin", "Maamule"]
-    ],
-    EN: [
-      ["Seensa & Galmee", "Intro & Registration"],
-      ["Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Order items from anywhere & Chat"],
-      ["Iddoo jirtanii meeshaa ajajadhaa", "Order items from anywhere"],
-      ["Haasaa godhaa", "Chat"],
-      ["Seeni ->", "Enter ->"],
-      ["Seeni", "Enter"],
-      ["Dukkana", "Shop"],
-      ["GPS: Ifa", "GPS: Active"],
-      ["GPS Bani", "Open GPS"],
-      ["Google Earth", "Google Earth"],
-      ["Herrega", "Account"],
-      ["Guyyaa", "Day"],
-      ["Gabaasa", "Report"],
-      ["Haasaa", "Chat"],
-      ["Bulchiinsa", "Admin"],
-      ["Meeshaalee", "Items"],
-      ["Kuusaa", "Stock"],
-      ["Gurgurtaa", "Sales"],
-      ["Ergi", "Send"],
-      ["Suuraa", "Photo"]
-    ],
-    OM: []
-  };
+  // Canonical concept table across OM, AM, SO, EN (no cross-translation bugs)
+  const CONCEPTS = [
+    ["መግቢያ እና ምዝገባ", "Seensa & Galmee", "Hordhac & Diiwaangelin", "Login & Registration"],
+    ["Seensa & Galmee", "Seensa & Galmee", "Hordhac & Diiwaangelin", "Login & Registration"],
+    ["ካሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ", "Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Meel kasta aad joogto alaab dalbo & Sheekayso", "Order items from anywhere & Chat"],
+    ["Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Meel kasta aad joogto alaab dalbo & Sheekayso", "Order items from anywhere & Chat"],
+    ["ይግቡ", "Seeni", "Gal", "Login"],
+    ["Seeni", "Seeni", "Gal", "Login"],
+    ["መደብር", "Dukkana", "Dukaan", "Shop"],
+    ["Dukkana", "Dukkana", "Dukaan", "Shop"],
+    ["GPS: ግልጽ", "GPS: Ifa", "GPS: Cad", "GPS: Active"],
+    ["GPS: Ifa", "GPS: Ifa", "GPS: Cad", "GPS: Active"],
+    ["GPS ክፈት", "GPS Bani", "Fur GPS", "Open GPS"],
+    ["GPS Bani", "GPS Bani", "Fur GPS", "Open GPS"],
+    ["ሂሳብ", "Herrega", "Xisaab", "Account"],
+    ["Herrega", "Herrega", "Xisaab", "Account"],
+    ["የተጠቃሚ ስም", "Maqaa Fayyadamaa", "Magaca Isticmaalaha", "Username"],
+    ["Maqaa Fayyadamaa", "Maqaa Fayyadamaa", "Magaca Isticmaalaha", "Username"],
+    ["የይለፍ ቃል", "Jecha Darbii", "Furaha Sirta", "Password"],
+    ["Jecha Darbii", "Jecha Darbii", "Furaha Sirta", "Password"],
+    ["ደንበኛ", "Maamilaa", "Macmiil", "Customer"],
+    ["Maamilaa", "Maamilaa", "Macmiil", "Customer"],
+    ["Maamila", "Maamila", "Macmiil", "Customer"],
+    ["ስልክ", "Bilbila", "Telefoon", "Phone"],
+    ["Bilbila", "Bilbila", "Telefoon", "Phone"],
+    ["አድራሻ / ቦታ", "Iddoo Geessisuu", "Goobta Gaynta", "Delivery Location"],
+    ["Iddoo Geessisuu", "Iddoo Geessisuu", "Goobta Gaynta", "Delivery Location"],
+    ["ዳሽቦርድ", "Dashboard", "Dashboard", "Dashboard"],
+    ["Dashboard", "Dashboard", "Dashboard", "Dashboard"],
+    ["እቃዎች", "Meeshaalee", "Alaabta", "Items"],
+    ["Meeshaalee", "Meeshaalee", "Alaabta", "Items"],
+    ["ክምችት", "Kuusaa", "Kaydka", "Stock"],
+    ["Kuusaa", "Kuusaa", "Kaydka", "Stock"],
+    ["ሽያጭ", "Gurgurtaa", "Iibka", "Sales"],
+    ["Gurgurtaa", "Gurgurtaa", "Iibka", "Sales"],
+    ["ብድር", "Liqii", "Amaahda", "Credits"],
+    ["Liqii", "Liqii", "Amaahda", "Credits"],
+    ["ውይይት", "Haasaa", "Sheeko", "Chat"],
+    ["Haasaa", "Haasaa", "Sheeko", "Chat"],
+    ["ሪፖርት", "Gabaasa", "Warbixin", "Report"],
+    ["Gabaasa", "Gabaasa", "Warbixin", "Report"],
+    ["አስተዳዳሪ", "Bulchiinsa", "Maamule", "Admin"],
+    ["Bulchiinsa", "Bulchiinsa", "Maamule", "Admin"],
+    ["ቀን", "Guyyaa", "Maalin", "Day"],
+    ["Guyyaa", "Guyyaa", "Maalin", "Day"],
+    ["ላክ", "Ergi", "Dir", "Send"],
+    ["Ergi", "Ergi", "Dir", "Send"],
+    ["ፎቶ", "Suuraa", "Sawir", "Photo"],
+    ["Suuraa", "Suuraa", "Sawir", "Photo"]
+  ];
+
+  const LANG_IDX = { AM: 0, OM: 1, SO: 2, EN: 3 };
 
   function normLang(raw) {
     const v = String(raw || "").trim().toUpperCase();
@@ -4407,28 +4372,35 @@
     return "OM";
   }
 
-  function translateString(str, pairs) {
-    let out = str;
-    for (let i = 0; i < pairs.length; i++) {
-      const src = pairs[i][0];
-      const dst = pairs[i][1];
-      if (src && out.includes(src)) {
-        out = out.split(src).join(dst);
+  // Single-pass token/phrase replacement so translated strings are never re-matched
+  function translateOnce(inputStr, targetCode) {
+    const targetIdx = LANG_IDX[normLang(targetCode)];
+    if (targetIdx == null || !inputStr) return inputStr;
+
+    let result = inputStr;
+    for (let i = 0; i < CONCEPTS.length; i++) {
+      const row = CONCEPTS[i];
+      const desired = row[targetIdx];
+      for (let j = 0; j < row.length; j++) {
+        if (j === targetIdx) continue;
+        const variant = row[j];
+        if (!variant || variant === desired) continue;
+        if (result.includes(variant)) {
+          result = result.split(variant).join(desired);
+        }
       }
     }
-    return out;
+    return result;
   }
 
-  function applyCleanLanguage(code) {
+  function applyPureLanguage(code) {
     const clean = normLang(code);
     try { localStorage.setItem(LANG_KEY, clean); } catch (e) {}
 
-    // Remove duplicate injected bar if present so only the native selector remains
     const dupBar = document.getElementById("ibsaGlobalLangBar");
     if (dupBar) dupBar.remove();
 
-    const pairs = PHRASES[clean] || [];
-    if (pairs.length > 0 && document.body) {
+    if (document.body) {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
       let node;
       while ((node = walker.nextNode())) {
@@ -4438,7 +4410,7 @@
         if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") continue;
         const cur = node.nodeValue || "";
         if (!cur.trim()) continue;
-        const next = translateString(cur, pairs);
+        const next = translateOnce(cur, clean);
         if (next !== cur) {
           node.nodeValue = next;
         }
@@ -4447,18 +4419,17 @@
       document.querySelectorAll("[placeholder], [title]").forEach((el) => {
         if (el.hasAttribute("placeholder")) {
           const ph = el.getAttribute("placeholder") || "";
-          const nph = translateString(ph, pairs);
+          const nph = translateOnce(ph, clean);
           if (nph !== ph) el.setAttribute("placeholder", nph);
         }
         if (el.hasAttribute("title")) {
           const ti = el.getAttribute("title") || "";
-          const nti = translateString(ti, pairs);
+          const nti = translateOnce(ti, clean);
           if (nti !== ti) el.setAttribute("title", nti);
         }
       });
     }
 
-    // Keep all language dropdowns synced to the chosen language
     document.querySelectorAll("select").forEach((sel) => {
       const opts = Array.from(sel.options || []);
       const match = opts.find((o) => normLang(o.value || o.textContent) === clean);
@@ -4472,12 +4443,12 @@
     const el = e.target;
     if (!el || el.tagName !== "SELECT") return;
     const optsText = Array.from(el.options || []).map((o) => (o.value || "") + " " + (o.textContent || "")).join(" ").toUpperCase();
-    const looksLikeLangSelect =
+    const isLangSel =
       el.id === "ibsaCoverLangSel" ||
       (el.name || "").toLowerCase().includes("lang") ||
       (optsText.includes("OM") && optsText.includes("AM") && optsText.includes("EN"));
 
-    if (looksLikeLangSelect) {
+    if (isLangSel) {
       const chosen = normLang(el.value);
       try { localStorage.setItem(LANG_KEY, chosen); } catch (err) {}
       try {
@@ -4488,7 +4459,7 @@
           return;
         }
       } catch (err) {}
-      applyCleanLanguage(chosen);
+      applyPureLanguage(chosen);
     }
   }, true);
 
@@ -4509,12 +4480,12 @@
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
-      applyCleanLanguage(getActiveLang());
-      setTimeout(function () { applyCleanLanguage(getActiveLang()); }, 250);
+      applyPureLanguage(getActiveLang());
+      setTimeout(function () { applyPureLanguage(getActiveLang()); }, 200);
     });
   } else {
-    applyCleanLanguage(getActiveLang());
-    setTimeout(function () { applyCleanLanguage(getActiveLang()); }, 250);
+    applyPureLanguage(getActiveLang());
+    setTimeout(function () { applyPureLanguage(getActiveLang()); }, 200);
   }
 })();
 </script>
