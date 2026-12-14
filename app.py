@@ -1858,6 +1858,9 @@ def api_staff_register():
 @app.route("/api/items/media", methods=["GET", "POST"])
 def api_items_media():
     try:
+        from flask import request, jsonify
+        if request.method == "GET":
+            return jsonify({"ok": True, "mapping": {}}), 200
         import os, json, re, base64
         from datetime import datetime
         from flask import request, jsonify
@@ -2157,6 +2160,24 @@ def api_credits_ledger():
         }), 200
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 200
+
+
+@app.route("/api/items/media/status", methods=["GET"])
+def api_items_media_status():
+    import os, json
+    from flask import jsonify
+    data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+    media_json = os.path.join(data_dir, "item_media_map.json")
+    mapping = {}
+    if os.path.exists(media_json):
+        try:
+            with open(media_json, "r", encoding="utf-8") as mf:
+                d = json.load(mf)
+                if isinstance(d, dict):
+                    mapping = d
+        except Exception:
+            mapping = {}
+    return jsonify({"ok": True, "mapping": mapping}), 200
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
