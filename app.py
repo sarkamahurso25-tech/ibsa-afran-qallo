@@ -1854,6 +1854,154 @@ def api_staff_register():
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
 
+
+@app.route("/api/items/media", methods=["GET", "POST"])
+def api_items_media():
+    try:
+        import os, json, re, base64
+        from datetime import datetime
+        from flask import request, jsonify
+
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+        os.makedirs(data_dir, exist_ok=True)
+        media_json = os.path.join(data_dir, "item_media_map.json")
+        img_dir = os.path.join(data_dir, "item_photos")
+        os.makedirs(img_dir, exist_ok=True)
+
+        mapping = {}
+        if os.path.exists(media_json):
+            try:
+                with open(media_json, "r", encoding="utf-8") as mf:
+                    loaded = json.load(mf)
+                    if isinstance(loaded, dict):
+                        mapping = loaded
+            except Exception:
+                mapping = {}
+
+        if request.method == "POST":
+            body = request.get_json(silent=True) or {}
+            key = str(body.get("key") or body.get("name") or body.get("code") or "").strip().lower()
+            raw_img = str(body.get("image_url") or body.get("photo") or "").strip()
+            if not key or not raw_img:
+                return jsonify({"ok": False, "error": "key and image_url are required"}), 400
+
+            stored_url = raw_img
+            if raw_img.startswith("data:image/"):
+                m = re.match(r"^data:image/(png|jpe?g|webp|gif);base64,(.+)$", raw_img, re.DOTALL | re.IGNORECASE)
+                if m:
+                    ext = "jpg" if m.group(1).lower() in ("jpg", "jpeg") else m.group(1).lower()
+                    fname = f"item_{int(datetime.utcnow().timestamp() * 1000)}.{ext}"
+                    fpath = os.path.join(img_dir, fname)
+                    try:
+                        with open(fpath, "wb") as out_f:
+                            out_f.write(base64.b64decode(m.group(2)))
+                        stored_url = f"/item-photo/{fname}"
+                    except Exception:
+                        stored_url = raw_img[:180000]
+
+            mapping[key] = {
+                "name": str(body.get("name") or key).strip(),
+                "code": str(body.get("code") or "").strip(),
+                "image_url": stored_url,
+                "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            }
+            with open(media_json, "w", encoding="utf-8") as mf:
+                json.dump(mapping, mf, ensure_ascii=False, indent=2)
+
+            return jsonify({"ok": True, "item": mapping[key], "mapping": mapping})
+
+        return jsonify({"ok": True, "mapping": mapping})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route("/item-photo/<path:filename>")
+def serve_item_photo(filename):
+    import os
+    from flask import send_from_directory, abort
+    data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+    img_dir = os.path.join(data_dir, "item_photos")
+    safe_name = os.path.basename(filename)
+    full_path = os.path.join(img_dir, safe_name)
+    if not os.path.isfile(full_path):
+        abort(404)
+    return send_from_directory(img_dir, safe_name)
+
+
+@app.route("/api/customer/media", methods=["GET", "POST"])
+def api_customer_media():
+    try:
+        import os, json, re, base64
+        from datetime import datetime
+        from flask import request, jsonify
+
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+        os.makedirs(data_dir, exist_ok=True)
+        cust_json = os.path.join(data_dir, "customer_photos.json")
+        cust_dir = os.path.join(data_dir, "customer_photos")
+        os.makedirs(cust_dir, exist_ok=True)
+
+        gallery = []
+        if os.path.exists(cust_json):
+            try:
+                with open(cust_json, "r", encoding="utf-8") as cf:
+                    loaded = json.load(cf)
+                    if isinstance(loaded, list):
+                        gallery = loaded
+            except Exception:
+                gallery = []
+
+        if request.method == "POST":
+            body = request.get_json(silent=True) or {}
+            caption = str(body.get("caption") or body.get("title") or "Customer Photo").strip()
+            raw_img = str(body.get("image_url") or body.get("photo") or "").strip()
+            if not raw_img:
+                return jsonify({"ok": False, "error": "image_url is required"}), 400
+
+            url_out = raw_img
+            if raw_img.startswith("data:image/"):
+                m = re.match(r"^data:image/(png|jpe?g|webp|gif);base64,(.+)$", raw_img, re.DOTALL | re.IGNORECASE)
+                if m:
+                    ext = "jpg" if m.group(1).lower() in ("jpg", "jpeg") else m.group(1).lower()
+                    fname = f"cust_{int(datetime.utcnow().timestamp() * 1000)}.{ext}"
+                    fpath = os.path.join(cust_dir, fname)
+                    try:
+                        with open(fpath, "wb") as out_f:
+                            out_f.write(base64.b64decode(m.group(2)))
+                        url_out = f"/customer-photo/{fname}"
+                    except Exception:
+                        url_out = raw_img[:180000]
+
+            rec = {
+                "id": f"CPH-{int(datetime.utcnow().timestamp() * 1000)}",
+                "caption": caption,
+                "image_url": url_out,
+                "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            }
+            gallery.insert(0, rec)
+            gallery = gallery[:100]
+            with open(cust_json, "w", encoding="utf-8") as cf:
+                json.dump(gallery, cf, ensure_ascii=False, indent=2)
+
+            return jsonify({"ok": True, "photo": rec, "gallery": gallery})
+
+        return jsonify({"ok": True, "gallery": gallery})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route("/customer-photo/<path:filename>")
+def serve_customer_photo(filename):
+    import os
+    from flask import send_from_directory, abort
+    data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+    cust_dir = os.path.join(data_dir, "customer_photos")
+    safe_name = os.path.basename(filename)
+    full_path = os.path.join(cust_dir, safe_name)
+    if not os.path.isfile(full_path):
+        abort(404)
+    return send_from_directory(cust_dir, safe_name)
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)
