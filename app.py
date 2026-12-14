@@ -1464,7 +1464,7 @@ def api_admin_delete_selected():
         removed_count = 0
 
         if "db" in globals() and isinstance(db, dict):
-            for key in ("items", "orders", "stock_history", "history", "records"):
+            for key in ("items", "stock", "stock_history", "sales", "loans", "repayments", "orders", "notifications", "messages", "chat", "history", "records"):
                 bucket = db.get(key)
                 if isinstance(bucket, list):
                     if clear_all:

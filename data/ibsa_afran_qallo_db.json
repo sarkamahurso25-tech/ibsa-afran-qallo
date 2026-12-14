@@ -89,7 +89,23 @@
       "timestamp": "2026-12-14 08:00:00"
     }
   ],
-  "sales": [],
+  "sales": [
+    {
+      "id": 1,
+      "code": "IAQ-001",
+      "item_name": "Siminto (Dangote)",
+      "customer": "Maamila Waliigalaa",
+      "seller": "seller1",
+      "location": "Garaa / Damee 1",
+      "qty": 10.0,
+      "unit": "Keesa",
+      "unit_price": 1700.0,
+      "buy_price": 1550.0,
+      "total": 17000.0,
+      "profit": 1500.0,
+      "timestamp": "2026-12-14 09:15:00"
+    }
+  ],
   "orders": [],
   "credits": [
     {
@@ -136,7 +152,7 @@
       "kind": "SALE",
       "title": "Gurgurtaa Jalqabaa",
       "detail": "seller1 (Garaa / Damee 1) -> Siminto (Dangote) x10.0 = 17000.0 ETB (Bu'aa: 1500.0 ETB)",
-      "read": false,
+      "read": true,
       "timestamp": "2026-12-14 09:15:00"
     }
   ],

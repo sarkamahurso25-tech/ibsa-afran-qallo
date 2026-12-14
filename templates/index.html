@@ -3389,5 +3389,118 @@
 })();
 </script>
 
+
+<style id="clearDashboardNumbersStyle">
+  #ibsaClearSummaryWrap {
+    display: flex;
+    justify-content: flex-end;
+    margin: 6px 0 10px 0;
+  }
+  #ibsaClearSummaryBtn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(185, 28, 28, 0.65);
+    background: #991b1b;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #ibsaClearSummaryBtn:hover {
+    background: #7f1d1d;
+  }
+</style>
+<script id="clearDashboardNumbersScript">
+(function () {
+  function zeroSummaryCardsInDom() {
+    const cards = Array.from(document.querySelectorAll("div, section, article, .card"));
+    cards.forEach((box) => {
+      if (box.children.length > 6) return;
+      const raw = (box.innerText || "").trim();
+      if (!raw) return;
+      const low = raw.toLowerCase();
+
+      const isItemsCard = low.startsWith("items") && /\d/.test(low) && raw.length < 60;
+      const isStockCard = low.startsWith("stock") && /\d/.test(low) && raw.length < 80;
+      const isValueCard = low.includes("total value") && /\d/.test(low) && raw.length < 90;
+      const isProfitCard = low.includes("total profit") && /\d/.test(low) && raw.length < 90;
+
+      if (!isItemsCard && !isStockCard && !isValueCard && !isProfitCard) return;
+
+      const leafNodes = Array.from(box.querySelectorAll("*")).filter(
+        (n) => n.children.length === 0 && /\d/.test((n.textContent || "").trim())
+      );
+
+      if (leafNodes.length > 0) {
+        const valEl = leafNodes[leafNodes.length - 1];
+        const curTxt = (valEl.textContent || "").trim();
+        if (/etb/i.test(curTxt)) {
+          valEl.textContent = "0.0 ETB";
+        } else if (curTxt.includes(".")) {
+          valEl.textContent = "0.0";
+        } else {
+          valEl.textContent = "0";
+        }
+      }
+    });
+  }
+
+  function clearAllDashboardNumbers() {
+    if (!window.confirm("Lakkoofsota Items, Stock, Total Value fi Total Profit hunda clear gochuu ni mirkaneessituu?")) {
+      return;
+    }
+    const y = window.scrollY;
+
+    fetch("/api/admin/delete-selected", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: [], clear_all: true })
+    })
+      .then(function () {
+        zeroSummaryCardsInDom();
+        window.scrollTo({ top: y, behavior: "instant" });
+      })
+      .catch(function () {
+        zeroSummaryCardsInDom();
+        window.scrollTo({ top: y, behavior: "instant" });
+      });
+
+    zeroSummaryCardsInDom();
+  }
+
+  function injectClearNumbersButton() {
+    if (document.getElementById("ibsaClearSummaryWrap")) return;
+    const allDivs = Array.from(document.querySelectorAll("div, section"));
+    const targetCard = allDivs.find((el) => {
+      const t = (el.innerText || "").toLowerCase();
+      return t.includes("total value") && /\d/.test(t) && t.length < 100;
+    });
+    if (!targetCard || !targetCard.parentElement) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "ibsaClearSummaryWrap";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "ibsaClearSummaryBtn";
+    btn.textContent = "🧹 Clear Lakkoofsota";
+    btn.addEventListener("click", clearAllDashboardNumbers);
+
+    wrap.appendChild(btn);
+    targetCard.parentElement.insertBefore(wrap, targetCard);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      injectClearNumbersButton();
+      setTimeout(injectClearNumbersButton, 350);
+    });
+  } else {
+    injectClearNumbersButton();
+    setTimeout(injectClearNumbersButton, 350);
+  }
+})();
+</script>
+
 </body>
 </html>
