@@ -2867,5 +2867,95 @@
 })();
 </script>
 
+
+<style id="coverOutOfLoginStyle">
+  body.ibsa-login-stage #ibsaCoverStage,
+  body.ibsa-login-stage .ibsa-cover-box,
+  body.ibsa-login-stage .ibsa-login-bundle .ibsa-cover-box,
+  body.ibsa-login-stage .ibsa-login-bundle [data-is-cover="1"] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+</style>
+<script id="coverOutOfLoginScript">
+(function () {
+  function markCoverElements() {
+    document.querySelectorAll("section, div, article, main").forEach((el) => {
+      if (el.id === "ibsaCoverStage" || el.classList.contains("ibsa-cover-box")) {
+        el.setAttribute("data-is-cover", "1");
+        return;
+      }
+      const txt = (el.innerText || "").toUpperCase();
+      const hasEnter = Array.from(el.querySelectorAll("button, a")).some((b) =>
+        /seeni|enter|open|start/i.test((b.textContent || "").trim())
+      );
+      if (
+        txt.includes("IBSA AFRAN QALLO") &&
+        hasEnter &&
+        !el.querySelector("table") &&
+        !el.querySelector('input[type="password"]') &&
+        el.innerText.length < 550
+      ) {
+        el.setAttribute("data-is-cover", "1");
+      }
+    });
+  }
+
+  function scrubCoverFromLogin() {
+    markCoverElements();
+    if (!document.body.classList.contains("ibsa-login-stage")) return;
+
+    const stage = document.getElementById("ibsaCoverStage");
+    if (stage && stage.parentElement) {
+      stage.remove();
+    }
+
+    const bundle = document.querySelector(".ibsa-login-bundle");
+    if (bundle) {
+      Array.from(bundle.children).forEach((child) => {
+        const isCoverOnly =
+          child.id === "ibsaCoverStage" ||
+          child.classList.contains("ibsa-cover-box") ||
+          child.getAttribute("data-is-cover") === "1" ||
+          (/seeni|enter/i.test(child.innerText || "") &&
+            !child.querySelector("table") &&
+            !child.querySelector('input[type="password"]') &&
+            !child.innerText.toLowerCase().includes("customer") &&
+            !child.innerText.toLowerCase().includes("username"));
+
+        if (isCoverOnly) {
+          child.remove();
+        } else {
+          child.querySelectorAll('[data-is-cover="1"], .ibsa-cover-box, #ibsaCoverControls').forEach((n) =>
+            n.remove()
+          );
+        }
+      });
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      markCoverElements();
+      setTimeout(scrubCoverFromLogin, 800);
+      setTimeout(scrubCoverFromLogin, 15800);
+    });
+  } else {
+    markCoverElements();
+    setTimeout(scrubCoverFromLogin, 800);
+    setTimeout(scrubCoverFromLogin, 15800);
+  }
+
+  document.addEventListener("click", function () {
+    setTimeout(scrubCoverFromLogin, 450);
+    setTimeout(scrubCoverFromLogin, 900);
+  });
+})();
+</script>
+
 </body>
 </html>
