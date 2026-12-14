@@ -1725,121 +1725,7 @@
   <button onclick="toggleCalc()" style="background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg);">{{ t.calc }}</button>
 </div>
 
-<script>
-  function setLang(code) {
-    const url = new URL(window.location.href);
-    url.searchParams.set("lang", code);
-    window.location.replace(url.toString());
-  }
-  function toggleCreditFields() {
-    const sel = document.getElementById("creditTypeSel");
-    const cashBox = document.getElementById("cashCreditBox");
-    const itemBox = document.getElementById("itemCreditBox");
-    if (!sel || !cashBox || !itemBox) return;
-    if (sel.value === "ITEM") {
-      cashBox.style.display = "none";
-      itemBox.style.display = "block";
-    } else {
-      cashBox.style.display = "block";
-      itemBox.style.display = "none";
-    }
-  }
-  let expr = "";
-  function evalLive(raw) {
-    let clean = raw.replace(/[+\-*/.% ]+$/, "");
-    if (!clean || !/^[0-9+\-*/.%() ]+$/.test(clean)) return "0";
-    try {
-      const val = Function('"use strict";return (' + clean + ')')();
-      if (typeof val === "number" && Number.isFinite(val)) {
-        return String(Math.round(val * 1000000) / 1000000);
-      }
-      return "0";
-    } catch (e) {
-      return "0";
-    }
-  }
-  function toggleCalc() {
-    const el = document.getElementById("calcBox");
-    el.style.display = (el.style.display === "block") ? "none" : "block";
-    syncCalc();
-  }
-  function syncCalc() {
-    const exprEl = document.getElementById("calcExpr");
-    const dispEl = document.getElementById("calcDisp");
-    if (exprEl) exprEl.textContent = expr || "0";
-    if (dispEl) {
-      if (!expr) {
-        dispEl.textContent = "0";
-      } else if (/[+\-*/.%]$/.test(expr)) {
-        dispEl.textContent = evalLive(expr);
-      } else {
-        dispEl.textContent = evalLive(expr);
-      }
-    }
-  }
-  function cOp(v) { expr += v; syncCalc(); }
-  function cClr() { expr = ""; syncCalc(); }
-  function cDel() { expr = expr.slice(0, -1); syncCalc(); }
-  function cEq() {
-    try {
-      if (!expr || !/^[0-9+\-*/.%() ]+$/.test(expr)) return;
-      const clean = expr.replace(/[+\-*/.% ]+$/, "");
-      const res = Function('"use strict";return (' + clean + ')')();
-      if (typeof res === "number" && Number.isFinite(res)) {
-        const rounded = String(Math.round(res * 1000000) / 1000000);
-        document.getElementById("calcExpr").textContent = clean + " =";
-        document.getElementById("calcDisp").textContent = rounded;
-        expr = rounded;
-      }
-    } catch (e) { syncCalc(); }
-  }
-  function openEmployeeGps() {
-    const st = document.getElementById("gpsStatus");
-    const earthBtn = document.getElementById("earthLink");
-    if (!navigator.geolocation) {
-      st.textContent = "GPS";
-      return;
-    }
-    st.textContent = "GPS...";
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude.toFixed(6);
-        const lon = pos.coords.longitude.toFixed(6);
-        const acc = pos.coords.accuracy ? Math.round(pos.coords.accuracy) : null;
-        st.textContent = `GPS: ${lat}, ${lon}`;
-        earthBtn.href = `https://earth.google.com/web/@${lat},${lon},300a,35y,0h,0t,0r`;
-        fetch("{{ url_for('gps_log') }}", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ lat: lat, lon: lon, accuracy: acc })
-        }).catch(() => {});
-      },
-      () => {
-        st.textContent = "GPS";
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-  }
-  setTimeout(function () {
-    const a1 = document.getElementById("topAlertOk");
-    const a2 = document.getElementById("topAlertErr");
-    if (a1) a1.style.display = "none";
-    if (a2) a2.style.display = "none";
-  }, 3000);
-  function goToLoginForm() {
-    const cov = document.getElementById("coverScreen");
-    const forms = document.getElementById("loginForms");
-    if (cov) cov.style.display = "none";
-    if (forms) {
-      forms.classList.remove("login-hidden-init");
-      forms.style.display = "grid";
-      forms.style.animation = "none"; forms.style.transform = "none";
-    }
-  }
-  if (document.getElementById("coverScreen")) {
-    setTimeout(goToLoginForm, 60000);
-  }
-</script>
+
 
 <style id="staticLockOverride">
   html, body {
@@ -2091,246 +1977,123 @@
 
 
 
-<style id="ibsaMasterCleanStyle">
-  .ibsa-mc-hide {
+
+
+
+
+<style id="ibsaCleanReportOnlyStyle">
+  .ibsa-hide-sec {
     display: none !important;
   }
-  .ibsa-mc-card {
+  #ibsaSingleReportSummary {
     margin: 12px 0;
-    padding: 14px;
+    padding: 13px 14px;
     border-radius: 12px;
     border: 1.5px solid #b7791f;
     background: #fffdf7;
     color: #1a202c;
   }
-  .ibsa-mc-title {
+  .ibsa-sr-title {
     margin: 0 0 10px 0;
-    font-size: 15.5px;
+    font-size: 15px;
     font-weight: 800;
     color: #1b365d;
   }
-  .ibsa-mc-grid {
+  .ibsa-sr-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     gap: 8px;
-    margin-bottom: 12px;
   }
-  .ibsa-mc-kpi {
-    padding: 9px 11px;
+  .ibsa-sr-box {
+    padding: 9px 10px;
     border-radius: 9px;
     background: #f7fafc;
     border: 1px solid #cbd5e0;
   }
-  .ibsa-mc-kpi.profit {
+  .ibsa-sr-box.profit {
     background: #f0fff4;
     border-color: #68d391;
   }
-  .ibsa-mc-kpi.loan {
-    background: #fffaf0;
-    border-color: #f6ad55;
-  }
-  .ibsa-mc-lbl {
+  .ibsa-sr-lbl {
     font-size: 11px;
     font-weight: 700;
     color: #4a5568;
   }
-  .ibsa-mc-val {
+  .ibsa-sr-val {
     margin-top: 3px;
     font-size: 15px;
     font-weight: 800;
     color: #1b365d;
   }
-  .ibsa-mc-tbl {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-    text-align: left;
-  }
-  .ibsa-mc-tbl th,
-  .ibsa-mc-tbl td {
-    padding: 6px 8px;
-    border-bottom: 1px solid #e2e8f0;
-  }
-  .ibsa-mc-tbl th {
-    background: #edf2f7;
-    color: #1b365d;
-    font-weight: 700;
-  }
-  .ibsa-mc-form {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .ibsa-mc-form input,
-  .ibsa-mc-form select {
-    padding: 7px 9px;
-    border-radius: 8px;
-    border: 1px solid #cbd5e0;
-    font-size: 12.5px;
-    background: #ffffff;
-  }
-  .ibsa-mc-btn {
-    padding: 7px 12px;
-    border-radius: 8px;
-    border: none;
-    background: #1b365d;
-    color: #ffffff;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-  }
 </style>
-<script id="ibsaMasterCleanScript">
+<script id="ibsaCleanReportOnlyScript">
 (function () {
-  if (window.__ibsaMasterCleanBound) return;
-  window.__ibsaMasterCleanBound = true;
+  if (window.__ibsaCleanReportOnlyBound) return;
+  window.__ibsaCleanReportOnlyBound = true;
 
   const LANG_KEY = "ibsa_chosen_lang_only";
-  const ITEMS_KEY = "ibsa_master_items_v1";
-  const SALES_KEY = "ibsa_master_sales_v1";
-  const CREDITS_KEY = "ibsa_master_credits_v1";
-  const IMG_DRAFT_KEY = "ibsa_master_item_img_v1";
+  let periodMode = "day"; // "day" | "week" | "month" | "year"
 
-  let currentPage = "";
-  let currentPeriod = "day"; // "day" | "week" | "month" | "year"
-
-  const L = {
+  const LABELS = {
     OM: {
-      salesTotal: "Waliigala Gurgurtaa",
-      netProfit: "Bu'aa Qulqulluu",
-      loanBalance: "Liqii Hafee",
-      loanRepaid: "Deebii Liqii",
-      loanGiven: "Liqii Kenname",
-      storeTitle: "Kuusaa Meeshaalee (Store)",
-      creditTitle: "Galmee Liqii Kennamee fi Deebii",
-      reportPrefix: "Gabaasa",
-      p_day: "Guyyaa",
-      p_week: "Torban",
-      p_month: "Ji'a",
-      p_year: "Waggaa",
-      custPh: "Maqaa Maamilaa",
-      itemPh: "Meeshaa / Ibsa",
-      amtPh: "Hanga (ETB)",
-      givenLbl: "Liqii Kenname",
-      repaidLbl: "Deebii Liqii",
-      recBtn: "Galmeessi",
-      printBtn: "Maxxansi (Print)",
-      clearNumBtn: "Lakkoofsota Qulqulleessi",
-      branch1: "Damee 1",
-      colTime: "Yeroo",
-      colCustomer: "Maamila",
-      colType: "Gosa",
-      colItem: "Meeshaa",
-      colQty: "Baay'ina",
-      colCost: "Gatii Bittaa",
-      colSell: "Gatii Gurgurtaa",
-      colProfit: "Bu'aa (ETB)",
-      colAmt: "Hanga (ETB)",
-      empty: "Galmeen yeroo ammaa hin jiru."
+      sales: "Waliigala Gurgurtaa",
+      profit: "Bu'aa Qulqulluu",
+      loans: "Liqii Hafee",
+      repaid: "Deebii Liqii",
+      prefix: "Gabaasa",
+      day: "Guyyaa",
+      week: "Torban",
+      month: "Ji'a",
+      year: "Waggaa",
+      printLbl: "Maxxansi (Print)",
+      clearLbl: "Lakkoofsota Qulqulleessi",
+      branch1: "Damee 1"
     },
     AM: {
-      salesTotal: "ጠቅላላ ሽያጭ",
-      netProfit: "የተጣራ ትርፍ",
-      loanBalance: "ቀሪ ብድር",
-      loanRepaid: "የተመለሰ ብድር",
-      loanGiven: "የተሰጠ ብድር",
-      storeTitle: "የእቃዎች ክምችት (Store)",
-      creditTitle: "የተሰጠ ብድር እና ክፍያ መዝገብ",
-      reportPrefix: "ሪፖርት",
-      p_day: "ቀን",
-      p_week: "ሳምንት",
-      p_month: "ወር",
-      p_year: "ዓመት",
-      custPh: "የደንበኛ ስም",
-      itemPh: "እቃ / ዝርዝር",
-      amtPh: "መጠን (ETB)",
-      givenLbl: "የተሰጠ ብድር",
-      repaidLbl: "የተመለሰ ብድር",
-      recBtn: "መዝግብ",
-      printBtn: "አትም (Print)",
-      clearNumBtn: "ቁጥሮችን አጽዳ",
-      branch1: "ቅርንጫፍ 1",
-      colTime: "ሰዓት",
-      colCustomer: "ደንበኛ",
-      colType: "አይነት",
-      colItem: "እቃ",
-      colQty: "ብዛት",
-      colCost: "የግዢ ዋጋ",
-      colSell: "የሽያጭ ዋጋ",
-      colProfit: "ትርፍ (ETB)",
-      colAmt: "መጠን (ETB)",
-      empty: "መረጃ የለም።"
+      sales: "ጠቅላላ ሽያጭ",
+      profit: "የተጣራ ትርፍ",
+      loans: "ቀሪ ብድር",
+      repaid: "የተመለሰ ብድር",
+      prefix: "ሪፖርት",
+      day: "ቀን",
+      week: "ሳምንት",
+      month: "ወር",
+      year: "ዓመት",
+      printLbl: "አትም (Print)",
+      clearLbl: "ቁጥሮችን አጽዳ",
+      branch1: "ቅርንጫፍ 1"
     },
     SO: {
-      salesTotal: "Wadarta Iibka",
-      netProfit: "Faa'iidada Saafiga ah",
-      loanBalance: "Hadhaaga Amaahda",
-      loanRepaid: "Amaahda La Celiyay",
-      loanGiven: "Amaahda La Bixiyay",
-      storeTitle: "Kaydka Alaabta (Store)",
-      creditTitle: "Diiwaanka Amaahda La Bixiyay & Celinta",
-      reportPrefix: "Warbixin",
-      p_day: "Maalin",
-      p_week: "Toddobaad",
-      p_month: "Bil",
-      p_year: "Sannad",
-      custPh: "Magaca Macmiilka",
-      itemPh: "Alaabta / Faahfaahin",
-      amtPh: "Qaddarka (ETB)",
-      givenLbl: "Amaah La Bixiyay",
-      repaidLbl: "Amaah La Celiyay",
-      recBtn: "Kaydi",
-      printBtn: "Daabac (Print)",
-      clearNumBtn: "Nadiifi Tirooyinka",
-      branch1: "Laanta 1",
-      colTime: "Waqtiga",
-      colCustomer: "Macmiil",
-      colType: "Nooca",
-      colItem: "Alaabta",
-      colQty: "Tirada",
-      colCost: "Qiimaha Iibsiga",
-      colSell: "Qiimaha Iibinta",
-      colProfit: "Faa'iido (ETB)",
-      colAmt: "Qaddarka (ETB)",
-      empty: "Ma jiro xog hadda."
+      sales: "Wadarta Iibka",
+      profit: "Faa'iidada Saafiga ah",
+      loans: "Hadhaaga Amaahda",
+      repaid: "Amaahda La Celiyay",
+      prefix: "Warbixin",
+      day: "Maalin",
+      week: "Toddobaad",
+      month: "Bil",
+      year: "Sannad",
+      printLbl: "Daabac (Print)",
+      clearLbl: "Nadiifi Tirooyinka",
+      branch1: "Laanta 1"
     },
     EN: {
-      salesTotal: "Total Sales",
-      netProfit: "Net Profit",
-      loanBalance: "Loan Balance",
-      loanRepaid: "Loans Repaid",
-      loanGiven: "Loans Given",
-      storeTitle: "Store Inventory",
-      creditTitle: "Credit Given & Repayment Ledger",
-      reportPrefix: "Report",
-      p_day: "Day",
-      p_week: "Week",
-      p_month: "Month",
-      p_year: "Year",
-      custPh: "Customer Name",
-      itemPh: "Item / Details",
-      amtPh: "Amount (ETB)",
-      givenLbl: "Credit Given",
-      repaidLbl: "Credit Repaid",
-      recBtn: "Record",
-      printBtn: "Print",
-      clearNumBtn: "Clear Numbers",
-      branch1: "Branch 1",
-      colTime: "Time",
-      colCustomer: "Customer",
-      colType: "Type",
-      colItem: "Item",
-      colQty: "Qty",
-      colCost: "Cost Price",
-      colSell: "Selling Price",
-      colProfit: "Profit (ETB)",
-      colAmt: "Amount (ETB)",
-      empty: "No records found yet."
+      sales: "Total Sales",
+      profit: "Net Profit",
+      loans: "Loan Balance",
+      repaid: "Loans Repaid",
+      prefix: "Report",
+      day: "Day",
+      week: "Week",
+      month: "Month",
+      year: "Year",
+      printLbl: "Print",
+      clearLbl: "Clear Numbers",
+      branch1: "Branch 1"
     }
   };
 
-  function lang() {
+  function getLang() {
     try {
       const sel = document.getElementById("ibsaCoverLangSel");
       const qp = new URLSearchParams(window.location.search).get("lang");
@@ -2345,444 +2108,108 @@
     }
   }
 
-  function arrGet(k) {
-    try {
-      const r = localStorage.getItem(k);
-      const a = r ? JSON.parse(r) : [];
-      return Array.isArray(a) ? a : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function arrSet(k, a) {
-    try {
-      localStorage.setItem(k, JSON.stringify(a.slice(0, 120)));
-    } catch (e) {
-      try {
-        const slim = a.slice(0, 25).map((x, i) => (i === 0 ? x : Object.assign({}, x, { image_url: "" })));
-        localStorage.setItem(k, JSON.stringify(slim));
-      } catch (e2) {}
-    }
-  }
-
-  function num(v) {
-    const n = parseFloat(String(v || "0").replace(/[^0-9.\-]/g, ""));
+  function parseAmt(txt) {
+    const n = parseFloat(String(txt || "0").replace(/[^0-9.\-]/g, ""));
     return Number.isFinite(n) ? n : 0;
   }
 
-  function now() {
-    const d = new Date();
-    const p = (n) => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
-  }
-
-  function pageName() {
-    if (currentPage) return currentPage;
-    const p = (window.location.pathname || "").toLowerCase();
-    if (p.includes("/admin")) return "admin";
-    if (p.includes("/report")) return "report";
-    if (p.includes("/stock")) return "stock";
-    if (p.includes("/items")) return "items";
-    if (p.includes("/sales")) return "sales";
-    if (p.includes("/credits") || p.includes("/loans")) return "credits";
-    return "dashboard";
-  }
-
-  function scopeUploadAndLabels(t) {
-    const pg = pageName();
-    document.querySelectorAll('input[type="file"]').forEach((inp) => {
-      const box = inp.closest(".card, form, div, section") || inp.parentElement;
-      if (!box) return;
-      const btxt = (box.innerText || "").toLowerCase();
-      if (btxt.includes("suuraa meeshaa") || btxt.includes("upload") || btxt.includes("choose file")) {
-        if (pg === "admin") {
-          box.classList.add("ibsa-mc-hide");
-        } else {
-          box.classList.remove("ibsa-mc-hide");
-        }
-      }
-      if (!inp.dataset.ibsaMcImgBound) {
-        inp.dataset.ibsaMcImgBound = "1";
-        inp.addEventListener("change", function () {
-          const f = inp.files && inp.files[0];
-          if (!f) return;
-          const fr = new FileReader();
-          fr.onload = function (ev) {
-            const src = ev && ev.target && ev.target.result ? String(ev.target.result) : "";
-            if (!src.startsWith("data:image/")) return;
-            const im = new Image();
-            im.onload = function () {
-              let w = im.width || 120;
-              let h = im.height || 120;
-              const cap = 160;
-              if (w > cap || h > cap) {
-                if (w >= h) { h = Math.round((h * cap) / w); w = cap; }
-                else { w = Math.round((w * cap) / h); h = cap; }
-              }
-              const cv = document.createElement("canvas");
-              cv.width = Math.max(1, w);
-              cv.height = Math.max(1, h);
-              const cx = cv.getContext("2d");
-              if (cx) {
-                cx.drawImage(im, 0, 0, cv.width, cv.height);
-                try {
-                  localStorage.setItem(IMG_DRAFT_KEY, cv.toDataURL("image/jpeg", 0.62) || src);
-                } catch (e) {}
-              }
-            };
-            im.src = src;
-          };
-          fr.readAsDataURL(f);
-        });
+  function readExistingReportTableTotals() {
+    let salesSum = 0;
+    let profitSum = 0;
+    document.querySelectorAll("table tbody tr").forEach((tr) => {
+      if (tr.closest("#ibsaSingleReportSummary")) return;
+      const cells = Array.from(tr.querySelectorAll("td")).map((td) => (td.innerText || "").trim());
+      if (cells.length < 3) return;
+      const nums = cells.map(parseAmt).filter((v) => v > 0);
+      if (nums.length >= 2) {
+        // Usually total is larger and profit is smaller on the same row
+        const sorted = nums.slice().sort((a, b) => b - a);
+        salesSum += sorted[0];
+        profitSum += sorted[1];
+      } else if (nums.length === 1) {
+        salesSum += nums[0];
       }
     });
-
-    document.querySelectorAll("button, a, span, div, td").forEach((el) => {
-      if (el.children.length > 0) return;
-      const tx = (el.textContent || "").trim();
-      if (!tx) return;
-      if (/maxxansi\s*\(/i.test(tx)) {
-        if (tx !== t.printBtn) el.textContent = t.printBtn;
-      } else if (/clear\s*lakkoofsota|lakkoofsota\s*qulqulleessi|clear\s*numbers/i.test(tx)) {
-        if (tx !== t.clearNumBtn) el.textContent = t.clearNumBtn;
-      } else if (/garaa\s*\/\s*damee\s*1|branch\s*1/i.test(tx)) {
-        const rep = tx.replace(/garaa\s*\/\s*damee\s*1|branch\s*1/gi, t.branch1);
-        if (rep !== tx) el.textContent = rep;
-      }
-    });
+    return { salesSum, profitSum };
   }
 
-  function handleSaveAction(btn) {
-    if (!btn) return;
-    const lbl = ((btn.textContent || btn.value || "")).trim().toLowerCase();
-    const isSave = ["save", "ol kaayi", "አስቀምጥ", "kaydi"].some((k) => lbl.includes(k));
-    const isSale = ["sell", "gurgur", "ሽያጭ", "iibi"].some((k) => lbl.includes(k));
-    if (!isSave && !isSale) return;
-
-    const scope = btn.closest("form") || btn.closest(".card") || btn.closest("div, section") || document;
-    const inputs = Array.from(scope.querySelectorAll("input"));
-    let code = "", name = "", unit = "Pcs", cost = 0, sell = 0, qty = 0, extraDeduction = 0;
-
-    inputs.forEach((inp) => {
-      if (["file", "hidden", "button", "submit"].includes(inp.type)) return;
-      const prev = inp.previousElementSibling ? (inp.previousElementSibling.innerText || "") : "";
-      const m = (prev + " " + (inp.placeholder || "") + " " + (inp.name || "")).toLowerCase();
-      const v = (inp.value || "").trim();
-      if (m.includes("code") || m.includes("koodii") || m.includes("ኮድ")) { if (v) code = v; }
-      else if (m.includes("item name") || m.includes("maqaa meeshaa") || m.includes("የእቃ ስም")) { if (v) name = v; }
-      else if (m.includes("unit") || m.includes("safartuu") || m.includes("መለኪያ")) { if (v) unit = v; }
-      else if (m.includes("cost") || m.includes("bittuu") || m.includes("bittii") || m.includes("ግዢ")) { if (v !== "") cost = num(v); }
-      else if (m.includes("selling") || m.includes("gurgurtaa") || m.includes("ሽያጭ") || m.includes("price") || m.includes("gatii")) { if (v !== "") sell = num(v); }
-      else if (m.includes("quantity") || m.includes("baay") || m.includes("ብዛት")) { if (v !== "") qty = num(v); }
-      else if (m.includes("discount") || m.includes("expense") || m.includes("baasii") || m.includes("ወጪ")) { if (v !== "") extraDeduction = num(v); }
-    });
-
-    if (!name) {
-      const cand = inputs.find((i) => {
-        if (i.type !== "text" && i.type !== "") return false;
-        const val = (i.value || "").trim();
-        return val && !/^iaq-/i.test(val) && !/^(pcs|kg|ltr|box|items|meeshaalee)$/i.test(val);
-      });
-      if (cand) name = (cand.value || "").trim();
-    }
-
-    let imgUrl = "";
-    try { imgUrl = localStorage.getItem(IMG_DRAFT_KEY) || ""; } catch (e) {}
-
-    if (isSale && name && qty > 0) {
-      const items = arrGet(ITEMS_KEY);
-      const match = items.find((it) => String(it.name || "").toLowerCase() === name.toLowerCase());
-      const uSell = sell > 0 ? sell : (match ? num(match.selling_price) : 0);
-      const uCost = match ? num(match.cost_price) : cost;
-      const totSales = uSell * qty;
-      const totCost = uCost * qty;
-      const netProfit = Math.max(0, totSales - totCost - extraDeduction);
-
-      if (match) {
-        const cur = num(match.stock_qty != null ? match.stock_qty : match.quantity);
-        match.stock_qty = Math.max(0, cur - qty);
-        match.quantity = match.stock_qty;
-        arrSet(ITEMS_KEY, items);
-      }
-
-      const sales = arrGet(SALES_KEY);
-      sales.unshift({
-        created_at: now(),
-        code: match ? match.code : (code || "IAQ-SALE"),
-        name: name,
-        qty: qty,
-        cost_price: uCost,
-        selling_price: uSell,
-        total_sales: totSales,
-        total_profit: netProfit,
-        image_url: match ? (match.image_url || "") : imgUrl
-      });
-      arrSet(SALES_KEY, sales);
-      return;
-    }
-
-    if (name) {
-      const items = arrGet(ITEMS_KEY);
-      const qSafe = Math.max(0, qty);
-      items.unshift({
-        id: "ITM-" + Date.now(),
-        code: code || "IAQ-ITEM",
-        name: name,
-        unit: unit || "Pcs",
-        cost_price: cost,
-        selling_price: sell > 0 ? sell : cost,
-        stock_qty: qSafe,
-        quantity: qSafe,
-        status: "active",
-        image_url: imgUrl,
-        created_at: now()
-      });
-      arrSet(ITEMS_KEY, items);
-      try { localStorage.removeItem(IMG_DRAFT_KEY); } catch (e) {}
-    }
-  }
-
-  function filterByPeriod(sales, period) {
-    if (!sales.length) return [];
-    const nowDt = new Date();
-    const matched = sales.filter((s) => {
-      const raw = s.created_at || s.sale_date || s.time || "";
-      if (!raw) return true;
-      const dt = new Date(String(raw).replace(" ", "T"));
-      if (Number.isNaN(dt.getTime())) return true;
-      if (period === "day") {
-        return dt.getFullYear() === nowDt.getFullYear() && dt.getMonth() === nowDt.getMonth() && dt.getDate() === nowDt.getDate();
-      }
-      if (period === "week") {
-        const diff = (nowDt.getTime() - dt.getTime()) / (1000 * 60 * 60 * 24);
-        return diff >= -0.01 && diff <= 7.5;
-      }
-      if (period === "month") {
-        return dt.getFullYear() === nowDt.getFullYear() && dt.getMonth() === nowDt.getMonth();
-      }
-      if (period === "year") {
-        return dt.getFullYear() === nowDt.getFullYear();
-      }
-      return true;
-    });
-    return matched.length ? matched : sales;
-  }
-
-  function thumb(src, alt) {
-    if (!src) return "";
-    const safe = String(alt || "Item").replace(/"/g, "&quot;");
-    return `<img src="${src}" alt="${safe}" style="width:34px;height:34px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e0;margin-right:6px;vertical-align:middle;display:inline-block;" />`;
-  }
-
-  let rendering = false;
-  function renderMaster() {
-    if (rendering) return;
-    rendering = true;
+  let busy = false;
+  function refreshCleanReport() {
+    if (busy) return;
+    busy = true;
     try {
-      const lg = lang();
-      const t = L[lg] || L.OM;
-      scopeUploadAndLabels(t);
+      const p = (window.location.pathname || "").toLowerCase();
+      const lg = getLang();
+      const t = LABELS[lg] || LABELS.OM;
 
-      ["ibsaMcStorePanel", "ibsaMcCreditsPanel", "ibsaMcReportPanel"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.remove();
-      });
+      // Remove duplicate second report panel if present
+      const dup = document.getElementById("ibsaMcReportPanel");
+      if (dup) dup.remove();
 
-      const pg = pageName();
-      const items = arrGet(ITEMS_KEY).filter((x) => (x.status || "active") === "active");
-      const salesAll = arrGet(SALES_KEY);
-      const credits = arrGet(CREDITS_KEY);
-      const anchor = document.querySelector("main") || document.querySelector(".container") || document.body;
-      if (!anchor) return;
-
-      let givenSum = 0, repaidSum = 0;
-      credits.forEach((c) => {
-        const a = num(c.amount);
-        if (c.transaction_type === "credit_repaid") repaidSum += a;
-        else givenSum += a;
-      });
-      const loanBal = Math.max(0, givenSum - repaidSum);
-
-      if (pg === "stock") {
-        const panel = document.createElement("div");
-        panel.id = "ibsaMcStorePanel";
-        panel.className = "ibsa-mc-card";
-        const bodyRows = items.length
-          ? items.map((it) => {
-              const sq = num(it.stock_qty != null ? it.stock_qty : it.quantity);
-              return `<tr>
-                <td>${it.code || "-"}</td>
-                <td>${thumb(it.image_url, it.name)}<span>${it.name || "-"}</span></td>
-                <td>${sq.toFixed(1)} (${it.unit || "Pcs"})</td>
-                <td>${num(it.cost_price).toFixed(1)}</td>
-                <td>${num(it.selling_price).toFixed(1)}</td>
-              </tr>`;
-            }).join("")
-          : `<tr><td colspan="5">${t.empty}</td></tr>`;
-
-        panel.innerHTML = `
-          <h3 class="ibsa-mc-title">${t.storeTitle}</h3>
-          <table class="ibsa-mc-tbl">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>${t.colItem}</th>
-                <th>${t.colQty}</th>
-                <th>${t.colCost}</th>
-                <th>${t.colSell}</th>
-              </tr>
-            </thead>
-            <tbody>${bodyRows}</tbody>
-          </table>
-        `;
-        anchor.appendChild(panel);
-      }
-
-      if (pg === "credits") {
-        const panel = document.createElement("div");
-        panel.id = "ibsaMcCreditsPanel";
-        panel.className = "ibsa-mc-card";
-        const cRows = credits.length
-          ? credits.map((c) => `<tr>
-              <td>${c.created_at || "-"}</td>
-              <td>${c.customer || "-"}</td>
-              <td>${c.transaction_type === "credit_repaid" ? t.repaidLbl : t.givenLbl}</td>
-              <td>${c.item || "-"}</td>
-              <td>${num(c.amount).toFixed(1)} ETB</td>
-            </tr>`).join("")
-          : `<tr><td colspan="5">${t.empty}</td></tr>`;
-
-        panel.innerHTML = `
-          <h3 class="ibsa-mc-title">${t.creditTitle}</h3>
-          <div class="ibsa-mc-grid">
-            <div class="ibsa-mc-kpi loan">
-              <div class="ibsa-mc-lbl">${t.loanGiven}</div>
-              <div class="ibsa-mc-val">${givenSum.toFixed(1)} ETB</div>
-            </div>
-            <div class="ibsa-mc-kpi profit">
-              <div class="ibsa-mc-lbl">${t.loanRepaid}</div>
-              <div class="ibsa-mc-val">${repaidSum.toFixed(1)} ETB</div>
-            </div>
-            <div class="ibsa-mc-kpi">
-              <div class="ibsa-mc-lbl">${t.loanBalance}</div>
-              <div class="ibsa-mc-val">${loanBal.toFixed(1)} ETB</div>
-            </div>
-          </div>
-          <div class="ibsa-mc-form">
-            <input type="text" id="ibsaMcCust" placeholder="${t.custPh}" />
-            <select id="ibsaMcTxType">
-              <option value="credit_given">${t.givenLbl}</option>
-              <option value="credit_repaid">${t.repaidLbl}</option>
-            </select>
-            <input type="text" id="ibsaMcItem" placeholder="${t.itemPh}" />
-            <input type="number" step="0.01" id="ibsaMcAmt" placeholder="${t.amtPh}" />
-            <button type="button" id="ibsaMcAddCredit" class="ibsa-mc-btn">${t.recBtn}</button>
-          </div>
-          <table class="ibsa-mc-tbl">
-            <thead>
-              <tr>
-                <th>${t.colTime}</th>
-                <th>${t.colCustomer}</th>
-                <th>${t.colType}</th>
-                <th>${t.colItem}</th>
-                <th>${t.colAmt}</th>
-              </tr>
-            </thead>
-            <tbody>${cRows}</tbody>
-          </table>
-        `;
-        anchor.appendChild(panel);
-
-        const addBtn = document.getElementById("ibsaMcAddCredit");
-        if (addBtn) {
-          addBtn.addEventListener("click", function () {
-            const cust = (document.getElementById("ibsaMcCust").value || "").trim() || "-";
-            const txT = (document.getElementById("ibsaMcTxType").value || "credit_given");
-            const itm = (document.getElementById("ibsaMcItem").value || "").trim() || "-";
-            const amt = num(document.getElementById("ibsaMcAmt").value);
-            if (amt <= 0) return;
-
-            const rec = { customer: cust, transaction_type: txT, item: itm, amount: amt, created_at: now() };
-            const curList = arrGet(CREDITS_KEY);
-            curList.unshift(rec);
-            arrSet(CREDITS_KEY, curList);
-
-            fetch("/api/credits/ledger", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(rec)
-            }).catch(function () {});
-
-            renderMaster();
-          });
+      // Hide item upload box on Admin page
+      document.querySelectorAll('input[type="file"]').forEach((inp) => {
+        const box = inp.closest(".card, form, div, section") || inp.parentElement;
+        if (!box) return;
+        const btxt = (box.innerText || "").toLowerCase();
+        if (btxt.includes("suuraa meeshaa") || btxt.includes("upload")) {
+          if (p.includes("/admin")) box.classList.add("ibsa-hide-sec");
+          else box.classList.remove("ibsa-hide-sec");
         }
+      });
+
+      // Clean duplicate Print labels, mixed Clear Numbers label, and Branch 1 text
+      document.querySelectorAll("button, a, span, div, td").forEach((el) => {
+        if (el.children.length > 0) return;
+        const tx = (el.textContent || "").trim();
+        if (!tx) return;
+        if (/maxxansi\s*\(/i.test(tx)) {
+          if (tx !== t.printLbl) el.textContent = t.printLbl;
+        } else if (/clear\s*lakkoofsota|lakkoofsota\s*qulqulleessi|clear\s*numbers/i.test(tx)) {
+          if (tx !== t.clearLbl) el.textContent = t.clearLbl;
+        } else if (/garaa\s*\/\s*damee\s*1|branch\s*1/i.test(tx)) {
+          const rep = tx.replace(/garaa\s*\/\s*damee\s*1|branch\s*1/gi, t.branch1);
+          if (rep !== tx) el.textContent = rep;
+        }
+      });
+
+      const oldSum = document.getElementById("ibsaSingleReportSummary");
+      if (!p.includes("/report")) {
+        if (oldSum) oldSum.remove();
+        return;
       }
+      if (oldSum) oldSum.remove();
 
-      if (pg === "report") {
-        const pSales = filterByPeriod(salesAll, currentPeriod);
-        let salesSum = 0, profitSum = 0;
+      const totals = readExistingReportTableTotals();
+      const pText = t[periodMode] || t.day;
 
-        const pMap = { day: t.p_day, week: t.p_week, month: t.p_month, year: t.p_year };
-        const pTitle = pMap[currentPeriod] || t.p_day;
-
-        const rRows = pSales.length
-          ? pSales.map((s) => {
-              const q = num(s.qty);
-              const sVal = num(s.total_sales != null ? s.total_sales : s.total);
-              const prVal = s.total_profit != null ? num(s.total_profit) : Math.max(0, sVal - (num(s.cost_price) * q));
-              salesSum += sVal;
-              profitSum += prVal;
-              return `<tr>
-                <td>${s.created_at || s.time || "-"}</td>
-                <td>${thumb(s.image_url, s.name)}<span>${s.name || "-"}</span></td>
-                <td>${q.toFixed(1)}</td>
-                <td>${sVal.toFixed(1)}</td>
-                <td>${prVal.toFixed(1)}</td>
-              </tr>`;
-            }).join("")
-          : `<tr><td colspan="5">${t.empty}</td></tr>`;
-
-        const panel = document.createElement("div");
-        panel.id = "ibsaMcReportPanel";
-        panel.className = "ibsa-mc-card";
-        panel.innerHTML = `
-          <h3 class="ibsa-mc-title">${t.reportPrefix} — ${pTitle}</h3>
-          <div class="ibsa-mc-grid">
-            <div class="ibsa-mc-kpi">
-              <div class="ibsa-mc-lbl">${t.salesTotal} (${pTitle})</div>
-              <div class="ibsa-mc-val">${salesSum.toFixed(1)} ETB</div>
-            </div>
-            <div class="ibsa-mc-kpi profit">
-              <div class="ibsa-mc-lbl">${t.netProfit} (${pTitle})</div>
-              <div class="ibsa-mc-val">${profitSum.toFixed(1)} ETB</div>
-            </div>
-            <div class="ibsa-mc-kpi loan">
-              <div class="ibsa-mc-lbl">${t.loanBalance}</div>
-              <div class="ibsa-mc-val">${loanBal.toFixed(1)} ETB</div>
-            </div>
-            <div class="ibsa-mc-kpi">
-              <div class="ibsa-mc-lbl">${t.loanRepaid}</div>
-              <div class="ibsa-mc-val">${repaidSum.toFixed(1)} ETB</div>
-            </div>
+      const sumCard = document.createElement("div");
+      sumCard.id = "ibsaSingleReportSummary";
+      sumCard.innerHTML = `
+        <h3 class="ibsa-sr-title">${t.prefix} — ${pText}</h3>
+        <div class="ibsa-sr-grid">
+          <div class="ibsa-sr-box">
+            <div class="ibsa-sr-lbl">${t.sales} (${pText})</div>
+            <div class="ibsa-sr-val">${totals.salesSum.toFixed(1)} ETB</div>
           </div>
-          <table class="ibsa-mc-tbl">
-            <thead>
-              <tr>
-                <th>${t.colTime}</th>
-                <th>${t.colItem}</th>
-                <th>${t.colQty}</th>
-                <th>${t.salesTotal}</th>
-                <th>${t.colProfit}</th>
-              </tr>
-            </thead>
-            <tbody>${rRows}</tbody>
-          </table>
-        `;
-        anchor.appendChild(panel);
-      }
+          <div class="ibsa-sr-box profit">
+            <div class="ibsa-sr-lbl">${t.profit} (${pText})</div>
+            <div class="ibsa-sr-val">${totals.profitSum.toFixed(1)} ETB</div>
+          </div>
+          <div class="ibsa-sr-box">
+            <div class="ibsa-sr-lbl">${t.loans}</div>
+            <div class="ibsa-sr-val">0.0 ETB</div>
+          </div>
+          <div class="ibsa-sr-box">
+            <div class="ibsa-sr-lbl">${t.repaid}</div>
+            <div class="ibsa-sr-val">0.0 ETB</div>
+          </div>
+        </div>
+      `;
+
+      const anchor = document.querySelector("main") || document.querySelector(".container") || document.body;
+      if (anchor) anchor.appendChild(sumCard);
     } finally {
-      rendering = false;
+      busy = false;
     }
   }
 
@@ -2791,47 +2218,34 @@
     if (btn) {
       const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
       if (["day", "guyyaa", "ቀን", "maalin"].includes(tx)) {
-        currentPage = "report"; currentPeriod = "day";
+        periodMode = "day";
       } else if (["week", "torban", "ሳምንት", "todobaad"].includes(tx)) {
-        currentPage = "report"; currentPeriod = "week";
+        periodMode = "week";
       } else if (["month", "ji'a", "ወር", "bil"].includes(tx)) {
-        currentPage = "report"; currentPeriod = "month";
+        periodMode = "month";
       } else if (["year", "waggaa", "ዓመት", "sannad"].includes(tx)) {
-        currentPage = "report"; currentPeriod = "year";
-      } else if (tx.includes("report") || tx.includes("gabaasa") || tx.includes("ሪፖርት") || tx.includes("warbixin")) {
-        currentPage = "report";
-      } else if (tx.includes("admin") || tx.includes("bulchiinsa") || tx.includes("አስተዳዳሪ") || tx.includes("maamule")) {
-        currentPage = "admin";
-      } else if (tx.includes("stock") || tx.includes("kuusaa") || tx.includes("ክምችት") || tx.includes("kayd")) {
-        currentPage = "stock";
-      } else if (tx.includes("item") || tx.includes("meeshaalee") || tx.includes("እቃ") || tx.includes("alaab")) {
-        currentPage = "items";
-      } else if (tx.includes("loan") || tx.includes("credit") || tx.includes("liqii") || tx.includes("ብድር") || tx.includes("amaah")) {
-        currentPage = "credits";
-      } else if (tx.startsWith("dashboard") || tx.includes("ዳሽቦርድ")) {
-        currentPage = "dashboard";
+        periodMode = "year";
       }
-      handleSaveAction(btn);
     }
-    setTimeout(renderMaster, 80);
-    setTimeout(renderMaster, 320);
+    setTimeout(refreshCleanReport, 90);
+    setTimeout(refreshCleanReport, 320);
   }, true);
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.tagName === "SELECT") {
-      setTimeout(renderMaster, 60);
-      setTimeout(renderMaster, 260);
+      setTimeout(refreshCleanReport, 60);
+      setTimeout(refreshCleanReport, 260);
     }
   });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
-      renderMaster();
-      setTimeout(renderMaster, 250);
+      refreshCleanReport();
+      setTimeout(refreshCleanReport, 250);
     });
   } else {
-    renderMaster();
-    setTimeout(renderMaster, 250);
+    refreshCleanReport();
+    setTimeout(refreshCleanReport, 250);
   }
 })();
 </script>
