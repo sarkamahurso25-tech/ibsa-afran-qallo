@@ -7537,166 +7537,146 @@
 
 
 
-<style id="scopedViewsAndStaffReportStyle">
-  .ibsa-scoped-panel {
-    margin: 14px 0;
-    padding: 15px;
-    border-radius: 14px;
-    border: 1px solid rgba(27, 54, 93, 0.22);
+
+
+
+
+
+
+
+
+
+
+<style id="reportsFullResetStyle">
+  .ibsa-clean-report-box {
+    margin: 12px 0;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #b7791f;
     background: #fffdf7;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    color: #1a202c;
   }
-  .ibsa-sp-head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-  }
-  .ibsa-sp-title {
-    margin: 0;
-    font-size: 16px;
+  .ibsa-clean-report-title {
+    margin: 0 0 10px 0;
+    font-size: 15px;
     font-weight: 800;
     color: #1b365d;
   }
-  .ibsa-sp-grid {
+  .ibsa-clean-report-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
     margin-bottom: 12px;
   }
-  .ibsa-sp-card {
-    padding: 10px 12px;
-    border-radius: 10px;
+  .ibsa-clean-report-card {
+    padding: 9px 10px;
+    border-radius: 8px;
     background: #f7fafc;
-    border: 1px solid rgba(27, 54, 93, 0.14);
+    border: 1px solid #cbd5e0;
   }
-  .ibsa-sp-lbl {
-    font-size: 12px;
+  .ibsa-clean-report-lbl {
+    font-size: 11px;
     font-weight: 700;
     color: #4a5568;
   }
-  .ibsa-sp-val {
-    margin-top: 4px;
-    font-size: 16px;
+  .ibsa-clean-report-val {
+    margin-top: 3px;
+    font-size: 15px;
     font-weight: 800;
     color: #1b365d;
   }
-  .ibsa-sp-table {
+  .ibsa-clean-report-tbl {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
-  }
-  .ibsa-sp-table th,
-  .ibsa-sp-table td {
-    padding: 7px 8px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    font-size: 12.5px;
     text-align: left;
   }
+  .ibsa-clean-report-tbl th,
+  .ibsa-clean-report-tbl td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .ibsa-clean-report-tbl th {
+    background: #edf2f7;
+    color: #1b365d;
+    font-weight: 700;
+  }
 </style>
-<script id="scopedViewsAndStaffReportScript">
+<script id="reportsFullResetScript">
 (function () {
-  if (window.__ibsaScopedViewsBound) return;
-  window.__ibsaScopedViewsBound = true;
+  if (window.__ibsaReportsFullResetBound) return;
+  window.__ibsaReportsFullResetBound = true;
 
   const LANG_KEY = "ibsa_chosen_lang_only";
   const KEY_ITEMS = "ibsa_unified_items_v3";
   const KEY_SALES = "ibsa_unified_sales_v3";
 
-  let activeTabName = "";
-  let dailyReportRequested = false;
+  let showDailyNow = false;
 
-  const COPY = {
+  const I18N = {
     OM: {
-      cashTitle: "Cash Book",
-      cashIn: "Maallaqa Seene (Cash In)",
-      cashOut: "Maallaqa Bahe (Cash Out)",
-      netCash: "Hafe Cash Book",
+      printLbl: "Maxxansi (Print)",
+      clearNums: "Lakkoofsota Qulqulleessi",
+      branch1: "Damee 1",
       dailyTitle: "Gabaasa Guyyaa (Daily Report)",
       salesToday: "Gurgurtaa Guyyaa",
+      cashIn: "Maallaqa Seene",
+      cashOut: "Maallaqa Bahe",
+      netCash: "Hafe Cash Book",
       remItems: "Meeshaa Hafe",
       colTime: "Yeroo",
-      colType: "Gosa",
-      colDesc: "Ibsa / Meeshaa",
+      colItem: "Meeshaa",
       colQty: "Baay'ina",
-      colAmt: "Gatii (ETB)",
-      noDaily: "Galmeen gabaasa guyyaa har'aa yeroo ammaa hin jiru.",
-      staffReportTitle: "Gabaasa Hojjettootaa (Staff Report)",
-      staffCount: "Baay'ina Hojjettootaa",
-      staffActive: "Hojjettoota Si'aa'oo",
-      staffColName: "Maqaa Hojjetaa",
-      staffColRole: "Gahee / Role",
-      staffColLoc: "Bakka / Status",
-      noStaff: "Ragaa hojjettootaa yeroo ammaa hin jiru."
+      colTotal: "Gatii (ETB)",
+      emptyDaily: "Galmeen gabaasa guyyaa har'aa yeroo ammaa hin jiru."
     },
     AM: {
-      cashTitle: "የጥሬ ገንዘብ መዝገብ (Cash Book)",
-      cashIn: "ገቢ ገንዘብ (Cash In)",
-      cashOut: "ወጪ ገንዘብ (Cash Out)",
-      netCash: "ቀሪ ጥሬ ገንዘብ (Net Cash)",
+      printLbl: "አትም (Print)",
+      clearNums: "ቁጥሮችን አጽዳ",
+      branch1: "ቅርንጫፍ 1",
       dailyTitle: "የቀን ሪፖርት (Daily Report)",
       salesToday: "የዛሬ ሽያጭ",
+      cashIn: "ገቢ ገንዘብ",
+      cashOut: "ወጪ ገንዘብ",
+      netCash: "ቀሪ ጥሬ ገንዘብ",
       remItems: "ቀሪ እቃዎች",
       colTime: "ሰዓት",
-      colType: "አይነት",
-      colDesc: "ዝርዝር / እቃ",
+      colItem: "እቃ",
       colQty: "ብዛት",
-      colAmt: "ድምር (ETB)",
-      noDaily: "ለዛሬ የተመዘገበ የቀን ሪፖርት የለም።",
-      staffReportTitle: "የሰራተኞች ሪፖርት (Staff Report)",
-      staffCount: "ጠቅላላ ሰራተኞች",
-      staffActive: "ንቁ ሰራተኞች",
-      staffColName: "የሰራተኛ ስም",
-      staffColRole: "ድርሻ",
-      staffColLoc: "ቦታ / ሁኔታ",
-      noStaff: "የሰራተኞች መረጃ አልተገኘም።"
+      colTotal: "ድምር (ETB)",
+      emptyDaily: "ለዛሬ የተመዘገበ የቀን ሪፖርት የለም።"
     },
     SO: {
-      cashTitle: "Buugga Lacagta (Cash Book)",
-      cashIn: "Lacagta Soo Gashay (Cash In)",
-      cashOut: "Lacagta Baxday (Cash Out)",
-      netCash: "Hadhaaga Lacagta (Net Cash)",
+      printLbl: "Daabac (Print)",
+      clearNums: "Nadiifi Tirooyinka",
+      branch1: "Laanta 1",
       dailyTitle: "Warbixinta Maalinlaha ah (Daily Report)",
       salesToday: "Iibka Maanta",
+      cashIn: "Lacagta Soo Gashay",
+      cashOut: "Lacagta Baxday",
+      netCash: "Hadhaaga Lacagta",
       remItems: "Alaabta Hadhay",
       colTime: "Waqtiga",
-      colType: "Nooca",
-      colDesc: "Faahfaahin / Alaab",
+      colItem: "Alaabta",
       colQty: "Tirada",
-      colAmt: "Wadarta (ETB)",
-      noDaily: "Ma jiro xog warbixin maalinle ah oo la diiwaangeliyay.",
-      staffReportTitle: "Warbixinta Shaqaalaha (Staff Report)",
-      staffCount: "Wadarta Shaqaalaha",
-      staffActive: "Shaqaalaha Firfircoon",
-      staffColName: "Magaca Shaqaalaha",
-      staffColRole: "Doorka",
-      staffColLoc: "Goobta / Xaaladda",
-      noStaff: "Ma jirto xog shaqaale hadda."
+      colTotal: "Wadarta (ETB)",
+      emptyDaily: "Ma jiro xog maanta la diiwaangeliyay."
     },
     EN: {
-      cashTitle: "Cash Book",
-      cashIn: "Cash In",
-      cashOut: "Cash Out",
-      netCash: "Net Cash Balance",
+      printLbl: "Print",
+      clearNums: "Clear Numbers",
+      branch1: "Branch 1",
       dailyTitle: "Daily Report",
       salesToday: "Today's Sales",
+      cashIn: "Cash In",
+      cashOut: "Cash Out",
+      netCash: "Net Cash",
       remItems: "Remaining Items",
       colTime: "Time",
-      colType: "Type",
-      colDesc: "Details / Item",
+      colItem: "Item",
       colQty: "Qty",
-      colAmt: "Amount (ETB)",
-      noDaily: "No daily report records found yet.",
-      staffReportTitle: "Staff Report",
-      staffCount: "Total Staff",
-      staffActive: "Active Staff",
-      staffColName: "Staff Name",
-      staffColRole: "Role",
-      staffColLoc: "Location / Status",
-      noStaff: "No staff records found yet."
+      colTotal: "Total (ETB)",
+      emptyDaily: "No daily report records found yet."
     }
   };
 
@@ -7706,10 +7686,9 @@
       const qp = new URLSearchParams(window.location.search).get("lang");
       const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
       const v = raw.trim().toUpperCase();
-      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
       if (v.startsWith("AM") || v.includes("አማ")) return "AM";
       if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
-      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
       return "OM";
     } catch (e) {
       return "OM";
@@ -7731,639 +7710,158 @@
     return Number.isFinite(n) ? n : 0;
   }
 
-  function detectCurrentPage() {
-    const path = (window.location.pathname || "").toLowerCase();
-    if (path.includes("/admin")) return "admin";
-    if (path.includes("/report")) return "report";
-    if (path.includes("/dashboard")) return "dashboard";
-    if (path.includes("/items")) return "items";
-    if (path.includes("/stock")) return "stock";
-    if (path.includes("/sales")) return "sales";
-    if (path.includes("/credits") || path.includes("/loans")) return "loans";
-
-    if (activeTabName) return activeTabName;
-
-    const bodyTxt = (document.body.innerText || "").toLowerCase();
-    if (bodyTxt.includes("system settings") || bodyTxt.includes("qindaa'ina sirnaa") || bodyTxt.includes("photo cover")) {
-      return "admin";
-    }
-    if (bodyTxt.includes("daily") || bodyTxt.includes("weekly") || bodyTxt.includes("monthly") || bodyTxt.includes("gabaasa")) {
-      return "report";
-    }
-    return "dashboard";
-  }
-
-  function computeFinancials() {
-    const sales = readArr(KEY_SALES);
-    const items = readArr(KEY_ITEMS);
-    let totalSales = 0;
-    let cashIn = 0;
-    let cashOut = 0;
-    const entries = [];
-
-    sales.forEach((s) => {
-      const amt = num(s.total);
-      const q = num(s.qty);
-      totalSales += amt;
-      cashIn += amt;
-      entries.push({
-        time: s.time || "-",
-        type: "Sale",
-        desc: s.name || s.code || "-",
-        qty: q.toFixed(1),
-        amt: amt.toFixed(1)
-      });
-    });
-
-    document.querySelectorAll("table tbody tr").forEach((tr) => {
-      if (tr.closest(".ibsa-scoped-panel")) return;
-      const txt = (tr.innerText || "").toLowerCase();
-      const tds = Array.from(tr.querySelectorAll("td")).map((td) => (td.innerText || "").trim());
-      if (!tds.length) return;
-      const nums = tds.map(num).filter((x) => x > 0);
-      const last = nums.length ? nums[nums.length - 1] : 0;
-      if (last > 0 && (txt.includes("expense") || txt.includes("bahe") || txt.includes("out"))) {
-        cashOut += last;
-      }
-    });
-
-    let remCount = 0;
-    items.forEach((it) => {
-      const rq = num(it.remaining_qty != null ? it.remaining_qty : it.initial_qty);
-      if (rq > 0) remCount += 1;
-    });
-
-    return {
-      totalSales,
-      cashIn,
-      cashOut,
-      netCash: cashIn - cashOut,
-      remCount,
-      entries
-    };
-  }
-
-  function extractStaffRows() {
-    const rows = [];
-    document.querySelectorAll("table tbody tr").forEach((tr) => {
-      if (tr.closest(".ibsa-scoped-panel")) return;
-      const txt = (tr.innerText || "").toLowerCase();
-      if (
-        txt.includes("staff") ||
-        txt.includes("hojjetaa") ||
-        txt.includes("admin") ||
-        txt.includes("bulchiinsa") ||
-        txt.includes("ሰራተኛ") ||
-        txt.includes("shaqaale")
-      ) {
-        const cells = Array.from(tr.querySelectorAll("td")).map((td) => (td.innerText || "").trim()).filter(Boolean);
-        if (cells.length >= 2) {
-          rows.push({
-            name: cells[1] || cells[0],
-            role: cells.find((c) => /admin|staff|hojjetaa|bulchiinsa|ሰራተኛ|shaqaale/i.test(c)) || "Staff",
-            loc: cells[cells.length - 1] || "-"
-          });
-        }
-      }
-    });
-    return rows;
-  }
-
-  function removeAllScopedPanels() {
-    document.querySelectorAll(".ibsa-scoped-panel").forEach((el) => el.remove());
-  }
-
-  function renderScopedPanels() {
-    removeAllScopedPanels();
-
-    const page = detectCurrentPage();
-    const lang = getLang();
-    const t = COPY[lang] || COPY.OM;
-    const fin = computeFinancials();
-    const anchor = document.querySelector("main") || document.querySelector(".container") || document.body;
-    if (!anchor) return;
-
-    // 1. Cash Book -> Dashboard ONLY
-    if (page === "dashboard") {
-      const cashPanel = document.createElement("div");
-      cashPanel.id = "ibsaDashboardCashBookPanel";
-      cashPanel.className = "ibsa-scoped-panel";
-      cashPanel.innerHTML = `
-        <div class="ibsa-sp-head">
-          <h3 class="ibsa-sp-title">${t.cashTitle}</h3>
-        </div>
-        <div class="ibsa-sp-grid">
-          <div class="ibsa-sp-card">
-            <div class="ibsa-sp-lbl">${t.cashIn}</div>
-            <div class="ibsa-sp-val">${fin.cashIn.toFixed(1)} ETB</div>
-          </div>
-          <div class="ibsa-sp-card">
-            <div class="ibsa-sp-lbl">${t.cashOut}</div>
-            <div class="ibsa-sp-val">${fin.cashOut.toFixed(1)} ETB</div>
-          </div>
-          <div class="ibsa-sp-card">
-            <div class="ibsa-sp-lbl">${t.netCash}</div>
-            <div class="ibsa-sp-val">${fin.netCash.toFixed(1)} ETB</div>
-          </div>
-        </div>
-      `;
-      anchor.appendChild(cashPanel);
-    }
-
-    // 2. Daily Report (Report Guyyaa) -> Report page ONLY
-    if (page === "report" && dailyReportRequested) {
-      const drPanel = document.createElement("div");
-      drPanel.id = "ibsaReportPageDailyPanel";
-      drPanel.className = "ibsa-scoped-panel";
-
-      const trHtml = fin.entries.length
-        ? fin.entries
-            .map(
-              (r) => `
-            <tr>
-              <td>${r.time}</td>
-              <td>${r.type}</td>
-              <td>${r.desc}</td>
-              <td>${r.qty}</td>
-              <td>${r.amt}</td>
-            </tr>`
-            )
-            .join("")
-        : `<tr><td colspan="5">${t.noDaily}</td></tr>`;
-
-      drPanel.innerHTML = `
-        <div class="ibsa-sp-head">
-          <h3 class="ibsa-sp-title">${t.dailyTitle}</h3>
-        </div>
-        <div class="ibsa-sp-grid">
-          <div class="ibsa-sp-card">
-            <div class="ibsa-sp-lbl">${t.salesToday}</div>
-            <div class="ibsa-sp-val">${fin.totalSales.toFixed(1)} ETB</div>
-          </div>
-          <div class="ibsa-sp-card">
-            <div class="ibsa-sp-lbl">${t.cashIn}</div>
-            <div class="ibsa-sp-val">${fin.cashIn.toFixed(1)} ETB</div>
-          </div>
-          <div class="ibsa-sp-card">
-            <div class="ibsa-sp-lbl">${t.cashOut}</div>
-            <div class="ibsa-sp-val">${fin.cashOut.toFixed(1)} ETB</div>
-          </div>
-          <div class="ibsa-sp-card">
-            <div class="ibsa-sp-lbl">${t.remItems}</div>
-            <div class="ibsa-sp-val">${fin.remCount}</div>
-          </div>
-        </div>
-        <table class="ibsa-sp-table">
-          <thead>
-            <tr>
-              <th>${t.colTime}</th>
-              <th>${t.colType}</th>
-              <th>${t.colDesc}</th>
-              <th>${t.colQty}</th>
-              <th>${t.colAmt}</th>
-            </tr>
-          </thead>
-          <tbody>${trHtml}</tbody>
-        </table>
-      `;
-      anchor.appendChild(drPanel);
-    }
-
-    // 3. Staff Report (Gabaasa Hojjettootaa) -> Admin page ONLY
-    if (page === "admin") {
-      const staffList = extractStaffRows();
-      const stPanel = document.createElement("div");
-      stPanel.id = "ibsaAdminStaffReportPanel";
-      stPanel.className = "ibsa-scoped-panel";
-
-      const stRowsHtml = staffList.length
-        ? staffList
-            .map(
-              (s) => `
-            <tr>
-              <td>${s.name}</td>
-              <td>${s.role}</td>
-              <td>${s.loc}</td>
-            </tr>`
-            )
-            .join("")
-        : `<tr><td colspan="3">${t.noStaff}</td></tr>`;
-
-      stPanel.innerHTML = `
-        <div class="ibsa-sp-head">
-          <h3 class="ibsa-sp-title">${t.staffReportTitle}</h3>
-        </div>
-        <div class="ibsa-sp-grid">
-          <div class="ibsa-sp-card">
-            <div class="ibsa-sp-lbl">${t.staffCount}</div>
-            <div class="ibsa-sp-val">${staffList.length}</div>
-          </div>
-          <div class="ibsa-sp-card">
-            <div class="ibsa-sp-lbl">${t.staffActive}</div>
-            <div class="ibsa-sp-val">${staffList.length}</div>
-          </div>
-        </div>
-        <table class="ibsa-sp-table">
-          <thead>
-            <tr>
-              <th>${t.staffColName}</th>
-              <th>${t.staffColRole}</th>
-              <th>${t.staffColLoc}</th>
-            </tr>
-          </thead>
-          <tbody>${stRowsHtml}</tbody>
-        </table>
-      `;
-      anchor.appendChild(stPanel);
-    }
-  }
-
-  document.addEventListener("click", function (e) {
-    const el = e.target && e.target.closest ? e.target.closest("button, a, [role='button'], .tab, .nav-item") : null;
-    if (el) {
-      const lbl = ((el.textContent || el.value || el.getAttribute("aria-label") || "")).trim().toLowerCase();
-
-      if (lbl.includes("admin") || lbl.includes("bulchiinsa") || lbl.includes("አስተዳዳሪ") || lbl.includes("maamule")) {
-        activeTabName = "admin";
-      } else if (lbl.includes("report") || lbl.includes("gabaasa") || lbl.includes("ሪፖርት") || lbl.includes("warbixin")) {
-        activeTabName = "report";
-      } else if (lbl.startsWith("dashboard") || lbl.includes("ዳሽቦርድ")) {
-        activeTabName = "dashboard";
-        dailyReportRequested = false;
-      }
-
-      if (
-        lbl.includes("daily") ||
-        lbl.includes("guyyaa") ||
-        lbl.includes("የቀን") ||
-        lbl.includes("maalin") ||
-        lbl.includes("gabaasa guyyaa")
-      ) {
-        activeTabName = "report";
-        dailyReportRequested = true;
-      }
-    }
-
-    setTimeout(renderScopedPanels, 100);
-    setTimeout(renderScopedPanels, 380);
-  }, true);
-
-  document.addEventListener("change", function (e) {
-    if (e.target && e.target.tagName === "SELECT") {
-      setTimeout(renderScopedPanels, 60);
-      setTimeout(renderScopedPanels, 260);
-    }
-  });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      renderScopedPanels();
-      setTimeout(renderScopedPanels, 250);
-    });
-  } else {
-    renderScopedPanels();
-    setTimeout(renderScopedPanels, 250);
-  }
-})();
-</script>
-
-
-<script id="reportsCleanFixAndPrintDedupeScript">
-(function () {
-  if (window.__ibsaReportsCleanFixBound) return;
-  window.__ibsaReportsCleanFixBound = true;
-
-  const LANG_KEY = "ibsa_chosen_lang_only";
-
-  function getLang() {
-    try {
-      const sel = document.getElementById("ibsaCoverLangSel");
-      const qp = new URLSearchParams(window.location.search).get("lang");
-      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
-      const v = raw.trim().toUpperCase();
-      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
-      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
-      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
-      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
-      return "OM";
-    } catch (e) {
-      return "OM";
-    }
-  }
-
-  let running = false;
-  function cleanReportsView() {
-    if (running) return;
-    running = true;
+  let cleaning = false;
+  function sanitizeReportsPage() {
+    if (cleaning) return;
+    cleaning = true;
     try {
       const lang = getLang();
+      const t = I18N[lang] || I18N.OM;
+      const path = (window.location.pathname || "").toLowerCase();
 
-      // 1. Deduplicate repeated "Maxxansi (" print button labels cleanly
-      document.querySelectorAll("button, a, span").forEach((el) => {
+      // Remove stray/unscoped panels from previous versions
+      ["ibsaDashboardCashBookPanel", "ibsaReportPageDailyPanel", "ibsaAdminStaffReportPanel", "ibsaCashRemainingPanel"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      });
+
+      // Clean repeated Print labels, mixed Clear Numbers labels, and Branch 1 text
+      document.querySelectorAll("button, a, span, div, td").forEach((el) => {
         if (el.children.length > 0) return;
         const txt = (el.textContent || "").trim();
         if (!txt) return;
 
-        if (/maxxansi\s*\(/i.test(txt) || txt.toLowerCase().includes("print")) {
-          const printByLang = {
-            OM: "Maxxansi (Print)",
-            AM: "አትም (Print)",
-            SO: "Daabac (Print)",
-            EN: "Print"
-          };
-          const cleanLabel = printByLang[lang] || "Maxxansi (Print)";
-          if (txt !== cleanLabel) {
-            el.textContent = cleanLabel;
-          }
+        if (/maxxansi\s*\(/i.test(txt) || (path.includes("/report") && txt.toLowerCase() === "print")) {
+          if (txt !== t.printLbl) el.textContent = t.printLbl;
+          return;
         }
 
-        // 2. Fix mixed "Clear Lakkoofsota" button across languages
         if (/clear\s*lakkoofsota|lakkoofsota\s*qulqulleessi|clear\s*numbers/i.test(txt)) {
-          const clearByLang = {
-            OM: "Lakkoofsota Qulqulleessi",
-            AM: "ቁጥሮችን አጽዳ",
-            SO: "Nadiifi Tirooyinka",
-            EN: "Clear Numbers"
-          };
-          const cleanClear = clearByLang[lang] || "Lakkoofsota Qulqulleessi";
-          if (txt !== cleanClear) {
-            el.textContent = cleanClear;
-          }
+          if (txt !== t.clearNums) el.textContent = t.clearNums;
+          return;
+        }
+
+        if (/garaa\s*\/\s*damee\s*1|branch\s*1/i.test(txt)) {
+          const nextTxt = txt.replace(/garaa\s*\/\s*damee\s*1|branch\s*1/gi, t.branch1);
+          if (nextTxt !== txt) el.textContent = nextTxt;
         }
       });
 
-      // 3. Remove sale rows (IAQ-SALE / Kuntal / Gatii Gurgurtaa) that leaked into Staff tables
+      // Remove sale rows that leaked into Staff tables
       document.querySelectorAll("table").forEach((tbl) => {
+        if (tbl.closest(".ibsa-clean-report-box")) return;
         const hdr = (tbl.querySelector("thead") ? tbl.querySelector("thead").innerText : "").toLowerCase();
-        const isStaffTbl =
+        const isStaff =
           hdr.includes("hojjetaa") ||
           hdr.includes("bilbila") ||
           hdr.includes("staff") ||
           hdr.includes("ሰራተኛ") ||
           hdr.includes("shaqaale");
-
-        if (!isStaffTbl) return;
+        if (!isStaff) return;
 
         tbl.querySelectorAll("tbody tr").forEach((tr) => {
-          const rowTxt = (tr.innerText || "").toLowerCase();
+          const rTxt = (tr.innerText || "").toLowerCase();
           if (
-            rowTxt.includes("iaq-sale") ||
-            rowTxt.includes("gatii gurgurtaa") ||
-            rowTxt.includes("kuntal") ||
-            rowTxt.includes("maamila waliigalaa")
+            rTxt.includes("iaq-sale") ||
+            rTxt.includes("gatii gurgurtaa") ||
+            rTxt.includes("kuntal") ||
+            rTxt.includes("maamila waliigalaa")
           ) {
             tr.remove();
           }
         });
       });
 
-      // 4. Keep Cash Book strictly on Dashboard and Staff Report strictly on Admin
-      const path = (window.location.pathname || "").toLowerCase();
-      if (!path.includes("/dashboard")) {
-        const cb = document.getElementById("ibsaDashboardCashBookPanel");
-        if (cb) cb.remove();
+      // Render Daily Report box ONLY on /reports when Day/Guyyaa is clicked
+      const existingBox = document.getElementById("ibsaDayReportVisibleBox");
+      if (!path.includes("/report") || !showDailyNow) {
+        if (existingBox) existingBox.remove();
+        return;
       }
-      if (!path.includes("/admin")) {
-        const sr = document.getElementById("ibsaAdminStaffReportPanel");
-        if (sr) sr.remove();
+
+      if (existingBox) existingBox.remove();
+
+      const sales = readArr(KEY_SALES);
+      const items = readArr(KEY_ITEMS);
+
+      let totalSales = 0;
+      sales.forEach((s) => {
+        totalSales += num(s.total);
+      });
+
+      let remCount = 0;
+      items.forEach((it) => {
+        const rq = num(it.remaining_qty != null ? it.remaining_qty : it.initial_qty);
+        if (rq > 0) remCount += 1;
+      });
+
+      const box = document.createElement("div");
+      box.id = "ibsaDayReportVisibleBox";
+      box.className = "ibsa-clean-report-box";
+
+      const rowsHtml = sales.length
+        ? sales
+            .map(
+              (s) => `
+            <tr>
+              <td>${s.time || "-"}</td>
+              <td>${s.name || s.code || "-"}</td>
+              <td>${num(s.qty).toFixed(1)}</td>
+              <td>${num(s.total).toFixed(1)}</td>
+            </tr>`
+            )
+            .join("")
+        : `<tr><td colspan="4">${t.emptyDaily}</td></tr>`;
+
+      box.innerHTML = `
+        <h3 class="ibsa-clean-report-title">${t.dailyTitle}</h3>
+        <div class="ibsa-clean-report-grid">
+          <div class="ibsa-clean-report-card">
+            <div class="ibsa-clean-report-lbl">${t.salesToday}</div>
+            <div class="ibsa-clean-report-val">${totalSales.toFixed(1)} ETB</div>
+          </div>
+          <div class="ibsa-clean-report-card">
+            <div class="ibsa-clean-report-lbl">${t.cashIn}</div>
+            <div class="ibsa-clean-report-val">${totalSales.toFixed(1)} ETB</div>
+          </div>
+          <div class="ibsa-clean-report-card">
+            <div class="ibsa-clean-report-lbl">${t.cashOut}</div>
+            <div class="ibsa-clean-report-val">0.0 ETB</div>
+          </div>
+          <div class="ibsa-clean-report-card">
+            <div class="ibsa-clean-report-lbl">${t.netCash}</div>
+            <div class="ibsa-clean-report-val">${totalSales.toFixed(1)} ETB</div>
+          </div>
+          <div class="ibsa-clean-report-card">
+            <div class="ibsa-clean-report-lbl">${t.remItems}</div>
+            <div class="ibsa-clean-report-val">${remCount}</div>
+          </div>
+        </div>
+        <table class="ibsa-clean-report-tbl">
+          <thead>
+            <tr>
+              <th>${t.colTime}</th>
+              <th>${t.colItem}</th>
+              <th>${t.colQty}</th>
+              <th>${t.colTotal}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      const dayBtn = Array.from(document.querySelectorAll("button, a")).find((el) => {
+        const tx = (el.textContent || "").trim().toLowerCase();
+        return tx === "day" || tx === "guyyaa" || tx === "ቀን" || tx === "maalin";
+      });
+
+      if (dayBtn && dayBtn.parentElement && dayBtn.parentElement.parentElement) {
+        dayBtn.parentElement.parentElement.insertAdjacentElement("afterend", box);
+      } else {
+        (document.querySelector("main") || document.body).appendChild(box);
       }
     } finally {
-      running = false;
-    }
-  }
-
-  document.addEventListener("click", function () {
-    setTimeout(cleanReportsView, 90);
-    setTimeout(cleanReportsView, 350);
-  });
-
-  document.addEventListener("change", function (e) {
-    if (e.target && e.target.tagName === "SELECT") {
-      setTimeout(cleanReportsView, 60);
-      setTimeout(cleanReportsView, 260);
-    }
-  });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      cleanReportsView();
-      setTimeout(cleanReportsView, 250);
-      setTimeout(cleanReportsView, 800);
-    });
-  } else {
-    cleanReportsView();
-    setTimeout(cleanReportsView, 250);
-    setTimeout(cleanReportsView, 800);
-  }
-})();
-</script>
-
-
-<script id="dayReportForceVisibleScript">
-(function () {
-  if (window.__ibsaDayReportForceBound) return;
-  window.__ibsaDayReportForceBound = true;
-
-  const LANG_KEY = "ibsa_chosen_lang_only";
-  const KEY_ITEMS = "ibsa_unified_items_v3";
-  const KEY_SALES = "ibsa_unified_sales_v3";
-
-  let dayClickedMode = false;
-
-  const LABELS = {
-    OM: {
-      title: "Gabaasa Guyyaa (Daily Report)",
-      sales: "Gurgurtaa Guyyaa",
-      cashIn: "Maallaqa Seene",
-      cashOut: "Maallaqa Bahe",
-      netCash: "Hafe Cash Book",
-      remItems: "Meeshaa Hafe",
-      colTime: "Yeroo",
-      colItem: "Meeshaa",
-      colQty: "Baay'ina",
-      colTotal: "Gatii (ETB)",
-      empty: "Galmeen gabaasa guyyaa har'aa yeroo ammaa hin jiru."
-    },
-    AM: {
-      title: "የቀን ሪፖርት (Daily Report)",
-      sales: "የዛሬ ሽያጭ",
-      cashIn: "ገቢ ገንዘብ",
-      cashOut: "ወጪ ገንዘብ",
-      netCash: "ቀሪ ጥሬ ገንዘብ",
-      remItems: "ቀሪ እቃዎች",
-      colTime: "ሰዓት",
-      colItem: "እቃ",
-      colQty: "ብዛት",
-      colTotal: "ድምር (ETB)",
-      empty: "ለዛሬ የተመዘገበ የቀን ሪፖርት የለም።"
-    },
-    SO: {
-      title: "Warbixinta Maalinlaha ah (Daily Report)",
-      sales: "Iibka Maanta",
-      cashIn: "Lacagta Soo Gashay",
-      cashOut: "Lacagta Baxday",
-      netCash: "Hadhaaga Lacagta",
-      remItems: "Alaabta Hadhay",
-      colTime: "Waqtiga",
-      colItem: "Alaabta",
-      colQty: "Tirada",
-      colTotal: "Wadarta (ETB)",
-      empty: "Ma jiro xog maanta la diiwaangeliyay."
-    },
-    EN: {
-      title: "Daily Report",
-      sales: "Today's Sales",
-      cashIn: "Cash In",
-      cashOut: "Cash Out",
-      netCash: "Net Cash",
-      remItems: "Remaining Items",
-      colTime: "Time",
-      colItem: "Item",
-      colQty: "Qty",
-      colTotal: "Total (ETB)",
-      empty: "No daily report records found yet."
-    }
-  };
-
-  function langCode() {
-    try {
-      const sel = document.getElementById("ibsaCoverLangSel");
-      const qp = new URLSearchParams(window.location.search).get("lang");
-      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
-      const v = raw.trim().toUpperCase();
-      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
-      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
-      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
-      return "OM";
-    } catch (e) {
-      return "OM";
-    }
-  }
-
-  function loadArr(key) {
-    try {
-      const raw = localStorage.getItem(key);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function toNum(v) {
-    const n = parseFloat(String(v || "0").replace(/[^0-9.\-]/g, ""));
-    return Number.isFinite(n) ? n : 0;
-  }
-
-  function showDayReportBox() {
-    if (!dayClickedMode) return;
-
-    const old = document.getElementById("ibsaDayReportVisibleBox");
-    if (old) old.remove();
-
-    const l = langCode();
-    const t = LABELS[l] || LABELS.EN;
-    const sales = loadArr(KEY_SALES);
-    const items = loadArr(KEY_ITEMS);
-
-    let totalSales = 0;
-    sales.forEach((s) => {
-      totalSales += toNum(s.total);
-    });
-
-    let remCount = 0;
-    items.forEach((it) => {
-      const q = toNum(it.remaining_qty != null ? it.remaining_qty : it.initial_qty);
-      if (q > 0) remCount += 1;
-    });
-
-    const box = document.createElement("div");
-    box.id = "ibsaDayReportVisibleBox";
-    box.style.cssText = [
-      "display:block !important",
-      "visibility:visible !important",
-      "opacity:1 !important",
-      "margin:12px 0",
-      "padding:14px",
-      "border-radius:12px",
-      "border:1px solid #b7791f",
-      "background:#fffdf7",
-      "color:#1a202c"
-    ].join(";");
-
-    const rowsHtml = sales.length
-      ? sales
-          .map(
-            (s) => `
-          <tr>
-            <td style="padding:6px;border-bottom:1px solid #e2e8f0;">${s.time || "-"}</td>
-            <td style="padding:6px;border-bottom:1px solid #e2e8f0;">${s.name || s.code || "-"}</td>
-            <td style="padding:6px;border-bottom:1px solid #e2e8f0;">${toNum(s.qty).toFixed(1)}</td>
-            <td style="padding:6px;border-bottom:1px solid #e2e8f0;">${toNum(s.total).toFixed(1)}</td>
-          </tr>`
-          )
-          .join("")
-      : `<tr><td colspan="4" style="padding:8px;">${t.empty}</td></tr>`;
-
-    box.innerHTML = `
-      <div style="font-size:15px;font-weight:800;color:#1b365d;margin-bottom:10px;">${t.title}</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;">
-        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
-          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.sales}</div>
-          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">${totalSales.toFixed(1)} ETB</div>
-        </div>
-        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
-          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.cashIn}</div>
-          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">${totalSales.toFixed(1)} ETB</div>
-        </div>
-        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
-          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.cashOut}</div>
-          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">0.0 ETB</div>
-        </div>
-        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
-          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.netCash}</div>
-          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">${totalSales.toFixed(1)} ETB</div>
-        </div>
-        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
-          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.remItems}</div>
-          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">${remCount}</div>
-        </div>
-      </div>
-      <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left;">
-        <thead>
-          <tr style="background:#edf2f7;">
-            <th style="padding:6px;">${t.colTime}</th>
-            <th style="padding:6px;">${t.colItem}</th>
-            <th style="padding:6px;">${t.colQty}</th>
-            <th style="padding:6px;">${t.colTotal}</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
-    `;
-
-    // Place right below the Day / Week / Month / Year filter bar if possible
-    const dayBtn = Array.from(document.querySelectorAll("button, a")).find((el) => {
-      const tx = (el.textContent || "").trim().toLowerCase();
-      return tx === "day" || tx === "guyyaa" || tx === "ቀን" || tx === "maalin";
-    });
-
-    if (dayBtn && dayBtn.parentElement && dayBtn.parentElement.parentElement) {
-      const filterCard = dayBtn.parentElement.parentElement;
-      filterCard.insertAdjacentElement("afterend", box);
-    } else {
-      (document.querySelector("main") || document.body).appendChild(box);
-    }
-
-    // Translate "Garaa / Damee 1" when EN is selected
-    if (l === "EN") {
-      document.querySelectorAll("button, span, div, td").forEach((el) => {
-        if (el.children.length > 0) return;
-        const txt = (el.textContent || "").trim();
-        if (txt.includes("Garaa / Damee 1")) {
-          el.textContent = txt.replace(/Garaa\s*\/\s*Damee\s*1/gi, "Branch 1");
-        }
-      });
+      cleaning = false;
     }
   }
 
@@ -8372,19 +7870,33 @@
     if (btn) {
       const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
       if (tx === "day" || tx === "guyyaa" || tx === "ቀን" || tx === "maalin") {
-        dayClickedMode = true;
-        setTimeout(showDayReportBox, 60);
-        setTimeout(showDayReportBox, 260);
-        setTimeout(showDayReportBox, 600);
-        return;
-      }
-      if (tx === "week" || tx === "month" || tx === "year" || tx === "all" || tx.startsWith("dashboard")) {
-        dayClickedMode = false;
-        const old = document.getElementById("ibsaDayReportVisibleBox");
-        if (old) old.remove();
+        showDailyNow = true;
+      } else if (["week", "torban", "ሳምንት", "todobaad", "month", "ji'a", "ወር", "bil", "year", "waggaa", "ዓመት", "sannad", "all", "hunda", "ሁሉም", "dhammaan"].includes(tx)) {
+        showDailyNow = false;
       }
     }
+    setTimeout(sanitizeReportsPage, 80);
+    setTimeout(sanitizeReportsPage, 340);
   }, true);
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(sanitizeReportsPage, 60);
+      setTimeout(sanitizeReportsPage, 260);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      sanitizeReportsPage();
+      setTimeout(sanitizeReportsPage, 250);
+      setTimeout(sanitizeReportsPage, 800);
+    });
+  } else {
+    sanitizeReportsPage();
+    setTimeout(sanitizeReportsPage, 250);
+    setTimeout(sanitizeReportsPage, 800);
+  }
 })();
 </script>
 
