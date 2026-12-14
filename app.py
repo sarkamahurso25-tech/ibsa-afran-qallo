@@ -108,7 +108,7 @@ def save_cover_upload_file(file_storage):
     except Exception:
         pass
     return f"/static/uploads/{fname}"
-app.secret_key = os.environ.get("SECRET_KEY", "ibsa-afran-qallo-pro-2026")
+app.secret_key = os.environ.get("SECRET_KEY", "pro-2026")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -117,7 +117,7 @@ CHAT_DIR = os.path.join(DATA_DIR, "chat_media")
 os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(PHOTO_DIR, exist_ok=True)
 os.makedirs(CHAT_DIR, exist_ok=True)
-DB_FILE = os.path.join(DATA_DIR, "ibsa_afran_qallo_db.json")
+DB_FILE = os.path.join(DATA_DIR, "_db.json")
 
 DEFAULT_DB = {
     "auth": {
@@ -1215,7 +1215,7 @@ def reports_excel():
         ])
 
     csv_bytes = ("\ufeff" + out.getvalue()).encode("utf-8-sig")
-    fname = f"ibsa_afran_qallo_report_{period}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    fname = f"_report_{period}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
     return Response(
         csv_bytes,
         mimetype="text/csv; charset=utf-8",
@@ -1330,7 +1330,7 @@ def backup():
     if request.method == "POST":
         action = request.form.get("action")
         if action == "save_snapshot":
-            snap_name = f"ibsa_afran_qallo_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+            snap_name = f"_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
             with open(os.path.join(DATA_DIR, snap_name), "w", encoding="utf-8") as f:
                 json.dump(db, f, indent=2, ensure_ascii=False)
             msg = f"Backup kuufameera: {snap_name}"
@@ -1357,14 +1357,14 @@ def backup():
                 db = load_db()
                 msg = f"{sn} irraa deebifameera."
 
-    snaps = sorted([f for f in os.listdir(DATA_DIR) if f.startswith("ibsa_afran_qallo_backup_") and f.endswith(".json")], reverse=True)
+    snaps = sorted([f for f in os.listdir(DATA_DIR) if f.startswith("_backup_") and f.endswith(".json")], reverse=True)
     return render_template("index.html", **ui_context(db, "backup", msg, err, {"snaps": snaps}))
 
 @app.route("/backup/download")
 @manager_required
 def backup_download():
     db = load_db()
-    fname = f"ibsa_afran_qallo_full_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    fname = f"_full_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
     return Response(
         json.dumps(db, indent=2, ensure_ascii=False),
         mimetype="application/json",

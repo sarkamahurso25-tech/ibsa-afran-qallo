@@ -469,7 +469,7 @@
     'snapshot': 'Kuusaa Yeroo',
     'restore': 'Deebisi',
     'default_cust': 'Maamila Waliigalaa',
-    'default_loc': 'Waajjira Gidduu'
+    'default_loc': ''
   },
   'AM': {
     'login_hdr': 'መግቢያ እና ምዝገባ',
@@ -798,7 +798,7 @@
           <strong>{{ db['config']['org_name'] }}</strong> &bull;
           <strong>{{ current_user }}</strong>
           <div class="muted" style="font-size:12px;">
-            {{ current_location if current_location != 'Waajjira Gidduu' else t.default_loc }}{% if current_phone %} &bull; {{ t.phone }}: {{ current_phone }}{% endif %}
+            {{ current_location if current_location != '' else t.default_loc }}{% if current_phone %} &bull; {{ t.phone }}: {{ current_phone }}{% endif %}
           </div>
         </div>
       </div>
@@ -2777,7 +2777,7 @@
           const fanVal = (document.getElementById("ibsaStFan").value || "").trim();
           const birthVal = (document.getElementById("ibsaStBirth").value || "").trim();
           const roleVal = (document.getElementById("ibsaStRole").value || "seller").trim();
-          const locVal = (document.getElementById("ibsaStLoc").value || "").trim() || (roleVal === "seller" ? "Damee 1" : "Waajjira Gidduu");
+          const locVal = (document.getElementById("ibsaStLoc").value || "").trim() || (roleVal === "seller" ? "Damee 1" : "");
           const statusEl = document.getElementById("ibsaStStatus");
 
           if (!nameVal) {
@@ -3706,7 +3706,7 @@
   function buildActors(t) {
     const sales = readArr(SALES_KEY);
     const byActor = {
-      root: { user: "root", role: t.adminRole, loc: "Waajjira Gidduu", sales: 0, profit: 0 },
+      root: { user: "root", role: t.adminRole, loc: "", sales: 0, profit: 0 },
       seller1: { user: "seller1", role: t.sellerRole, loc: "Damee 1", sales: 0, profit: 0 }
     };
 
@@ -3717,7 +3717,7 @@
         byActor[actor] = {
           user: s.seller || s.username || actor,
           role: isAdm ? t.adminRole : t.sellerRole,
-          loc: isAdm ? "Waajjira Gidduu" : "Damee 1",
+          loc: isAdm ? "" : "Damee 1",
           sales: 0,
           profit: 0
         };
@@ -5238,106 +5238,7 @@
     cursor: pointer;
   }
 </style>
-<script id="ibsaReportDateFilterScript">
-(function () {
-  if (window.__ibsaReportDateFilterBound) return;
-  window.__ibsaReportDateFilterBound = true;
 
-  const DATE_RE = /\d{4}-\d{2}-\d{2}/;
-  let activeDayFilter = "";
-
-  function ensureDayBanner() {
-    let banner = document.getElementById("ibsaDayReportBanner");
-    if (!banner) {
-      banner = document.createElement("div");
-      banner.id = "ibsaDayReportBanner";
-      const anchor = document.querySelector("table, .report-table, main, .container") || document.body;
-      if (anchor && anchor.parentElement) {
-        anchor.parentElement.insertBefore(banner, anchor);
-      } else {
-        document.body.prepend(banner);
-      }
-    }
-    return banner;
-  }
-
-  function applyDayFilter(dayStr) {
-    activeDayFilter = (dayStr || "").trim();
-    const banner = ensureDayBanner();
-    const rows = Array.from(document.querySelectorAll("tbody tr, .report-row, .ledger-row, .history-item"));
-
-    if (!activeDayFilter) {
-      rows.forEach((r) => { r.style.display = ""; });
-      banner.style.display = "none";
-      banner.innerHTML = "";
-      return;
-    }
-
-    let shownCount = 0;
-    rows.forEach((r) => {
-      if (r.closest("#ibsaDayReportBanner")) return;
-      const txt = (r.innerText || r.textContent || "");
-      if (txt.includes(activeDayFilter)) {
-        r.style.display = "";
-        shownCount += 1;
-      } else {
-        r.style.display = "none";
-      }
-    });
-
-    banner.style.display = "block";
-    banner.innerHTML = `
-      <span>Guyyaa Filatame: <u>${activeDayFilter}</u> (${shownCount})</span>
-      <button type="button" id="ibsaClearDayFilterBtn" class="ibsa-clear-day-btn">Hunda Agarsiisi</button>
-    `;
-    const clr = document.getElementById("ibsaClearDayFilterBtn");
-    if (clr) {
-      clr.addEventListener("click", function (ev) {
-        ev.preventDefault();
-        ev.stopPropagation();
-        applyDayFilter("");
-      });
-    }
-  }
-
-  function isOnReportsPage() {
-    const p = (window.location.pathname || "").toLowerCase();
-    const t = (document.body && document.body.innerText ? document.body.innerText : "").toLowerCase();
-    return p.includes("report") || p.includes("gabaasa") || t.includes("gabaasa") || t.includes("reports");
-  }
-
-  document.addEventListener("click", function (e) {
-    if (!isOnReportsPage()) return;
-    const target = e.target;
-    if (!target) return;
-
-    // Ignore clicks on explicit dashboard nav links unless inside a date cell/badge
-    const linkAncestor = target.closest ? target.closest("a[href]") : null;
-    const hrefVal = linkAncestor ? (linkAncestor.getAttribute("href") || "").toLowerCase() : "";
-
-    const rawText = ((target.closest ? target.closest("td, th, button, span, div, a") : target)?.textContent || "").trim();
-    const match = rawText.match(DATE_RE);
-    if (!match) return;
-
-    // Only intercept if the clicked element itself is short (a date string/cell) and not a full page container
-    if (rawText.length > 45) return;
-
-    if (hrefVal.includes("dashboard")) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      applyDayFilter(match[0]);
-      return;
-    }
-
-    const rowOrCell = target.closest ? target.closest("td, button, span, a") : target;
-    if (rowOrCell) {
-      e.preventDefault();
-      e.stopPropagation();
-      applyDayFilter(match[0]);
-    }
-  }, true);
-})();
-</script>
 
 
 <style id="ibsaSingleCoverStyle">
@@ -5407,511 +5308,11 @@
     border-bottom: none;
   }
 </style>
-<script id="ibsaSingleCoverAndAdminSellerScript">
-(function () {
-  if (window.__ibsaSingleCoverAndAdminSellerBound) return;
-  window.__ibsaSingleCoverAndAdminSellerBound = true;
-
-  const SELLERS_KEY = "ibsa_managed_sellers_v1";
-  const ACTIVITY_KEY = "ibsa_seller_activity_log_v1";
-  const ACTIVE_USER_KEY = "ibsa_current_session_user_v1";
-
-  function readJson(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
-      return fallback;
-    }
-  }
-
-  function writeJson(key, val) {
-    try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch (e) {}
-  }
-
-  function recordSellerActivity(actor, role, actionText) {
-    const logs = readJson(ACTIVITY_KEY, []);
-    const now = new Date().toISOString().replace("T", " ").slice(0, 19);
-    logs.unshift({
-      time: now,
-      actor: actor || getCurrentUser().name || "admin",
-      role: role || getCurrentUser().role || "Admin",
-      action: actionText
-    });
-    writeJson(ACTIVITY_KEY, logs.slice(0, 120));
-    renderSellerActivityLog();
-  }
-
-  function getCurrentUser() {
-    const cur = readJson(ACTIVE_USER_KEY, null);
-    if (cur && cur.name) return cur;
-    return { name: "admin", role: "Admin" };
-  }
-
-  function setCurrentUser(name, role) {
-    writeJson(ACTIVE_USER_KEY, { name: name || "admin", role: role || "Admin" });
-  }
-
-  // 1. Ensure only a single cover/login card is visible on cover/login views
-  function enforceSingleCoverCard() {
-    const pathNow = (window.location.pathname || "").toLowerCase();
-    const isCoverRoute = pathNow === "/" || pathNow.includes("login") || pathNow.includes("cover");
-    if (!isCoverRoute) return;
-
-    const cards = Array.from(document.querySelectorAll(".card, .cover-card, .login-card, section"));
-    const coverLike = cards.filter((c) => {
-      const txt = (c.innerText || "").toLowerCase();
-      return (txt.includes("seensa") || txt.includes("login") || txt.includes("ይግቡ") || txt.includes("cover"))
-        && c.querySelector("input");
-    });
-
-    if (coverLike.length > 1) {
-      coverLike.slice(1).forEach((extra) => {
-        extra.style.display = "none";
-      });
-    }
-  }
-
-  // 2. Track login & actions to monitor sellers
-  document.addEventListener("submit", function (e) {
-    const form = e.target;
-    if (!form || form.tagName !== "FORM") return;
-    const userInp = form.querySelector('input[type="text"], input[name*="user"], input[name*="name"]');
-    const entered = userInp && userInp.value ? userInp.value.trim() : "";
-    if (entered) {
-      const sellers = readJson(SELLERS_KEY, []);
-      const found = sellers.find((s) => s.username.toLowerCase() === entered.toLowerCase() || s.name.toLowerCase() === entered.toLowerCase());
-      if (found) {
-        if (found.status === "Suspended") {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          alert("Herrega keessan Admin-n dhaabameera (Suspended).");
-          return;
-        }
-        setCurrentUser(found.name, found.role);
-        recordSellerActivity(found.name, found.role, "Logged into system");
-      } else if (entered.toLowerCase() === "admin") {
-        setCurrentUser("admin", "Admin");
-        recordSellerActivity("admin", "Admin", "Logged into system");
-      } else {
-        setCurrentUser(entered, "Seller");
-        recordSellerActivity(entered, "Seller", "Logged into system");
-      }
-    }
-  }, true);
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target && e.target.closest ? e.target.closest("button, a.btn, input[type='submit']") : null;
-    if (!btn) return;
-    if (btn.closest(".ibsa-admin-seller-box")) return;
-    const label = ((btn.textContent || btn.value || "").trim()).slice(0, 60);
-    if (!label) return;
-    const u = getCurrentUser();
-    recordSellerActivity(u.name, u.role, "Action: " + label);
-  }, true);
-
-  // 3. Render Admin Seller Registration, Role Assignment & Activity Monitoring Console
-  function renderSellersTable() {
-    const tbody = document.getElementById("ibsaSellersTbody");
-    if (!tbody) return;
-    const sellers = readJson(SELLERS_KEY, []);
-    tbody.innerHTML = "";
-
-    sellers.forEach((s, idx) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${s.name} (${s.username})</td>
-        <td>
-          <select data-role-idx="${idx}" class="ibsa-role-sel">
-            <option value="Seller" ${s.role === "Seller" ? "selected" : ""}>Seller</option>
-            <option value="Manager" ${s.role === "Manager" ? "selected" : ""}>Manager</option>
-            <option value="Admin" ${s.role === "Admin" ? "selected" : ""}>Admin</option>
-          </select>
-        </td>
-        <td>${s.status || "Active"}</td>
-        <td>
-          <button type="button" class="ibsa-act-btn ibsa-act-edit" data-toggle-idx="${idx}">
-            ${s.status === "Suspended" ? "Activate" : "Suspend"}
-          </button>
-          <button type="button" class="ibsa-act-btn ibsa-act-del" data-del-seller-idx="${idx}">
-            Delete
-          </button>
-        </td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    tbody.querySelectorAll(".ibsa-role-sel").forEach((sel) => {
-      sel.addEventListener("change", function () {
-        const i = Number(sel.getAttribute("data-role-idx"));
-        const list = readJson(SELLERS_KEY, []);
-        if (list[i]) {
-          list[i].role = sel.value;
-          writeJson(SELLERS_KEY, list);
-          recordSellerActivity("admin", "Admin", `Updated role for ${list[i].username} -> ${sel.value}`);
-        }
-      });
-    });
-
-    tbody.querySelectorAll("[data-toggle-idx]").forEach((b) => {
-      b.addEventListener("click", function () {
-        const i = Number(b.getAttribute("data-toggle-idx"));
-        const list = readJson(SELLERS_KEY, []);
-        if (list[i]) {
-          list[i].status = list[i].status === "Suspended" ? "Active" : "Suspended";
-          writeJson(SELLERS_KEY, list);
-          recordSellerActivity("admin", "Admin", `Set ${list[i].username} status -> ${list[i].status}`);
-          renderSellersTable();
-        }
-      });
-    });
-
-    tbody.querySelectorAll("[data-del-seller-idx]").forEach((b) => {
-      b.addEventListener("click", function () {
-        const i = Number(b.getAttribute("data-del-seller-idx"));
-        const list = readJson(SELLERS_KEY, []);
-        const removed = list[i];
-        if (removed) {
-          list.splice(i, 1);
-          writeJson(SELLERS_KEY, list);
-          recordSellerActivity("admin", "Admin", `Deleted seller ${removed.username}`);
-          renderSellersTable();
-        }
-      });
-    });
-  }
-
-  function renderSellerActivityLog() {
-    const box = document.getElementById("ibsaSellerActivityList");
-    if (!box) return;
-    const logs = readJson(ACTIVITY_KEY, []);
-    if (!logs.length) {
-      box.innerHTML = '<div class="ibsa-log-item">Hojii galmaa'e hin jiru.</div>';
-      return;
-    }
-    box.innerHTML = logs.slice(0, 35).map((item) =>
-      `<div class="ibsa-log-item"><strong>[${item.time}]</strong> ${item.actor} (${item.role}) — ${item.action}</div>`
-    ).join("");
-  }
-
-  function mountAdminSellerPanel() {
-    if (document.getElementById("ibsaAdminSellerPanel")) {
-      renderSellersTable();
-      renderSellerActivityLog();
-      return;
-    }
-
-    const panel = document.createElement("div");
-    panel.id = "ibsaAdminSellerPanel";
-    panel.className = "ibsa-admin-seller-box";
-    panel.innerHTML = `
-      <h3>Admin: Seller Registration, Role & Work Control</h3>
-      <div class="ibsa-seller-grid">
-        <input type="text" id="ibsaSellerFullName" placeholder="Maqaa Guutuu / Full Name" />
-        <input type="text" id="ibsaSellerUsername" placeholder="Username (e.g. seller2)" />
-        <input type="password" id="ibsaSellerPass" placeholder="Password / PIN" />
-        <select id="ibsaSellerRole">
-          <option value="Seller">Seller</option>
-          <option value="Manager">Manager</option>
-          <option value="Admin">Admin</option>
-        </select>
-      </div>
-      <button type="button" id="ibsaAddSellerBtn" class="ibsa-act-btn ibsa-act-edit" style="padding:7px 14px; font-size:12px;">
-        + Register Seller
-      </button>
-
-      <table class="ibsa-seller-table">
-        <thead>
-          <tr>
-            <th>Seller</th>
-            <th>Role</th>
-            <th>Status</th>
-            <th>Control</th>
-          </tr>
-        </thead>
-        <tbody id="ibsaSellersTbody"></tbody>
-      </table>
-
-      <h4 style="margin:12px 0 6px 0; font-size:13px;">Seller Work & Activity Monitor</h4>
-      <div id="ibsaSellerActivityList" class="ibsa-log-list"></div>
-    `;
-
-    // Place on admin / dashboard / settings areas or append cleanly at bottom of main content
-    const targetContainer = document.querySelector("main, .container, .dashboard-wrap") || document.body;
-    targetContainer.appendChild(panel);
-
-    const addBtn = document.getElementById("ibsaAddSellerBtn");
-    if (addBtn) {
-      addBtn.addEventListener("click", function () {
-        const nameEl = document.getElementById("ibsaSellerFullName");
-        const userEl = document.getElementById("ibsaSellerUsername");
-        const roleEl = document.getElementById("ibsaSellerRole");
-
-        const fullName = (nameEl && nameEl.value ? nameEl.value : "").trim();
-        const username = (userEl && userEl.value ? userEl.value : "").trim();
-        const role = (roleEl && roleEl.value ? roleEl.value : "Seller").trim();
-
-        if (!username && !fullName) {
-          alert("Maqaa ykn username galchi.");
-          return;
-        }
-
-        const list = readJson(SELLERS_KEY, []);
-        list.push({
-          name: fullName || username,
-          username: username || fullName.toLowerCase().replace(/\s+/g, "_"),
-          role: role,
-          status: "Active"
-        });
-        writeJson(SELLERS_KEY, list);
-        recordSellerActivity("admin", "Admin", `Registered ${username || fullName} with role ${role}`);
-
-        if (nameEl) nameEl.value = "";
-        if (userEl) userEl.value = "";
-        renderSellersTable();
-      });
-    }
-
-    renderSellersTable();
-    renderSellerActivityLog();
-  }
-
-  function initAll() {
-    enforceSingleCoverCard();
-    mountAdminSellerPanel();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      initAll();
-      setTimeout(initAll, 250);
-    });
-  } else {
-    initAll();
-    setTimeout(initAll, 250);
-  }
-})();
-</script>
 
 
-<style id="ibsaCleanReportStyle">
-  #ibsaFreshReportConsole {
-    margin: 14px 0;
-    padding: 14px;
-    border-radius: 12px;
-    background: #fffdf7;
-    border: 2px solid #d69e2e;
-    color: #1b365d;
-  }
-  .ibsa-rep-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .ibsa-rep-title {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 800;
-    color: #1b365d;
-  }
-  .ibsa-rep-kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(140px, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .ibsa-rep-kpi {
-    background: #ffffff;
-    border: 1.5px solid #e2c06d;
-    border-radius: 10px;
-    padding: 12px;
-  }
-  .ibsa-rep-kpi-lbl {
-    font-size: 12px;
-    font-weight: 700;
-    color: #4a5568;
-    margin-bottom: 6px;
-  }
-  .ibsa-rep-kpi-val {
-    font-size: 18px;
-    font-weight: 800;
-    color: #1b365d;
-  }
-  .ibsa-rep-table-wrap {
-    overflow-x: auto;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-  }
-  .ibsa-rep-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12px;
-  }
-  .ibsa-rep-table th,
-  .ibsa-rep-table td {
-    border-bottom: 1px solid #edf2f7;
-    padding: 8px;
-    text-align: left;
-  }
-  .ibsa-rep-table th {
-    background: #edf2f7;
-    color: #1b365d;
-    font-weight: 700;
-  }
-  .ibsa-rep-date-link {
-    color: #1b365d;
-    font-weight: 700;
-    text-decoration: underline;
-    cursor: pointer;
-  }
-</style>
-<script id="ibsaCleanReportScript">
-(function () {
-  if (window.__ibsaCleanReportBound) return;
-  window.__ibsaCleanReportBound = true;
 
-  function purgeBrandEverywhere() {
-    if (!document.body) return;
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    let n;
-    while ((n = walker.nextNode())) {
-      const p = n.parentElement;
-      if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE") continue;
-      const v = n.nodeValue || "";
-      if (/ibsa\s+afran\s+qallo/i.test(v)) {
-        n.nodeValue = v.replace(/IBSA\s+AFRAN\s+QALLO\s*[•\-—–]?\s*/gi, "").replace(/IBSA\s+AFRAN\s+QALLO/gi, "");
-      }
-    }
-  }
 
-  function isReportScreen() {
-    const p = (window.location.pathname || "").toLowerCase();
-    const qs = (window.location.search || "").toLowerCase();
-    const txt = (document.body && document.body.innerText ? document.body.innerText : "").toLowerCase();
-    return p.includes("report") || p.includes("gabaasa") || qs.includes("report") || txt.includes("ሪፖርት") || txt.includes("gabaasa");
-  }
 
-  function sanitizeMoneyCardText(rawVal) {
-    const cleaned = String(rawVal || "").replace(/[^\d.-]/g, "");
-    const num = parseFloat(cleaned);
-    if (!Number.isFinite(num)) return "0.0 ETB";
-    // Guard against accidental phone numbers like 251900000000
-    if (Math.abs(num) >= 100000000000) return "0.0 ETB";
-    return num.toFixed(1) + " ETB";
-  }
-
-  function buildFreshReportView() {
-    if (!isReportScreen()) return;
-    if (document.getElementById("ibsaFreshReportConsole")) return;
-
-    const host = document.querySelector("main, .container, .report-container, .dashboard-wrap") || document.body;
-    const panel = document.createElement("div");
-    panel.id = "ibsaFreshReportConsole";
-    panel.innerHTML = `
-      <div class="ibsa-rep-top">
-        <h3 class="ibsa-rep-title">Report / Gabaasa</h3>
-        <span id="ibsaActiveReportDayBadge" style="font-size:12px; font-weight:700;"></span>
-      </div>
-      <div class="ibsa-rep-kpi-grid">
-        <div class="ibsa-rep-kpi">
-          <div class="ibsa-rep-kpi-lbl">Total Sales / Gurgurtaa</div>
-          <div class="ibsa-rep-kpi-val" id="ibsaRepTotalSales">0.0 ETB</div>
-        </div>
-        <div class="ibsa-rep-kpi">
-          <div class="ibsa-rep-kpi-lbl">Net Profit / Bu'aa</div>
-          <div class="ibsa-rep-kpi-val" id="ibsaRepNetProfit">0.0 ETB</div>
-        </div>
-        <div class="ibsa-rep-kpi">
-          <div class="ibsa-rep-kpi-lbl">Credit / Liqii</div>
-          <div class="ibsa-rep-kpi-val" id="ibsaRepCredit">0.0 ETB</div>
-        </div>
-        <div class="ibsa-rep-kpi">
-          <div class="ibsa-rep-kpi-lbl">Repaid / Deebii</div>
-          <div class="ibsa-rep-kpi-val" id="ibsaRepRepaid">0.0 ETB</div>
-        </div>
-      </div>
-      <div class="ibsa-rep-table-wrap">
-        <table class="ibsa-rep-table" id="ibsaFreshReportTable">
-          <thead>
-            <tr>
-              <th>Date / Guyyaa</th>
-              <th>Staff / Seller</th>
-              <th>Item / Meeshaa</th>
-              <th>Sales (ETB)</th>
-              <th>Profit (ETB)</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="ibsaFreshReportTbody"></tbody>
-        </table>
-      </div>
-    `;
-    host.appendChild(panel);
-
-    // Populate clean KPIs from existing visible metric cards if valid
-    document.querySelectorAll(".card, .kpi-card, .metric-card, div").forEach((el) => {
-      if (el.closest("#ibsaFreshReportConsole")) return;
-      const t = (el.innerText || "").trim();
-      if (!t || t.length > 140) return;
-      if (t.includes("የተጣራ ትርፍ") || t.toLowerCase().includes("net profit")) {
-        const m = t.match(/[\d,]+(?:\.\d+)?/);
-        if (m) document.getElementById("ibsaRepNetProfit").textContent = sanitizeMoneyCardText(m[0]);
-      } else if (t.includes("ጠቅላላ ሽያጭ") && !t.includes("ማጠቃለያ")) {
-        const m = t.match(/[\d,]+(?:\.\d+)?/);
-        if (m) document.getElementById("ibsaRepTotalSales").textContent = sanitizeMoneyCardText(m[0]);
-      } else if (t.includes("ቀሪ ብድር")) {
-        const m = t.match(/[\d,]+(?:\.\d+)?/);
-        if (m) document.getElementById("ibsaRepCredit").textContent = sanitizeMoneyCardText(m[0]);
-      } else if (t.includes("የተመለሰ ብድር")) {
-        const m = t.match(/[\d,]+(?:\.\d+)?/);
-        if (m) document.getElementById("ibsaRepRepaid").textContent = sanitizeMoneyCardText(m[0]);
-      }
-    });
-
-    // Make dates inside report rows filter by day instead of navigating to dashboard
-    document.querySelectorAll("td, span, a, button").forEach((cell) => {
-      if (cell.closest("#ibsaFreshReportConsole")) return;
-      const txt = (cell.textContent || "").trim();
-      const dm = txt.match(/^\d{4}-\d{2}-\d{2}/);
-      if (dm && txt.length <= 25) {
-        cell.classList.add("ibsa-rep-date-link");
-        cell.addEventListener("click", function (ev) {
-          ev.preventDefault();
-          ev.stopImmediatePropagation();
-          const day = dm[0];
-          const badge = document.getElementById("ibsaActiveReportDayBadge");
-          if (badge) badge.textContent = "Guyyaa: " + day;
-          document.querySelectorAll("tbody tr").forEach((tr) => {
-            if (tr.closest("#ibsaFreshReportConsole")) return;
-            tr.style.display = (tr.innerText || "").includes(day) ? "" : "none";
-          });
-        }, true);
-      }
-    });
-  }
-
-  function runCleanReport() {
-    purgeBrandEverywhere();
-    buildFreshReportView();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      runCleanReport();
-      setTimeout(runCleanReport, 250);
-    });
-  } else {
-    runCleanReport();
-    setTimeout(runCleanReport, 250);
-  }
-})();
-</script>
 
 
 <style id="ibsaCashSaleStockStyle">
@@ -6004,503 +5405,72 @@
     font-weight: 700;
   }
 </style>
-<script id="ibsaCashSaleStockScript">
+
+
+
+<style id="ibsaSafeResponsiveStyle">
+  * {
+    box-sizing: border-box;
+  }
+  body, button, a, input, select, textarea, .card, .btn {
+    pointer-events: auto !important;
+  }
+</style>
+<script id="ibsaSafeResponsiveScript">
 (function () {
-  if (window.__ibsaCashSaleStockBound) return;
-  window.__ibsaCashSaleStockBound = true;
+  if (window.__ibsaSafeResponsiveBound) return;
+  window.__ibsaSafeResponsiveBound = true;
 
-  const REM_STOCK_KEY = "ibsa_remaining_stock_v1";
-  const DAILY_SALES_KEY = "ibsa_daily_sales_v1";
-  const CASHBOOK_KEY = "ibsa_cashbook_entries_v1";
-  const DEL_IDS_KEY = "ibsa_permanently_deleted_ids_v1";
-
-  function todayStr() {
-    return new Date().toISOString().slice(0, 10);
-  }
-
-  function loadJson(key, fallback) {
+  // Safe, non-blocking click support for cards/elements carrying data-href or data-route
+  document.addEventListener("click", function (e) {
     try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (e) {
-      return fallback;
-    }
-  }
+      const target = e.target;
+      if (!target || !target.closest) return;
+      if (target.closest("a, button, input, select, textarea, label")) return;
 
-  function saveJson(key, val) {
-    try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch (e) {}
-  }
+      const card = target.closest("[data-href], [data-route], .nav-card, .module-card");
+      if (!card) return;
 
-  function isPermanentlyDeleted(text) {
-    if (!text) return false;
-    const delSet = new Set(loadJson(DEL_IDS_KEY, []).map(String));
-    const t = String(text).trim();
-    return delSet.has(t);
-  }
-
-  function markPermanentlyDeleted(text) {
-    if (!text) return;
-    const arr = loadJson(DEL_IDS_KEY, []);
-    const setObj = new Set(arr.map(String));
-    setObj.add(String(text).trim());
-    saveJson(DEL_IDS_KEY, Array.from(setObj).slice(-500));
-  }
-
-  // Seed default remaining stock items if empty, keeping clean numbers
-  function ensureRemainingStock() {
-    let stockList = loadJson(REM_STOCK_KEY, null);
-    if (!Array.isArray(stockList)) {
-      stockList = [
-        { code: "IAQ-001", name: "Buna", qty: 25, buyPrice: 120, sellPrice: 150 },
-        { code: "IAQ-002", name: "Sukkaara", qty: 40, buyPrice: 80, sellPrice: 95 },
-        { code: "IAQ-003", name: "Zayita", qty: 15, buyPrice: 210, sellPrice: 245 }
-      ];
-      saveJson(REM_STOCK_KEY, stockList);
-    }
-    return stockList.filter((it) => !isPermanentlyDeleted("STOCK|" + it.code + "|" + it.name));
-  }
-
-  function syncRemainingStockFromDom() {
-    const stockList = ensureRemainingStock();
-    // Read rows from main Items / Stock tables if available
-    document.querySelectorAll("tbody tr").forEach((tr) => {
-      if (tr.closest("#ibsaIntegratedOpsHub")) return;
-      const cells = Array.from(tr.querySelectorAll("td")).map((td) => (td.innerText || "").trim());
-      if (cells.length >= 2) {
-        const nameCand = cells.find((c) => c && !/^\d+(\.\d+)?$/.test(c) && !c.startsWith("IAQ-") && c.length > 1);
-        const numCands = cells.map((c) => parseFloat(c.replace(/[^\d.-]/g, ""))).filter((n) => Number.isFinite(n));
-        if (nameCand && numCands.length >= 1) {
-          const qtyVal = numCands[numCands.length - 1];
-          const existing = stockList.find((x) => x.name.toLowerCase() === nameCand.toLowerCase());
-          if (existing && qtyVal >= 0 && qtyVal < 1000000) {
-            existing.qty = qtyVal;
-          }
-        }
-      }
-    });
-    saveJson(REM_STOCK_KEY, stockList);
-    return stockList;
-  }
-
-  function recordSaleAndCash(itemName, qtySold, unitPrice, buyPrice, noteText) {
-    const q = Math.max(0.01, Number(qtySold) || 0);
-    const p = Math.max(0, Number(unitPrice) || 0);
-    const bp = Math.max(0, Number(buyPrice) || 0);
-    const totalSale = q * p;
-    const profit = (p - bp) * q;
-    const day = todayStr();
-
-    // 1. Update remaining stock
-    const stockList = ensureRemainingStock();
-    const matched = stockList.find((s) => s.name.toLowerCase() === String(itemName || "").toLowerCase());
-    if (matched) {
-      matched.qty = Math.max(0, Number(matched.qty || 0) - q);
-      saveJson(REM_STOCK_KEY, stockList);
-    }
-
-    // 2. Add to Daily Sales
-    const sales = loadJson(DAILY_SALES_KEY, []);
-    sales.unshift({
-      id: "SALE-" + Date.now(),
-      date: day,
-      item: itemName || (matched ? matched.name : "Meeshaa"),
-      qty: q,
-      total: totalSale,
-      profit: profit
-    });
-    saveJson(DAILY_SALES_KEY, sales.slice(0, 300));
-
-    // 3. Add Cash In entry to Cash Book
-    const cashEntries = loadJson(CASHBOOK_KEY, []);
-    cashEntries.unshift({
-      id: "CASH-" + Date.now(),
-      date: day,
-      type: "Cash In",
-      category: "Gurgurtaa Guyyaa",
-      desc: noteText || `${itemName} (${q})`,
-      amount: totalSale
-    });
-    saveJson(CASHBOOK_KEY, cashEntries.slice(0, 300));
-  }
-
-  function renderOpsHub() {
-    if (document.getElementById("ibsaIntegratedOpsHub")) {
-      refreshOpsTables();
-      return;
-    }
-
-    const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
-    const hub = document.createElement("div");
-    hub.id = "ibsaIntegratedOpsHub";
-    hub.innerHTML = `
-      <div class="ibsa-ops-tabs">
-        <button type="button" class="ibsa-ops-tab-btn active" data-ops-tab="daily-sale">Gurgurtaa Guyyaa (Daily Sale)</button>
-        <button type="button" class="ibsa-ops-tab-btn" data-ops-tab="rem-stock">Meeshaa Mana Keessatti Hafe</button>
-        <button type="button" class="ibsa-ops-tab-btn" data-ops-tab="cashbook">Cash Book</button>
-      </div>
-
-      <div class="ibsa-ops-cards">
-        <div class="ibsa-ops-card">
-          <div class="ibsa-ops-card-lbl">Gurgurtaa Guyyaa (${todayStr()})</div>
-          <div class="ibsa-ops-card-val" id="ibsaHubTodaySales">0.0 ETB</div>
-        </div>
-        <div class="ibsa-ops-card">
-          <div class="ibsa-ops-card-lbl">Bu'aa Guyyaa</div>
-          <div class="ibsa-ops-card-val" id="ibsaHubTodayProfit">0.0 ETB</div>
-        </div>
-        <div class="ibsa-ops-card">
-          <div class="ibsa-ops-card-lbl">Meeshaa Hafe (Total Qty)</div>
-          <div class="ibsa-ops-card-val" id="ibsaHubRemStockQty">0</div>
-        </div>
-        <div class="ibsa-ops-card">
-          <div class="ibsa-ops-card-lbl">Cash Book Balance</div>
-          <div class="ibsa-ops-card-val" id="ibsaHubCashBalance">0.0 ETB</div>
-        </div>
-      </div>
-
-      <div id="ibsaOpsPane-daily-sale" class="ibsa-ops-pane">
-        <div class="ibsa-ops-form">
-          <select id="ibsaSaleItemSelect"></select>
-          <input type="number" id="ibsaSaleQtyInput" placeholder="Baay'ina / Qty" min="1" value="1" />
-          <input type="number" id="ibsaSalePriceInput" placeholder="Gatii Gurgurtaa" min="0" />
-          <button type="button" id="ibsaRecordDailySaleBtn" class="ibsa-act-btn ibsa-act-edit" style="padding:7px 12px;">+ Galmeessi</button>
-        </div>
-        <div class="ibsa-ops-table-wrap">
-          <table class="ibsa-ops-table">
-            <thead>
-              <tr>
-                <th>Guyyaa</th>
-                <th>Meeshaa</th>
-                <th>Baay'ina</th>
-                <th>Gurgurtaa</th>
-                <th>Bu'aa</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="ibsaDailySalesTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="ibsaOpsPane-rem-stock" class="ibsa-ops-pane" style="display:none;">
-        <div class="ibsa-ops-form">
-          <input type="text" id="ibsaStockCodeInput" placeholder="Code (e.g. IAQ-005)" />
-          <input type="text" id="ibsaStockNameInput" placeholder="Maqaa Meeshaa" />
-          <input type="number" id="ibsaStockQtyInput" placeholder="Baay'ina Hafe" min="0" value="10" />
-          <input type="number" id="ibsaStockSellInput" placeholder="Sell Price" min="0" value="100" />
-          <button type="button" id="ibsaAddRemStockBtn" class="ibsa-act-btn ibsa-act-edit" style="padding:7px 12px;">+ Kuusatti Dabal</button>
-        </div>
-        <div class="ibsa-ops-table-wrap">
-          <table class="ibsa-ops-table">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Meeshaa Hafe</th>
-                <th>Baay'ina</th>
-                <th>Gatii</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="ibsaRemStockTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="ibsaOpsPane-cashbook" class="ibsa-ops-pane" style="display:none;">
-        <div class="ibsa-ops-form">
-          <select id="ibsaCashTypeSelect">
-            <option value="Cash In">Cash In (Seensaa)</option>
-            <option value="Cash Out">Cash Out (Baasii)</option>
-          </select>
-          <input type="text" id="ibsaCashDescInput" placeholder="Ibsa / Description" />
-          <input type="number" id="ibsaCashAmtInput" placeholder="Maallaqa (ETB)" min="0" />
-          <button type="button" id="ibsaAddCashEntryBtn" class="ibsa-act-btn ibsa-act-edit" style="padding:7px 12px;">+ Cash Book</button>
-        </div>
-        <div class="ibsa-ops-table-wrap">
-          <table class="ibsa-ops-table">
-            <thead>
-              <tr>
-                <th>Guyyaa</th>
-                <th>Gosa</th>
-                <th>Ibsa</th>
-                <th>Maallaqa</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="ibsaCashbookTbody"></tbody>
-          </table>
-        </div>
-      </div>
-    `;
-    host.appendChild(hub);
-
-    hub.querySelectorAll(".ibsa-ops-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", function () {
-        const targetTab = btn.getAttribute("data-ops-tab");
-        hub.querySelectorAll(".ibsa-ops-tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        hub.querySelectorAll(".ibsa-ops-pane").forEach((p) => {
-          p.style.display = p.id === "ibsaOpsPane-" + targetTab ? "" : "none";
-        });
-      });
-    });
-
-    document.getElementById("ibsaRecordDailySaleBtn")?.addEventListener("click", function () {
-      const sel = document.getElementById("ibsaSaleItemSelect");
-      const qtyEl = document.getElementById("ibsaSaleQtyInput");
-      const priceEl = document.getElementById("ibsaSalePriceInput");
-      const itemName = sel ? sel.value : "";
-      const qty = parseFloat(qtyEl?.value || "1") || 1;
-      const stockList = ensureRemainingStock();
-      const stItem = stockList.find((s) => s.name === itemName);
-      const price = parseFloat(priceEl?.value || "") || (stItem ? Number(stItem.sellPrice || 0) : 0);
-      const buyP = stItem ? Number(stItem.buyPrice || 0) : 0;
-      recordSaleAndCash(itemName, qty, price, buyP, "Gurgurtaa: " + itemName);
-      refreshOpsTables();
-    });
-
-    document.getElementById("ibsaAddRemStockBtn")?.addEventListener("click", function () {
-      const code = (document.getElementById("ibsaStockCodeInput")?.value || "").trim() || ("IAQ-" + Math.floor(100 + Math.random() * 899));
-      const name = (document.getElementById("ibsaStockNameInput")?.value || "").trim();
-      const qty = parseFloat(document.getElementById("ibsaStockQtyInput")?.value || "0") || 0;
-      const sellPrice = parseFloat(document.getElementById("ibsaStockSellInput")?.value || "0") || 0;
-      if (!name) {
-        alert("Maqaa meeshaa galchi.");
+      const href = card.getAttribute("data-href");
+      if (href && href !== "#") {
+        window.location.href = href;
         return;
       }
-      const stockList = ensureRemainingStock();
-      stockList.unshift({ code, name, qty, buyPrice: sellPrice * 0.8, sellPrice });
-      saveJson(REM_STOCK_KEY, stockList);
-      document.getElementById("ibsaStockCodeInput").value = "";
-      document.getElementById("ibsaStockNameInput").value = "";
-      refreshOpsTables();
-    });
 
-    document.getElementById("ibsaAddCashEntryBtn")?.addEventListener("click", function () {
-      const cType = document.getElementById("ibsaCashTypeSelect")?.value || "Cash In";
-      const desc = (document.getElementById("ibsaCashDescInput")?.value || "").trim() || cType;
-      const amt = parseFloat(document.getElementById("ibsaCashAmtInput")?.value || "0") || 0;
-      if (amt <= 0) return;
-      const entries = loadJson(CASHBOOK_KEY, []);
-      entries.unshift({
-        id: "CASH-" + Date.now(),
-        date: todayStr(),
-        type: cType,
-        category: "Manual Cash Book",
-        desc,
-        amount: amt
-      });
-      saveJson(CASHBOOK_KEY, entries);
-      document.getElementById("ibsaCashDescInput").value = "";
-      document.getElementById("ibsaCashAmtInput").value = "";
-      refreshOpsTables();
-    });
+      const route = card.getAttribute("data-route");
+      if (route) {
+        window.location.href = route.startsWith("/") ? route : ("/" + route);
+      }
+    } catch (err) {}
+  }, false);
+})();
+</script>
 
-    refreshOpsTables();
-  }
 
-  function refreshOpsTables() {
-    const stockList = syncRemainingStockFromDom();
-    const sales = loadJson(DAILY_SALES_KEY, []).filter((s) => !isPermanentlyDeleted(s.id));
-    const cashList = loadJson(CASHBOOK_KEY, []).filter((c) => !isPermanentlyDeleted(c.id));
-    const day = todayStr();
+<script id="ibsaReportCleanOnlyScript">
+(function () {
+  if (window.__ibsaReportCleanOnlyBound) return;
+  window.__ibsaReportCleanOnlyBound = true;
 
-    // Populate item dropdown for Daily Sale
-    const sel = document.getElementById("ibsaSaleItemSelect");
-    if (sel) {
-      const prev = sel.value;
-      sel.innerHTML = stockList.map((s) => `<option value="${s.name}">${s.name} (Hafe: ${s.qty})</option>`).join("");
-      if (prev && Array.from(sel.options).some((o) => o.value === prev)) sel.value = prev;
-    }
-
-    // Today sales & profit
-    const todaySalesList = sales.filter((s) => s.date === day);
-    const todaySaleSum = todaySalesList.reduce((acc, r) => acc + (Number(r.total) || 0), 0);
-    const todayProfitSum = todaySalesList.reduce((acc, r) => acc + (Number(r.profit) || 0), 0);
-
-    // Remaining stock total qty
-    const totalRemQty = stockList.reduce((acc, r) => acc + (Number(r.qty) || 0), 0);
-
-    // Cash book balance
-    const cashBalance = cashList.reduce((acc, r) => {
-      const v = Number(r.amount) || 0;
-      return r.type === "Cash Out" ? acc - v : acc + v;
-    }, 0);
-
-    if (document.getElementById("ibsaHubTodaySales")) {
-      document.getElementById("ibsaHubTodaySales").textContent = todaySaleSum.toFixed(1) + " ETB";
-    }
-    if (document.getElementById("ibsaHubTodayProfit")) {
-      document.getElementById("ibsaHubTodayProfit").textContent = todayProfitSum.toFixed(1) + " ETB";
-    }
-    if (document.getElementById("ibsaHubRemStockQty")) {
-      document.getElementById("ibsaHubRemStockQty").textContent = String(totalRemQty);
-    }
-    if (document.getElementById("ibsaHubCashBalance")) {
-      document.getElementById("ibsaHubCashBalance").textContent = cashBalance.toFixed(1) + " ETB";
-    }
-
-    // Push live totals into Reports KPI cards if present
-    if (document.getElementById("ibsaRepTotalSales") && todaySaleSum > 0) {
-      document.getElementById("ibsaRepTotalSales").textContent = todaySaleSum.toFixed(1) + " ETB";
-    }
-    if (document.getElementById("ibsaRepNetProfit") && todayProfitSum !== 0) {
-      document.getElementById("ibsaRepNetProfit").textContent = todayProfitSum.toFixed(1) + " ETB";
-    }
-
-    // Render Daily Sales table
-    const saleTbody = document.getElementById("ibsaDailySalesTbody");
-    if (saleTbody) {
-      saleTbody.innerHTML = sales.map((s, i) => `
-        <tr>
-          <td>${s.date}</td>
-          <td>${s.item}</td>
-          <td>${s.qty}</td>
-          <td>${Number(s.total || 0).toFixed(1)}</td>
-          <td>${Number(s.profit || 0).toFixed(1)}</td>
-          <td>
-            <button type="button" class="ibsa-act-btn ibsa-act-edit" data-edit-sale="${i}">Edit</button>
-            <button type="button" class="ibsa-act-btn ibsa-act-del" data-del-sale="${i}">Delete</button>
-          </td>
-        </tr>
-      `).join("");
-
-      saleTbody.querySelectorAll("[data-edit-sale]").forEach((b) => {
-        b.addEventListener("click", function () {
-          const idx = Number(b.getAttribute("data-edit-sale"));
-          const arr = loadJson(DAILY_SALES_KEY, []);
-          if (!arr[idx]) return;
-          const nv = prompt("Gurgurtaa haaraa (ETB):", String(arr[idx].total));
-          if (nv !== null && !Number.isNaN(parseFloat(nv))) {
-            arr[idx].total = parseFloat(nv);
-            saveJson(DAILY_SALES_KEY, arr);
-            refreshOpsTables();
-          }
-        });
-      });
-
-      saleTbody.querySelectorAll("[data-del-sale]").forEach((b) => {
-        b.addEventListener("click", function () {
-          const idx = Number(b.getAttribute("data-del-sale"));
-          const arr = loadJson(DAILY_SALES_KEY, []);
-          const target = arr[idx];
-          if (target) {
-            markPermanentlyDeleted(target.id);
-            arr.splice(idx, 1);
-            saveJson(DAILY_SALES_KEY, arr);
-            refreshOpsTables();
-          }
-        });
-      });
-    }
-
-    // Render Remaining Stock table
-    const stockTbody = document.getElementById("ibsaRemStockTbody");
-    if (stockTbody) {
-      stockTbody.innerHTML = stockList.map((st, i) => {
-        const qNum = Number(st.qty || 0);
-        const statusTxt = qNum <= 0 ? "Dhumee / Out" : (qNum <= 5 ? "Xiqqaa / Low" : "Active");
-        return `
-          <tr>
-            <td>${st.code}</td>
-            <td>${st.name}</td>
-            <td>${qNum}</td>
-            <td>${Number(st.sellPrice || 0).toFixed(1)}</td>
-            <td>${statusTxt}</td>
-            <td>
-              <button type="button" class="ibsa-act-btn ibsa-act-edit" data-edit-stock="${i}">Edit</button>
-              <button type="button" class="ibsa-act-btn ibsa-act-del" data-del-stock="${i}">Delete</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-
-      stockTbody.querySelectorAll("[data-edit-stock]").forEach((b) => {
-        b.addEventListener("click", function () {
-          const idx = Number(b.getAttribute("data-edit-stock"));
-          const arr = ensureRemainingStock();
-          if (!arr[idx]) return;
-          const nq = prompt("Baay'ina meeshaa mana keessatti hafe:", String(arr[idx].qty));
-          if (nq !== null && !Number.isNaN(parseFloat(nq))) {
-            arr[idx].qty = Math.max(0, parseFloat(nq));
-            saveJson(REM_STOCK_KEY, arr);
-            refreshOpsTables();
-          }
-        });
-      });
-
-      stockTbody.querySelectorAll("[data-del-stock]").forEach((b) => {
-        b.addEventListener("click", function () {
-          const idx = Number(b.getAttribute("data-del-stock"));
-          const arr = ensureRemainingStock();
-          const target = arr[idx];
-          if (target) {
-            markPermanentlyDeleted("STOCK|" + target.code + "|" + target.name);
-            arr.splice(idx, 1);
-            saveJson(REM_STOCK_KEY, arr);
-            refreshOpsTables();
-          }
-        });
-      });
-    }
-
-    // Render Cash Book table
-    const cashTbody = document.getElementById("ibsaCashbookTbody");
-    if (cashTbody) {
-      cashTbody.innerHTML = cashList.map((c, i) => `
-        <tr>
-          <td>${c.date}</td>
-          <td>${c.type}</td>
-          <td>${c.desc}</td>
-          <td>${Number(c.amount || 0).toFixed(1)}</td>
-          <td>
-            <button type="button" class="ibsa-act-btn ibsa-act-edit" data-edit-cash="${i}">Edit</button>
-            <button type="button" class="ibsa-act-btn ibsa-act-del" data-del-cash="${i}">Delete</button>
-          </td>
-        </tr>
-      `).join("");
-
-      cashTbody.querySelectorAll("[data-edit-cash]").forEach((b) => {
-        b.addEventListener("click", function () {
-          const idx = Number(b.getAttribute("data-edit-cash"));
-          const arr = loadJson(CASHBOOK_KEY, []);
-          if (!arr[idx]) return;
-          const na = prompt("Maallaqa Cash Book (ETB):", String(arr[idx].amount));
-          if (na !== null && !Number.isNaN(parseFloat(na))) {
-            arr[idx].amount = parseFloat(na);
-            saveJson(CASHBOOK_KEY, arr);
-            refreshOpsTables();
-          }
-        });
-      });
-
-      cashTbody.querySelectorAll("[data-del-cash]").forEach((b) => {
-        b.addEventListener("click", function () {
-          const idx = Number(b.getAttribute("data-del-cash"));
-          const arr = loadJson(CASHBOOK_KEY, []);
-          const target = arr[idx];
-          if (target) {
-            markPermanentlyDeleted(target.id);
-            arr.splice(idx, 1);
-            saveJson(CASHBOOK_KEY, arr);
-            refreshOpsTables();
-          }
-        });
-      });
+  function cleanMixedText() {
+    if (!document.body) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let n;
+    while ((n = walker.nextNode())) {
+      const p = n.parentElement;
+      if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE") continue;
+      let v = n.nodeValue || "";
+      if (/admin\s*\(\s*Waajjira\s+Gidduu\s*\)|Waajjira\s+Gidduu/i.test(v)) {
+        v = v.replace(/admin\s*\(\s*Waajjira\s+Gidduu\s*\)/gi, "").replace(/Waajjira\s+Gidduu/gi, "");
+        n.nodeValue = v.trim();
+      }
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      renderOpsHub();
-      setTimeout(renderOpsHub, 300);
-    });
+    document.addEventListener("DOMContentLoaded", cleanMixedText);
   } else {
-    renderOpsHub();
-    setTimeout(renderOpsHub, 300);
+    cleanMixedText();
   }
 })();
 </script>
