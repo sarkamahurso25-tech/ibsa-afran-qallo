@@ -2778,5 +2778,477 @@
 })();
 </script>
 
+
+<style id="adminStaffRegistrationStyle">
+  #ibsaAdminStaffRegCard {
+    margin: 12px 0;
+    padding: 15px;
+    border-radius: 12px;
+    border: 1.5px solid #b7791f;
+    background: #fffdf7;
+    color: #1a202c;
+  }
+  .ibsa-sr-head {
+    margin: 0 0 10px 0;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #1b365d;
+  }
+  .ibsa-sr-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ibsa-sr-form-grid input,
+  .ibsa-sr-form-grid select {
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    font-size: 12.5px;
+    background: #ffffff;
+  }
+  .ibsa-sr-photo-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .ibsa-sr-preview {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    background: #edf2f7;
+  }
+  .ibsa-sr-submit {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: none;
+    background: #1b365d;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ibsa-sr-status {
+    font-size: 12px;
+    font-weight: 700;
+    color: #2f855a;
+  }
+  .ibsa-sr-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: left;
+    margin-top: 8px;
+  }
+  .ibsa-sr-tbl th,
+  .ibsa-sr-tbl td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .ibsa-sr-tbl th {
+    background: #edf2f7;
+    color: #1b365d;
+    font-weight: 700;
+  }
+  .ibsa-sr-avatar {
+    width: 36px;
+    height: 36px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 1px solid #cbd5e0;
+  }
+</style>
+<script id="adminStaffRegistrationScript">
+(function () {
+  if (window.__ibsaAdminStaffRegBound) return;
+  window.__ibsaAdminStaffRegBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const STAFF_STORE_KEY = "ibsa_aq_staff_profiles_v1";
+
+  let activeTab = "";
+  let pendingPhoto = "";
+
+  const T = {
+    OM: {
+      title: "Galmee Hojjetaa Haaraa (Admin / Manager)",
+      namePh: "Maqaa Hojjetaa",
+      phonePh: "Lakkoofsa Bilbilaa",
+      fanPh: "FAN Number",
+      birthPh: "Iddoo Dhalootaa",
+      locPh: "Bakka / Damee",
+      roleSeller: "Seller (Gurguraa)",
+      roleManager: "Manager (Bulchaa)",
+      roleAdmin: "Admin (Bulchaa Olaanaa)",
+      photoLbl: "Suuraa Hojjetaa",
+      saveBtn: "Hojjetaa Galmeessi",
+      savedMsg: "Hojjetaan milkaa'inaan galmaa'eera.",
+      errName: "Maaloo maqaa hojjetaa galchaa.",
+      colPhoto: "Suuraa",
+      colName: "Maqaa",
+      colPhone: "Bilbila",
+      colFan: "FAN Number",
+      colBirth: "Iddoo Dhalootaa",
+      colRole: "Gahee",
+      colLoc: "Bakka",
+      empty: "Hojjetaan haaraan yeroo ammaa hin galmoofne."
+    },
+    AM: {
+      title: "አዲስ ሰራተኛ መመዝገቢያ (Admin / Manager)",
+      namePh: "የሰራተኛ ስም",
+      phonePh: "ስልክ ቁጥር",
+      fanPh: "FAN Number",
+      birthPh: "የትውልድ ቦታ",
+      locPh: "ቦታ / ቅርንጫፍ",
+      roleSeller: "Seller (ሻጭ)",
+      roleManager: "Manager (ስራ አስኪያጅ)",
+      roleAdmin: "Admin (አስተዳዳሪ)",
+      photoLbl: "የሰራተኛ ፎቶ",
+      saveBtn: "ሰራተኛ መዝግብ",
+      savedMsg: "ሰራተኛው በትክክል ተመዝግቧል።",
+      errName: "እባክዎ የሰራተኛ ስም ያስገቡ።",
+      colPhoto: "ፎቶ",
+      colName: "ስም",
+      colPhone: "ስልክ",
+      colFan: "FAN Number",
+      colBirth: "የትውልድ ቦታ",
+      colRole: "ድርሻ",
+      colLoc: "ቦታ",
+      empty: "የተመዘገበ ሰራተኛ የለም።"
+    },
+    SO: {
+      title: "Diiwaangelinta Shaqaale Cusub (Admin / Manager)",
+      namePh: "Magaca Shaqaalaha",
+      phonePh: "Lambarka Telefoonka",
+      fanPh: "FAN Number",
+      birthPh: "Goobta Dhalashada",
+      locPh: "Goobta / Laanta",
+      roleSeller: "Seller (Iibiye)",
+      roleManager: "Manager (Maareeye)",
+      roleAdmin: "Admin (Maamule)",
+      photoLbl: "Sawirka Shaqaalaha",
+      saveBtn: "Diiwaangeli Shaqaale",
+      savedMsg: "Shaqaalaha si guul leh ayaa loo diiwaangeliyay.",
+      errName: "Fadlan geli magaca shaqaalaha.",
+      colPhoto: "Sawir",
+      colName: "Magaca",
+      colPhone: "Telefoon",
+      colFan: "FAN Number",
+      colBirth: "Goobta Dhalashada",
+      colRole: "Doorka",
+      colLoc: "Goobta",
+      empty: "Ma jiro shaqaale la diiwaangeliyay hadda."
+    },
+    EN: {
+      title: "Register New Staff (Admin / Manager)",
+      namePh: "Staff Full Name",
+      phonePh: "Phone Number",
+      fanPh: "FAN Number",
+      birthPh: "Birthplace",
+      locPh: "Location / Branch",
+      roleSeller: "Seller",
+      roleManager: "Manager",
+      roleAdmin: "Admin",
+      photoLbl: "Staff Photo",
+      saveBtn: "Register Staff",
+      savedMsg: "Staff member registered successfully.",
+      errName: "Please enter staff name.",
+      colPhoto: "Photo",
+      colName: "Name",
+      colPhone: "Phone",
+      colFan: "FAN Number",
+      colBirth: "Birthplace",
+      colRole: "Role",
+      colLoc: "Location",
+      empty: "No staff registered yet."
+    }
+  };
+
+  function lang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "OM";
+    } catch (e) {
+      return "OM";
+    }
+  }
+
+  function isAdminOrManagerView() {
+    if (activeTab === "admin") return true;
+    if (activeTab && activeTab !== "admin") return false;
+    const p = (window.location.pathname || "").toLowerCase();
+    return p.includes("/admin");
+  }
+
+  function readStaffList() {
+    try {
+      const raw = localStorage.getItem(STAFF_STORE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveStaffList(arr) {
+    try {
+      localStorage.setItem(STAFF_STORE_KEY, JSON.stringify(arr.slice(0, 120)));
+    } catch (e) {
+      try {
+        const light = arr.slice(0, 30).map((item, idx) =>
+          idx === 0 ? item : Object.assign({}, item, { photo: "" })
+        );
+        localStorage.setItem(STAFF_STORE_KEY, JSON.stringify(light));
+      } catch (e2) {}
+    }
+  }
+
+  function shrinkPhoto(dataUrl, cb) {
+    const img = new Image();
+    img.onload = function () {
+      let w = img.width || 120;
+      let h = img.height || 120;
+      const maxDim = 150;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, w);
+      canvas.height = Math.max(1, h);
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        cb(canvas.toDataURL("image/jpeg", 0.65) || dataUrl);
+        return;
+      }
+      cb(dataUrl);
+    };
+    img.onerror = function () {
+      cb(dataUrl);
+    };
+    img.src = dataUrl;
+  }
+
+  let busy = false;
+  function renderStaffRegistration() {
+    if (busy) return;
+    busy = true;
+    try {
+      const old = document.getElementById("ibsaAdminStaffRegCard");
+      if (old) old.remove();
+
+      if (!isAdminOrManagerView()) return;
+
+      const t = T[lang()] || T.OM;
+      const list = readStaffList();
+      const anchor = document.querySelector("main") || document.querySelector(".container") || document.body;
+      if (!anchor) return;
+
+      const card = document.createElement("div");
+      card.id = "ibsaAdminStaffRegCard";
+
+      const rowsHtml = list.length
+        ? list
+            .map((st) => {
+              const av = st.photo
+                ? `<img src="${st.photo}" alt="${(st.name || "Staff").replace(/"/g, "&quot;")}" class="ibsa-sr-avatar" />`
+                : `<span>-</span>`;
+              return `
+              <tr>
+                <td>${av}</td>
+                <td><b>${st.name || "-"}</b></td>
+                <td>${st.phone || "-"}</td>
+                <td>${st.fan_number || "-"}</td>
+                <td>${st.birthplace || "-"}</td>
+                <td>${st.role || "seller"}</td>
+                <td>${st.location || "-"}</td>
+              </tr>`;
+            })
+            .join("")
+        : `<tr><td colspan="7">${t.empty}</td></tr>`;
+
+      const previewSrc = pendingPhoto || "";
+
+      card.innerHTML = `
+        <h3 class="ibsa-sr-head">${t.title}</h3>
+        <div class="ibsa-sr-form-grid">
+          <input type="text" id="ibsaStName" placeholder="${t.namePh}" required />
+          <input type="text" id="ibsaStPhone" placeholder="${t.phonePh}" />
+          <input type="text" id="ibsaStFan" placeholder="${t.fanPh}" />
+          <input type="text" id="ibsaStBirth" placeholder="${t.birthPh}" />
+          <select id="ibsaStRole">
+            <option value="seller">${t.roleSeller}</option>
+            <option value="manager">${t.roleManager}</option>
+            <option value="admin">${t.roleAdmin}</option>
+          </select>
+          <input type="text" id="ibsaStLoc" placeholder="${t.locPh}" />
+        </div>
+        <div class="ibsa-sr-photo-row">
+          <label style="font-size:12px;font-weight:700;color:#1b365d;">${t.photoLbl}:</label>
+          <input type="file" id="ibsaStPhotoInput" accept="image/*" />
+          <img id="ibsaStPhotoPreview" src="${previewSrc}" alt="" class="ibsa-sr-preview" style="${previewSrc ? "" : "display:none;"}" />
+          <button type="button" id="ibsaStSubmitBtn" class="ibsa-sr-submit">${t.saveBtn}</button>
+          <span id="ibsaStStatus" class="ibsa-sr-status"></span>
+        </div>
+        <table class="ibsa-sr-tbl">
+          <thead>
+            <tr>
+              <th>${t.colPhoto}</th>
+              <th>${t.colName}</th>
+              <th>${t.colPhone}</th>
+              <th>${t.colFan}</th>
+              <th>${t.colBirth}</th>
+              <th>${t.colRole}</th>
+              <th>${t.colLoc}</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+
+      anchor.appendChild(card);
+
+      const fileInp = document.getElementById("ibsaStPhotoInput");
+      if (fileInp) {
+        fileInp.addEventListener("change", function () {
+          const f = fileInp.files && fileInp.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            const raw = ev && ev.target && ev.target.result ? String(ev.target.result) : "";
+            if (!raw.startsWith("data:image/")) return;
+            shrinkPhoto(raw, function (shrunk) {
+              pendingPhoto = shrunk;
+              const prevEl = document.getElementById("ibsaStPhotoPreview");
+              if (prevEl) {
+                prevEl.src = pendingPhoto;
+                prevEl.style.display = "inline-block";
+              }
+            });
+          };
+          reader.readAsDataURL(f);
+        });
+      }
+
+      const subBtn = document.getElementById("ibsaStSubmitBtn");
+      if (subBtn) {
+        subBtn.addEventListener("click", function () {
+          const nameVal = (document.getElementById("ibsaStName").value || "").trim();
+          const phoneVal = (document.getElementById("ibsaStPhone").value || "").trim();
+          const fanVal = (document.getElementById("ibsaStFan").value || "").trim();
+          const birthVal = (document.getElementById("ibsaStBirth").value || "").trim();
+          const roleVal = (document.getElementById("ibsaStRole").value || "seller").trim();
+          const locVal = (document.getElementById("ibsaStLoc").value || "").trim() || (roleVal === "seller" ? "Damee 1" : "Waajjira Gidduu");
+          const statusEl = document.getElementById("ibsaStStatus");
+
+          if (!nameVal) {
+            if (statusEl) {
+              statusEl.style.color = "#c53030";
+              statusEl.textContent = t.errName;
+            }
+            return;
+          }
+
+          const d = new Date();
+          const p2 = (n) => String(n).padStart(2, "0");
+          const ts = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+
+          const payload = {
+            id: "STF-" + Date.now(),
+            name: nameVal,
+            phone: phoneVal || "-",
+            fan_number: fanVal || "-",
+            birthplace: birthVal || "-",
+            role: roleVal,
+            location: locVal,
+            photo: pendingPhoto || "",
+            created_at: ts
+          };
+
+          const cur = readStaffList();
+          cur.unshift(payload);
+          saveStaffList(cur);
+          pendingPhoto = "";
+
+          fetch("/api/staff/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          }).catch(function () {});
+
+          renderStaffRegistration();
+          const afterStatus = document.getElementById("ibsaStStatus");
+          if (afterStatus) {
+            afterStatus.style.color = "#2f855a";
+            afterStatus.textContent = t.savedMsg;
+          }
+        });
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
+    if (btn) {
+      const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
+      if (tx.includes("admin") || tx.includes("bulchiinsa") || tx.includes("አስተዳዳሪ") || tx.includes("maamule")) {
+        activeTab = "admin";
+      } else if (
+        tx.startsWith("dashboard") ||
+        tx.includes("ዳሽቦርድ") ||
+        tx.includes("report") ||
+        tx.includes("gabaasa") ||
+        tx.includes("stock") ||
+        tx.includes("kuusaa") ||
+        tx.includes("item") ||
+        tx.includes("meeshaalee") ||
+        tx.includes("chat") ||
+        tx.includes("haasaa")
+      ) {
+        activeTab = "other";
+      }
+    }
+    setTimeout(renderStaffRegistration, 80);
+    setTimeout(renderStaffRegistration, 320);
+  }, true);
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(renderStaffRegistration, 60);
+      setTimeout(renderStaffRegistration, 260);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      renderStaffRegistration();
+      setTimeout(renderStaffRegistration, 250);
+    });
+  } else {
+    renderStaffRegistration();
+    setTimeout(renderStaffRegistration, 250);
+  }
+})();
+</script>
+
 </body>
 </html>

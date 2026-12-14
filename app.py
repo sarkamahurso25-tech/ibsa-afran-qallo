@@ -1777,6 +1777,83 @@ def api_unified_staff_chat_report():
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
 
+
+@app.route("/api/staff/register", methods=["GET", "POST"])
+def api_staff_register():
+    try:
+        import os, json, re, base64
+        from datetime import datetime
+        from flask import request, jsonify
+
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+        os.makedirs(data_dir, exist_ok=True)
+        staff_file = os.path.join(data_dir, "staff_profiles.json")
+        photo_dir = os.path.join(data_dir, "staff_photos")
+        os.makedirs(photo_dir, exist_ok=True)
+
+        records = []
+        if os.path.exists(staff_file):
+            try:
+                with open(staff_file, "r", encoding="utf-8") as sf:
+                    loaded = json.load(sf)
+                    if isinstance(loaded, list):
+                        records = loaded
+            except Exception:
+                records = []
+
+        if request.method == "POST":
+            body = request.get_json(silent=True) or {}
+            full_name = str(body.get("name") or body.get("full_name") or "").strip()
+            phone = str(body.get("phone") or "").strip()
+            fan_number = str(body.get("fan_number") or body.get("fan") or "").strip()
+            birthplace = str(body.get("birthplace") or body.get("birth_place") or "").strip()
+            role = str(body.get("role") or "seller").strip().lower()
+            location = str(body.get("location") or body.get("branch") or ("Waajjira Gidduu" if role in ("admin", "manager") else "Damee 1")).strip()
+            photo_data = str(body.get("photo") or body.get("photo_data") or "").strip()
+
+            if not full_name:
+                return jsonify({"ok": False, "error": "Name is required"}), 400
+
+            photo_url = ""
+            if photo_data.startswith("data:image/"):
+                m = re.match(r"^data:image/(png|jpe?g|webp);base64,(.+)$", photo_data, re.DOTALL | re.IGNORECASE)
+                if m:
+                    ext = "jpg" if m.group(1).lower() in ("jpg", "jpeg") else m.group(1).lower()
+                    fname = f"staff_{int(datetime.utcnow().timestamp() * 1000)}.{ext}"
+                    fpath = os.path.join(photo_dir, fname)
+                    try:
+                        raw_bytes = base64.b64decode(m.group(2))
+                        with open(fpath, "wb") as pf:
+                            pf.write(raw_bytes)
+                        photo_url = f"/staff-photo/{fname}"
+                    except Exception:
+                        photo_url = photo_data[:180000]
+            elif photo_data:
+                photo_url = photo_data
+
+            entry = {
+                "id": f"STF-{int(datetime.utcnow().timestamp() * 1000)}",
+                "name": full_name,
+                "phone": phone or "-",
+                "fan_number": fan_number or "-",
+                "birthplace": birthplace or "-",
+                "role": role if role in ("admin", "manager", "seller") else "seller",
+                "location": location,
+                "photo": photo_url,
+                "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            }
+
+            records.insert(0, entry)
+            records = records[:200]
+            with open(staff_file, "w", encoding="utf-8") as sf:
+                json.dump(records, sf, ensure_ascii=False, indent=2)
+
+            return jsonify({"ok": True, "staff": entry, "records": records})
+
+        return jsonify({"ok": True, "records": records})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)
