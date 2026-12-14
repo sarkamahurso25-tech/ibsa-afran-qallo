@@ -4908,5 +4908,310 @@
 })();
 </script>
 
+
+<style id="ibsaAddItemPhotoUploadStyle">
+  #ibsaAddItemPhotoPanel {
+    margin: 12px 0;
+    padding: 10px;
+    border-radius: 10px;
+    background: #fffdf7;
+    border: 1px solid #d69e2e;
+  }
+  #ibsaAddItemPhotoPanel label.ibsa-photo-lbl {
+    display: block;
+    font-weight: 700;
+    color: #1b365d;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .ibsa-photo-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .ibsa-photo-action-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid #1b365d;
+    background: #1b365d;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .ibsa-photo-action-btn.secondary {
+    background: #ffffff;
+    color: #1b365d;
+  }
+  #ibsaAddItemPhotoPreviewWrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 8px;
+  }
+  .ibsa-uploaded-item-box {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e0;
+  }
+  .ibsa-uploaded-item-box img {
+    width: 110px;
+    height: 110px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #d69e2e;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+</style>
+<script id="ibsaAddItemPhotoUploadScript">
+(function () {
+  if (window.__ibsaAddItemPhotoUploadBound) return;
+  window.__ibsaAddItemPhotoUploadBound = true;
+
+  const PHOTO_MAP_KEY = "ibsa_item_photos_map_v1";
+  let currentUploadedPhotoDataUrl = "";
+
+  function loadMap() {
+    try {
+      const raw = localStorage.getItem(PHOTO_MAP_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === "object" ? obj : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveMap(obj) {
+    try {
+      localStorage.setItem(PHOTO_MAP_KEY, JSON.stringify(obj));
+    } catch (e) {}
+  }
+
+  function findAddItemForm() {
+    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, div, label"));
+    const target = headings.find((el) => {
+      const t = (el.textContent || "").trim();
+      return t === "Add Item & Prices" || t.includes("Add Item & Prices");
+    });
+    if (!target) return null;
+    return target.closest("form, section, .card, div") || target.parentElement;
+  }
+
+  function showPreviewCard(dataUrl, labelName) {
+    const wrap = document.getElementById("ibsaAddItemPhotoPreviewWrap");
+    if (!wrap || !dataUrl) return;
+    wrap.innerHTML = "";
+
+    currentUploadedPhotoDataUrl = dataUrl;
+
+    const box = document.createElement("div");
+    box.className = "ibsa-uploaded-item-box";
+
+    const img = document.createElement("img");
+    img.src = dataUrl;
+    img.alt = labelName || "Item Photo";
+
+    const cap = document.createElement("div");
+    cap.style.fontSize = "11px";
+    cap.style.fontWeight = "700";
+    cap.style.color = "#1b365d";
+    cap.textContent = labelName || "Suuraa Meeshaa";
+
+    const btns = document.createElement("div");
+    btns.className = "ibsa-act-group";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "ibsa-act-btn ibsa-act-edit";
+    editBtn.textContent = "Edit";
+    editBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const rep = document.createElement("input");
+      rep.type = "file";
+      rep.accept = "image/*";
+      rep.addEventListener("change", function () {
+        const f = rep.files && rep.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = function (e2) {
+          if (e2.target && e2.target.result) {
+            const nextUrl = String(e2.target.result);
+            img.src = nextUrl;
+            currentUploadedPhotoDataUrl = nextUrl;
+            persistCurrentItemPhoto(nextUrl);
+          }
+        };
+        r.readAsDataURL(f);
+      });
+      rep.click();
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "ibsa-act-btn ibsa-act-del";
+    delBtn.textContent = "Delete";
+    delBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      currentUploadedPhotoDataUrl = "";
+      box.remove();
+    });
+
+    btns.appendChild(editBtn);
+    btns.appendChild(delBtn);
+    box.appendChild(img);
+    box.appendChild(cap);
+    box.appendChild(btns);
+    wrap.appendChild(box);
+  }
+
+  function persistCurrentItemPhoto(dataUrl) {
+    if (!dataUrl) return;
+    const form = findAddItemForm();
+    const inputs = form ? Array.from(form.querySelectorAll("input")) : [];
+    const codeVal = (inputs[0] && inputs[0].value ? inputs[0].value : "").trim().toLowerCase();
+    const nameVal = (inputs[1] && inputs[1].value ? inputs[1].value : "").trim().toLowerCase();
+    const m = loadMap();
+    if (codeVal) m[codeVal] = dataUrl;
+    if (nameVal) m[nameVal] = dataUrl;
+    m["_latest_item_photo"] = dataUrl;
+    saveMap(m);
+  }
+
+  function mountAddItemPhotoUploader() {
+    if (document.getElementById("ibsaAddItemPhotoPanel")) return;
+    const form = findAddItemForm();
+    if (!form) return;
+
+    const panel = document.createElement("div");
+    panel.id = "ibsaAddItemPhotoPanel";
+    panel.innerHTML = `
+      <label class="ibsa-photo-lbl">Item Photo / Suuraa Meeshaa</label>
+      <div class="ibsa-photo-btn-row">
+        <button type="button" id="ibsaUploadItemPhotoBtn" class="ibsa-photo-action-btn">Upload Photo</button>
+        <button type="button" id="ibsaCamItemPhotoBtn" class="ibsa-photo-action-btn secondary">Camera</button>
+      </div>
+      <input type="file" id="ibsaItemPhotoFileInput" accept="image/*" style="display:none;" />
+      <input type="file" id="ibsaItemPhotoCamInput" accept="image/*" capture="environment" style="display:none;" />
+      <div id="ibsaAddItemPhotoPreviewWrap"></div>
+    `;
+
+    // Insert right before the Save button if present
+    const saveBtn = Array.from(form.querySelectorAll("button, input[type='submit']")).find((b) => {
+      const txt = ((b.textContent || b.value || "")).trim().toLowerCase();
+      return txt === "save" || txt.includes("ol kaayi") || txt.includes("አስቀምጥ");
+    });
+
+    if (saveBtn && saveBtn.parentElement) {
+      saveBtn.parentElement.insertBefore(panel, saveBtn);
+    } else {
+      form.appendChild(panel);
+    }
+
+    const fileInp = document.getElementById("ibsaItemPhotoFileInput");
+    const camInp = document.getElementById("ibsaItemPhotoCamInput");
+    const upBtn = document.getElementById("ibsaUploadItemPhotoBtn");
+    const camBtn = document.getElementById("ibsaCamItemPhotoBtn");
+
+    function handleChosenFile(inpEl) {
+      const file = inpEl.files && inpEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const url = ev.target && ev.target.result ? String(ev.target.result) : "";
+        if (!url) return;
+        showPreviewCard(url, file.name || "Item Photo");
+        persistCurrentItemPhoto(url);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    if (upBtn && fileInp) {
+      upBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        fileInp.click();
+      });
+      fileInp.addEventListener("change", function () { handleChosenFile(fileInp); });
+    }
+
+    if (camBtn && camInp) {
+      camBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        camInp.click();
+      });
+      camInp.addEventListener("change", function () { handleChosenFile(camInp); });
+    }
+
+    // Save photo key when Save button is clicked
+    if (saveBtn) {
+      saveBtn.addEventListener("click", function () {
+        if (currentUploadedPhotoDataUrl) {
+          persistCurrentItemPhoto(currentUploadedPhotoDataUrl);
+        }
+      }, true);
+    }
+  }
+
+  function renderPhotosInItemsTable() {
+    const m = loadMap();
+    document.querySelectorAll("table tr").forEach((tr) => {
+      if (tr.dataset.ibsaPhotoColDone) return;
+      const cells = Array.from(tr.children || []);
+      if (!cells.length) return;
+      const rowText = (tr.innerText || "").toLowerCase();
+      let matchedUrl = "";
+      for (const k of Object.keys(m)) {
+        if (k.startsWith("_")) continue;
+        if (k && rowText.includes(k)) {
+          matchedUrl = m[k];
+          break;
+        }
+      }
+      if (!matchedUrl) return;
+      tr.dataset.ibsaPhotoColDone = "1";
+      const td = document.createElement(tr.parentElement && tr.parentElement.tagName === "THEAD" ? "th" : "td");
+      if (td.tagName === "TH") {
+        td.textContent = "Photo";
+      } else {
+        const im = document.createElement("img");
+        im.src = matchedUrl;
+        im.alt = "Item";
+        im.style.width = "42px";
+        im.style.height = "42px";
+        im.style.objectFit = "cover";
+        im.style.borderRadius = "6px";
+        td.appendChild(im);
+      }
+      tr.appendChild(td);
+    });
+  }
+
+  function initPhotoUploader() {
+    mountAddItemPhotoUploader();
+    renderPhotosInItemsTable();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      initPhotoUploader();
+      setTimeout(initPhotoUploader, 300);
+    });
+  } else {
+    initPhotoUploader();
+    setTimeout(initPhotoUploader, 300);
+  }
+})();
+</script>
+
 </body>
 </html>
