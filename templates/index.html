@@ -5476,336 +5476,415 @@
 </script>
 
 
-<script id="ibsaDirectRouteNavScript">
+
+<style id="ibsaCleanSingleSystemStyle">
+  #ibsaSingleHeaderBar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    margin: 8px 0 12px 0;
+    border-radius: 10px;
+    background: #fffdf7;
+    border: 1.5px solid #d69e2e;
+  }
+  #ibsaSingleHeaderNav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .ibsa-nav-pill {
+    padding: 6px 10px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #1b365d;
+    background: #edf2f7;
+    border: 1px solid #cbd5e0;
+    cursor: pointer;
+  }
+  .ibsa-nav-pill.active-view {
+    background: #d69e2e;
+    color: #111827;
+    border-color: #b7791f;
+  }
+  #ibsaSingleLangSelect {
+    padding: 6px 9px;
+    border-radius: 7px;
+    border: 1.5px solid #1b365d;
+    font-weight: 800;
+    color: #1b365d;
+    background: #ffffff;
+  }
+  #ibsaStandaloneViewBox {
+    margin: 10px 0 16px 0;
+    padding: 16px;
+    border-radius: 12px;
+    background: #ffffff;
+    border: 2px solid #1b365d;
+    color: #1b365d;
+  }
+  .ibsa-view-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .ibsa-kpi-box {
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: #fffbeb;
+    border: 1px solid #f6e05e;
+  }
+  .ibsa-kpi-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #4a5568;
+  }
+  .ibsa-kpi-val {
+    font-size: 17px;
+    font-weight: 800;
+    color: #1b365d;
+    margin-top: 3px;
+  }
+</style>
+
+<script id="ibsaCleanSingleSystemScript">
 (function () {
-  if (window.__ibsaDirectRouteNavBound) return;
-  window.__ibsaDirectRouteNavBound = true;
+  if (window.__ibsaCleanSingleSystemBound) return;
+  window.__ibsaCleanSingleSystemBound = true;
 
   const LANG_KEY = "ibsa_selected_lang_v1";
 
-  function currentLang() {
-    const q = new URLSearchParams(window.location.search).get("lang");
-    if (q) return q.toUpperCase();
-    const st = localStorage.getItem(LANG_KEY);
-    return st ? st.toUpperCase() : "OM";
-  }
-
-  function goToRoute(routePath) {
-    const lang = currentLang();
-    const sep = routePath.includes("?") ? "&" : "?";
-    window.location.href = `${routePath}${sep}lang=${encodeURIComponent(lang)}`;
-  }
-
-  document.addEventListener("click", function (e) {
-    const target = e.target && e.target.closest ? e.target.closest("button, a, .card, .nav-card, .module-card, div") : null;
-    if (!target) return;
-    if (target.closest("#ibsaTopLangBar") || target.tagName === "SELECT" || target.tagName === "INPUT") return;
-
-    const txt = ((target.innerText || target.textContent || "").trim()).toLowerCase();
-    if (!txt || txt.length > 45) return;
-
-    // Do not hijack exit/logout or save/submit buttons
-    if (txt.includes("ውጣ") || txt.includes("logout") || txt.includes("ባ") || txt.includes("save") || txt.includes("አስቀምጥ")) return;
-
-    const p = (window.location.pathname || "").toLowerCase();
-
-    if ((txt.includes("ሽያጭ") || txt === "sale" || txt === "sales" || txt.includes("gurgurtaa")) && !p.endsWith("/sales")) {
-      e.preventDefault();
-      goToRoute("/sales");
-    } else if ((txt.includes("ብድር") || txt === "credit" || txt === "credits" || txt.includes("liqii")) && !p.endsWith("/credits")) {
-      e.preventDefault();
-      goToRoute("/credits");
-    } else if ((txt.includes("ሪፖርት") || txt === "report" || txt === "reports" || txt.includes("gabaasa")) && !p.endsWith("/reports")) {
-      e.preventDefault();
-      goToRoute("/reports");
-    } else if ((txt.includes("አስተዳዳሪ") || txt === "admin" || txt.includes("bulchiinsa")) && !p.endsWith("/admin")) {
-      e.preventDefault();
-      goToRoute("/admin");
-    }
-  }, false);
-})();
-</script>
-
-
-<script id="ibsaFullSaleViewScript">
-(function () {
-  if (window.__ibsaFullSaleViewBound) return;
-  window.__ibsaFullSaleViewBound = true;
-
-  const LANG_KEY = "ibsa_selected_lang_v1";
-
-  const SALE_I18N = {
-    OM: {
-      title: "Gurgurtaa (Sale)",
-      itemLbl: "Meeshaa / Item",
-      qtyLbl: "Baay'ina / Qty",
-      priceLbl: "Gatii Tokkoo / Unit Price (ETB)",
-      totalLbl: "Waliigala / Total (ETB)",
-      noteLbl: "Yaadannoo / Note",
-      saveBtn: "Gurgurtaa Galmeessi (Save Sale)",
-      closeBtn: "Cufi / Close",
-      savedMsg: "Gurgurtaan galmaa'eera (Sale recorded)."
-    },
-    AM: {
-      title: "ሽያጭ (Sale)",
-      itemLbl: "እቃ / Item",
-      qtyLbl: "ብዛት / Qty",
-      priceLbl: "የአንዱ ዋጋ / Unit Price (ETB)",
-      totalLbl: "ድምር / Total (ETB)",
-      noteLbl: "ማስታወሻ / Note",
-      saveBtn: "ሽያጭ መዝግብ (Save Sale)",
-      closeBtn: "ዝጋ / Close",
-      savedMsg: "ሽያጭ ተመዝግቧል።"
-    },
-    SO: {
-      title: "Iibka (Sale)",
-      itemLbl: "Sheyga / Item",
-      qtyLbl: "Tirada / Qty",
-      priceLbl: "Qiimaha Xabbo / Unit Price (ETB)",
-      totalLbl: "Wadarta / Total (ETB)",
-      noteLbl: "Xusuus / Note",
-      saveBtn: "Keydi Iibka (Save Sale)",
-      closeBtn: "Xir / Close",
-      savedMsg: "Iibka waa la keydiyay."
-    },
-    EN: {
-      title: "Sales",
-      itemLbl: "Item",
-      qtyLbl: "Quantity",
-      priceLbl: "Unit Price (ETB)",
-      totalLbl: "Total (ETB)",
-      noteLbl: "Note",
-      saveBtn: "Save Sale",
-      closeBtn: "Close",
-      savedMsg: "Sale recorded."
-    }
-  };
-
-  function getLang() {
-    const q = new URLSearchParams(window.location.search).get("lang");
-    if (q && SALE_I18N[q.toUpperCase()]) return q.toUpperCase();
-    const st = localStorage.getItem(LANG_KEY);
-    if (st && SALE_I18N[st.toUpperCase()]) return st.toUpperCase();
-    const sel = document.getElementById("langSelect");
-    if (sel && sel.value && SALE_I18N[sel.value.toUpperCase()]) return sel.value.toUpperCase();
-    return "OM";
-  }
-
-  function renderSalePanel() {
-    const lang = getLang();
-    const t = SALE_I18N[lang] || SALE_I18N.OM;
-
-    let panel = document.getElementById("ibsaSaleWorkspacePanel");
-    if (!panel) {
-      panel = document.createElement("div");
-      panel.id = "ibsaSaleWorkspacePanel";
-      panel.style.cssText = "margin:14px 0;padding:16px;border-radius:12px;background:#ffffff;border:2px solid #d69e2e;color:#1b365d;box-shadow:0 2px 8px rgba(0,0,0,0.06);";
-      const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
-      host.prepend(panel);
-    }
-
-    panel.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;">
-        <h3 style="margin:0;font-size:17px;font-weight:800;">${t.title}</h3>
-        <button type="button" id="ibsaCloseSalePanelBtn" style="padding:5px 11px;border-radius:7px;border:1px solid #1b365d;background:#edf2f7;color:#1b365d;font-weight:700;cursor:pointer;">${t.closeBtn}</button>
-      </div>
-      <form id="ibsaSaleEntryForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
-        <div>
-          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.itemLbl}</label>
-          <input type="text" id="ibsaSaleItemInput" placeholder="e.g. Sibiila / Rebar" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;" />
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.qtyLbl}</label>
-          <input type="number" step="any" min="0.01" id="ibsaSaleQtyInput" value="1" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;" />
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.priceLbl}</label>
-          <input type="number" step="any" min="0" id="ibsaSalePriceInput" value="0" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;" />
-        </div>
-        <div>
-          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.totalLbl}</label>
-          <input type="text" id="ibsaSaleTotalDisplay" value="0.00" readonly style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;background:#f8fafc;font-weight:800;" />
-        </div>
-        <div style="grid-column:1 / -1;">
-          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.noteLbl}</label>
-          <input type="text" id="ibsaSaleNoteInput" placeholder="..." style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;" />
-        </div>
-        <div style="grid-column:1 / -1;display:flex;gap:10px;align-items:center;">
-          <button type="submit" style="padding:9px 16px;border-radius:8px;border:none;background:#d69e2e;color:#111827;font-weight:800;cursor:pointer;">${t.saveBtn}</button>
-          <span id="ibsaSaleStatusMsg" style="font-size:13px;font-weight:700;color:#15803d;"></span>
-        </div>
-      </form>
-      <div id="ibsaSaleRecentList" style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px;font-size:13px;"></div>
-    `;
-
-    panel.style.display = "block";
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
-
-    const qtyEl = document.getElementById("ibsaSaleQtyInput");
-    const priceEl = document.getElementById("ibsaSalePriceInput");
-    const totalEl = document.getElementById("ibsaSaleTotalDisplay");
-    const statusEl = document.getElementById("ibsaSaleStatusMsg");
-    const listEl = document.getElementById("ibsaSaleRecentList");
-
-    function recalc() {
-      const q = parseFloat(qtyEl.value || "0") || 0;
-      const p = parseFloat(priceEl.value || "0") || 0;
-      totalEl.value = (q * p).toFixed(2);
-    }
-    qtyEl.addEventListener("input", recalc);
-    priceEl.addEventListener("input", recalc);
-
-    document.getElementById("ibsaCloseSalePanelBtn")?.addEventListener("click", function () {
-      panel.style.display = "none";
-    });
-
-    document.getElementById("ibsaSaleEntryForm")?.addEventListener("submit", function (ev) {
-      ev.preventDefault();
-      const item = (document.getElementById("ibsaSaleItemInput").value || "").trim();
-      const qty = parseFloat(qtyEl.value || "0") || 0;
-      const price = parseFloat(priceEl.value || "0") || 0;
-      const note = (document.getElementById("ibsaSaleNoteInput").value || "").trim();
-      const total = (qty * price).toFixed(2);
-      if (!item || qty <= 0) return;
-
-      const row = document.createElement("div");
-      row.style.cssText = "padding:6px 8px;margin-top:6px;border-radius:7px;background:#fffbeb;border:1px solid #fde68a;display:flex;justify-content:space-between;gap:8px;";
-      row.innerHTML = `<span><strong>${item}</strong> (${qty} × ${price}) ${note ? "— " + note : ""}</span><strong>${total} ETB</strong>`;
-      listEl.prepend(row);
-      statusEl.textContent = t.savedMsg;
-      document.getElementById("ibsaSaleItemInput").value = "";
-      document.getElementById("ibsaSaleNoteInput").value = "";
-      recalc();
-    });
-  }
-
-  document.addEventListener("click", function (e) {
-    const el = e.target && e.target.closest ? e.target.closest("button, a, .card, .nav-card, .module-card, div") : null;
-    if (!el || el.closest("#ibsaSaleWorkspacePanel")) return;
-    const txt = ((el.innerText || el.textContent || "").trim()).toLowerCase();
-    if (!txt || txt.length > 45) return;
-
-    if (txt.includes("ሽያጭ") || txt === "sale" || txt === "sales" || txt.includes("gurgurtaa")) {
-      renderSalePanel();
-    }
-  }, false);
-
-  if (window.location.pathname.toLowerCase().endsWith("/sales")) {
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", renderSalePanel);
-    } else {
-      renderSalePanel();
-    }
-  }
-})();
-</script>
-
-
-<script id="ibsaTopNavAndCleanSaleScript">
-(function () {
-  if (window.__ibsaTopNavAndCleanSaleBound) return;
-  window.__ibsaTopNavAndCleanSaleBound = true;
-
-  const LANG_KEY = "ibsa_selected_lang_v1";
-
-  const NAV_I18N = {
+  const I18N = {
     OM: {
       dash: "Dashboard",
       sale: "Gurgurtaa (Sale)",
       credit: "Liqii (Credit)",
       report: "Gabaasa (Report)",
-      admin: "Bulchiinsa (Admin)"
+      admin: "Bulchiinsa (Admin)",
+      reportTitle: "Gabaasa Walii Galaa (Report)",
+      reportSub: "Gurgurtaa, liqii, bu'aa, fi haala kuusaa bakka tokkotti ilaali.",
+      saleTitle: "Gurgurtaa (Sale)",
+      saleSub: "Meeshaa, baay'ina, fi gatii galchuun gurgurtaa haaraa dabali.",
+      creditTitle: "Liqii fi Kaffaltii (Credit)",
+      creditSub: "Galmee liqii maamiltootaa, kaffaltii deebi'e, fi haftee hordofi.",
+      adminTitle: "Bulchiinsa (Admin)",
+      adminSub: "Seller galmeessi, role kenni, fi to'annoo sirnaa gaggeessi.",
+      backDash: "Gara Dashboard Deebi'i",
+      itemLbl: "Meeshaa / Item",
+      qtyLbl: "Baay'ina / Qty",
+      priceLbl: "Gatii Tokkoo / Price (ETB)",
+      totalLbl: "Waliigala / Total (ETB)",
+      noteLbl: "Yaadannoo / Note",
+      saveSale: "Gurgurtaa Galmeessi"
     },
     AM: {
       dash: "Dashboard",
       sale: "ሽያጭ (Sale)",
       credit: "ብድር (Credit)",
       report: "ሪፖርት (Report)",
-      admin: "አስተዳዳሪ (Admin)"
+      admin: "አስተዳዳሪ (Admin)",
+      reportTitle: "የሪፖርት ማዕከል (Report)",
+      reportSub: "ሽያጭ፣ ብድር፣ ትርፍ እና የክምችት ሁኔታ በአንድ ቦታ ይመልከቱ።",
+      saleTitle: "ሽያጭ (Sale)",
+      saleSub: "እቃ፣ ብዛት እና ዋጋ በማስገባት አዲስ ሽያጭ ይመዝግቡ።",
+      creditTitle: "ብድር እና ክፍያ (Credit)",
+      creditSub: "የደንበኞች ብድር፣ የተከፈለ እና ቀሪ ሂሳብ ይከታተሉ።",
+      adminTitle: "አስተዳዳሪ (Admin)",
+      adminSub: "Seller ይመዝግቡ፣ role ይስጡ እና የስርዓት አስተዳደር ያከናውኑ።",
+      backDash: "ወደ Dashboard ተመለስ",
+      itemLbl: "እቃ / Item",
+      qtyLbl: "ብዛት / Qty",
+      priceLbl: "የአንዱ ዋጋ / Price (ETB)",
+      totalLbl: "ድምር / Total (ETB)",
+      noteLbl: "ማስታወሻ / Note",
+      saveSale: "ሽያጭ መዝግብ"
     },
     SO: {
       dash: "Dashboard",
       sale: "Iibka (Sale)",
       credit: "Amaah (Credit)",
       report: "Warbixin (Report)",
-      admin: "Maamul (Admin)"
+      admin: "Maamul (Admin)",
+      reportTitle: "Xarunta Warbixinta (Report)",
+      reportSub: "Ka eeg iibka, amaahda, faa'iidada iyo xaaladda kaydka hal meel.",
+      saleTitle: "Iibka (Sale)",
+      saleSub: "Geli sheyga, tirada iyo qiimaha si aad iib cusub u diiwaangeliso.",
+      creditTitle: "Amaah & Bixinta (Credit)",
+      creditSub: "La soco amaahda macaamiisha, lacagta la bixiyay iyo hadhaaga.",
+      adminTitle: "Maamul (Admin)",
+      adminSub: "Diiwaangeli Seller, sii role, oo maamul nidaamka.",
+      backDash: "Ku laabo Dashboard",
+      itemLbl: "Sheyga / Item",
+      qtyLbl: "Tirada / Qty",
+      priceLbl: "Qiimaha Xabbo / Price (ETB)",
+      totalLbl: "Wadarta / Total (ETB)",
+      noteLbl: "Xusuus / Note",
+      saveSale: "Keydi Iibka"
     },
     EN: {
       dash: "Dashboard",
       sale: "Sales",
       credit: "Credit",
       report: "Reports",
-      admin: "Admin"
+      admin: "Admin",
+      reportTitle: "Reports Overview",
+      reportSub: "Review sales, credit, profit, and stock status in one clean view.",
+      saleTitle: "Sales",
+      saleSub: "Record a new sale by entering item, quantity, and unit price.",
+      creditTitle: "Credit & Payment",
+      creditSub: "Track customer credit balances, repayments, and records.",
+      adminTitle: "Admin",
+      adminSub: "Manage sellers, roles, and system administration.",
+      backDash: "Back to Dashboard",
+      itemLbl: "Item",
+      qtyLbl: "Quantity",
+      priceLbl: "Unit Price (ETB)",
+      totalLbl: "Total (ETB)",
+      noteLbl: "Note",
+      saveSale: "Save Sale"
     }
   };
 
-  function curLang() {
+  function getLang() {
     const q = new URLSearchParams(window.location.search).get("lang");
-    if (q && NAV_I18N[q.toUpperCase()]) return q.toUpperCase();
+    if (q && I18N[q.toUpperCase()]) return q.toUpperCase();
     const st = localStorage.getItem(LANG_KEY);
-    if (st && NAV_I18N[st.toUpperCase()]) return st.toUpperCase();
+    if (st && I18N[st.toUpperCase()]) return st.toUpperCase();
     return "OM";
   }
 
-  function ensureTopNavBar() {
-    if (document.getElementById("ibsaPersistentTopNav")) return;
-    const lang = curLang();
-    const t = NAV_I18N[lang] || NAV_I18N.OM;
-
-    const nav = document.createElement("div");
-    nav.id = "ibsaPersistentTopNav";
-    nav.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 10px;margin:8px 0;border-radius:10px;background:#fffdf7;border:1.5px solid #d69e2e;";
-
-    const links = document.createElement("div");
-    links.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;";
-
-    const items = [
-      { label: t.dash, href: `/dashboard?lang=${lang}` },
-      { label: t.sale, href: `/sales?lang=${lang}` },
-      { label: t.credit, href: `/credits?lang=${lang}` },
-      { label: t.report, href: `/reports?lang=${lang}` },
-      { label: t.admin, href: `/admin?lang=${lang}` }
-    ];
-
-    items.forEach((it) => {
-      const a = document.createElement("a");
-      a.href = it.href;
-      a.textContent = it.label;
-      a.style.cssText = "padding:6px 10px;border-radius:7px;text-decoration:none;font-size:12.5px;font-weight:700;color:#1b365d;background:#edf2f7;border:1px solid #cbd5e0;";
-      links.appendChild(a);
+  function setActiveLang(code) {
+    const lang = I18N[code] ? code : "OM";
+    localStorage.setItem(LANG_KEY, lang);
+    document.querySelectorAll("select").forEach((sel) => {
+      const vals = Array.from(sel.options).map((o) => (o.value || "").toUpperCase());
+      if (vals.includes("OM") && vals.includes("AM")) {
+        sel.value = lang;
+      }
     });
-
-    const sel = document.createElement("select");
-    sel.id = "ibsaTopNavLangSel";
-    sel.style.cssText = "padding:5px 8px;border-radius:7px;border:1px solid #1b365d;font-weight:700;color:#1b365d;background:#ffffff;";
-    ["OM", "AM", "SO", "EN"].forEach((code) => {
-      const opt = document.createElement("option");
-      opt.value = code;
-      opt.textContent = code;
-      if (code === lang) opt.selected = true;
-      sel.appendChild(opt);
-    });
-
-    sel.addEventListener("change", function () {
-      const chosen = sel.value;
-      localStorage.setItem(LANG_KEY, chosen);
-      if (typeof window.setLang === "function") window.setLang(chosen);
-      const u = new URL(window.location.href);
-      u.searchParams.set("lang", chosen);
-      window.location.href = u.toString();
-    });
-
-    nav.appendChild(links);
-    nav.appendChild(sel);
-
-    const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
-    host.prepend(nav);
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("lang") !== lang) {
+      url.searchParams.set("lang", lang);
+      window.history.replaceState({}, "", url.toString());
+    }
+    return lang;
   }
 
+  window.setLang = function (val) {
+    const lang = setActiveLang((val || "OM").toUpperCase());
+    renderAppShell(lang);
+  };
+
+  function detectActiveRoute() {
+    const p = (window.location.pathname || "").toLowerCase();
+    if (p.endsWith("/sales")) return "sales";
+    if (p.endsWith("/credits")) return "credits";
+    if (p.endsWith("/reports")) return "reports";
+    if (p.endsWith("/admin")) return "admin";
+    return "dashboard";
+  }
+
+  function navigateTo(routeKey) {
+    const lang = getLang();
+    const map = {
+      dashboard: `/dashboard?lang=${lang}`,
+      sales: `/sales?lang=${lang}`,
+      credits: `/credits?lang=${lang}`,
+      reports: `/reports?lang=${lang}`,
+      admin: `/admin?lang=${lang}`
+    };
+    window.location.href = map[routeKey] || `/dashboard?lang=${lang}`;
+  }
+
+  function buildStandaloneContent(routeKey, t) {
+    if (routeKey === "reports") {
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">${t.reportTitle}</h2>
+            <p style="margin:4px 0 0 0;font-size:13px;color:#4a5568;">${t.reportSub}</p>
+          </div>
+          <a href="/dashboard?lang=${getLang()}" class="ibsa-nav-pill">${t.backDash}</a>
+        </div>
+        <div class="ibsa-view-grid">
+          <div class="ibsa-kpi-box"><div class="ibsa-kpi-label">Sales</div><div class="ibsa-kpi-val" id="ibsaRepSalesVal">0.00 ETB</div></div>
+          <div class="ibsa-kpi-box"><div class="ibsa-kpi-label">Credit</div><div class="ibsa-kpi-val" id="ibsaRepCreditVal">0.00 ETB</div></div>
+          <div class="ibsa-kpi-box"><div class="ibsa-kpi-label">Profit</div><div class="ibsa-kpi-val" id="ibsaRepProfitVal">0.00 ETB</div></div>
+          <div class="ibsa-kpi-box"><div class="ibsa-kpi-label">Stock</div><div class="ibsa-kpi-val" id="ibsaRepStockVal">Active</div></div>
+        </div>
+      `;
+    }
+    if (routeKey === "sales") {
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">${t.saleTitle}</h2>
+            <p style="margin:4px 0 0 0;font-size:13px;color:#4a5568;">${t.saleSub}</p>
+          </div>
+          <a href="/dashboard?lang=${getLang()}" class="ibsa-nav-pill">${t.backDash}</a>
+        </div>
+        <form id="ibsaCleanSaleForm" class="ibsa-view-grid">
+          <div><label style="font-size:12px;font-weight:700;">${t.itemLbl}</label><input id="ibsaCleanSaleItem" type="text" required style="width:100%;padding:7px;border-radius:7px;border:1px solid #cbd5e0;margin-top:3px;" /></div>
+          <div><label style="font-size:12px;font-weight:700;">${t.qtyLbl}</label><input id="ibsaCleanSaleQty" type="number" step="any" min="0.01" value="1" required style="width:100%;padding:7px;border-radius:7px;border:1px solid #cbd5e0;margin-top:3px;" /></div>
+          <div><label style="font-size:12px;font-weight:700;">${t.priceLbl}</label><input id="ibsaCleanSalePrice" type="number" step="any" min="0" value="0" required style="width:100%;padding:7px;border-radius:7px;border:1px solid #cbd5e0;margin-top:3px;" /></div>
+          <div><label style="font-size:12px;font-weight:700;">${t.totalLbl}</label><input id="ibsaCleanSaleTotal" type="text" value="0.00" readonly style="width:100%;padding:7px;border-radius:7px;border:1px solid #cbd5e0;background:#f8fafc;font-weight:800;margin-top:3px;" /></div>
+          <div style="grid-column:1 / -1;"><label style="font-size:12px;font-weight:700;">${t.noteLbl}</label><input id="ibsaCleanSaleNote" type="text" style="width:100%;padding:7px;border-radius:7px;border:1px solid #cbd5e0;margin-top:3px;" /></div>
+          <div style="grid-column:1 / -1;"><button type="submit" class="ibsa-nav-pill active-view">${t.saveSale}</button> <span id="ibsaCleanSaleMsg" style="margin-left:8px;font-size:12.5px;font-weight:700;color:#15803d;"></span></div>
+        </form>
+        <div id="ibsaCleanSaleRows" style="margin-top:12px;"></div>
+      `;
+    }
+    if (routeKey === "credits") {
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">${t.creditTitle}</h2>
+            <p style="margin:4px 0 0 0;font-size:13px;color:#4a5568;">${t.creditSub}</p>
+          </div>
+          <a href="/dashboard?lang=${getLang()}" class="ibsa-nav-pill">${t.backDash}</a>
+        </div>
+      `;
+    }
+    if (routeKey === "admin") {
+      return `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:800;">${t.adminTitle}</h2>
+            <p style="margin:4px 0 0 0;font-size:13px;color:#4a5568;">${t.adminSub}</p>
+          </div>
+          <a href="/dashboard?lang=${getLang()}" class="ibsa-nav-pill">${t.backDash}</a>
+        </div>
+      `;
+    }
+    return "";
+  }
+
+  function renderAppShell(lang) {
+    const code = setActiveLang(lang || getLang());
+    const t = I18N[code] || I18N.OM;
+    const activeRoute = detectActiveRoute();
+
+    const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
+
+    let bar = document.getElementById("ibsaSingleHeaderBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "ibsaSingleHeaderBar";
+      host.prepend(bar);
+    }
+
+    const navDefs = [
+      { key: "dashboard", label: t.dash },
+      { key: "sales", label: t.sale },
+      { key: "credits", label: t.credit },
+      { key: "reports", label: t.report },
+      { key: "admin", label: t.admin }
+    ];
+
+    const pillsHtml = navDefs.map((n) => {
+      const cls = n.key === activeRoute ? "ibsa-nav-pill active-view" : "ibsa-nav-pill";
+      return `<button type="button" data-ibsa-route="${n.key}" class="${cls}">${n.label}</button>`;
+    }).join("");
+
+    bar.innerHTML = `
+      <div id="ibsaSingleHeaderNav">${pillsHtml}</div>
+      <select id="ibsaSingleLangSelect" aria-label="Language">
+        <option value="OM" ${code === "OM" ? "selected" : ""}>OM</option>
+        <option value="AM" ${code === "AM" ? "selected" : ""}>AM</option>
+        <option value="SO" ${code === "SO" ? "selected" : ""}>SO</option>
+        <option value="EN" ${code === "EN" ? "selected" : ""}>EN</option>
+      </select>
+    `;
+
+    bar.querySelectorAll("[data-ibsa-route]").forEach((btn) => {
+      btn.addEventListener("click", function () {
+        navigateTo(btn.getAttribute("data-ibsa-route"));
+      });
+    });
+
+    const langSel = document.getElementById("ibsaSingleLangSelect");
+    if (langSel) {
+      langSel.addEventListener("change", function () {
+        const chosen = setActiveLang(langSel.value);
+        const u = new URL(window.location.href);
+        u.searchParams.set("lang", chosen);
+        window.location.href = u.toString();
+      });
+    }
+
+    let viewBox = document.getElementById("ibsaStandaloneViewBox");
+    if (activeRoute !== "dashboard") {
+      if (!viewBox) {
+        viewBox = document.createElement("div");
+        viewBox.id = "ibsaStandaloneViewBox";
+        bar.insertAdjacentElement("afterend", viewBox);
+      }
+      viewBox.innerHTML = buildStandaloneContent(activeRoute, t);
+      viewBox.style.display = "block";
+
+      if (activeRoute === "sales") {
+        const qEl = document.getElementById("ibsaCleanSaleQty");
+        const pEl = document.getElementById("ibsaCleanSalePrice");
+        const totEl = document.getElementById("ibsaCleanSaleTotal");
+        const updTot = () => {
+          const q = parseFloat(qEl?.value || "0") || 0;
+          const p = parseFloat(pEl?.value || "0") || 0;
+          if (totEl) totEl.value = (q * p).toFixed(2);
+        };
+        qEl?.addEventListener("input", updTot);
+        pEl?.addEventListener("input", updTot);
+
+        document.getElementById("ibsaCleanSaleForm")?.addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          const item = (document.getElementById("ibsaCleanSaleItem")?.value || "").trim();
+          const qty = parseFloat(qEl?.value || "0") || 0;
+          const price = parseFloat(pEl?.value || "0") || 0;
+          const note = (document.getElementById("ibsaCleanSaleNote")?.value || "").trim();
+          if (!item || qty <= 0) return;
+          const total = (qty * price).toFixed(2);
+          const rows = document.getElementById("ibsaCleanSaleRows");
+          if (rows) {
+            const line = document.createElement("div");
+            line.style.cssText = "padding:6px 8px;margin-top:6px;border-radius:7px;background:#fffbeb;border:1px solid #fde68a;display:flex;justify-content:space-between;font-size:13px;";
+            line.innerHTML = `<span><strong>${item}</strong> (${qty} × ${price})${note ? " — " + note : ""}</span><strong>${total} ETB</strong>`;
+            rows.prepend(line);
+          }
+          const msg = document.getElementById("ibsaCleanSaleMsg");
+          if (msg) msg.textContent = "OK";
+          document.getElementById("ibsaCleanSaleItem").value = "";
+          document.getElementById("ibsaCleanSaleNote").value = "";
+          updTot();
+        });
+      }
+    } else if (viewBox) {
+      viewBox.style.display = "none";
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    const t = e.target;
+    if (!t || t.tagName !== "SELECT") return;
+    const vals = Array.from(t.options).map((o) => (o.value || "").toUpperCase());
+    if (vals.includes("OM") && vals.includes("AM")) {
+      const chosen = setActiveLang(t.value);
+      const u = new URL(window.location.href);
+      u.searchParams.set("lang", chosen);
+      window.history.replaceState({}, "", u.toString());
+    }
+  }, false);
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", ensureTopNavBar);
+    document.addEventListener("DOMContentLoaded", function () {
+      renderAppShell(getLang());
+    });
   } else {
-    ensureTopNavBar();
+    renderAppShell(getLang());
   }
 })();
 </script>
