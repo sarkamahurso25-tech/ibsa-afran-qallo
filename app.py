@@ -13,6 +13,32 @@ from flask import (
 
 app = Flask(__name__)
 
+@app.before_request
+def intercept_cover_save_before_staff():
+    if request.method == "POST" and (
+        request.path == "/upload_cover"
+        or "cover_file" in request.files
+        or ("cover_url" in request.form and not request.form.get("username") and not request.form.get("full_name"))
+    ):
+        f = request.files.get("cover_file")
+        url = save_cover_upload_file(f) if "save_cover_upload_file" in globals() else None
+        form_url = (request.form.get("cover_url") or "").strip()
+        final_url = url or form_url
+        if final_url:
+            try:
+                if "db" in globals() and isinstance(db, dict):
+                    db.setdefault("config", {})["cover_url"] = final_url
+                    if "save_db" in globals() and callable(save_db):
+                        save_db(db)
+            except Exception:
+                pass
+        if request.path == "/upload_cover" and (
+            request.headers.get("X-Requested-With") == "XMLHttpRequest"
+            or "application/json" in (request.headers.get("Accept") or "")
+        ):
+            return jsonify({"ok": True, "cover_url": final_url or ""})
+        return redirect(request.referrer or "/")
+
 def save_item_upload_file(file_storage):
     if not file_storage or not getattr(file_storage, "filename", ""):
         return None
