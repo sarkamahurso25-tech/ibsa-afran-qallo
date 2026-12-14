@@ -5287,7 +5287,7 @@
 
   function isDashboardRoute() {
     const p = (window.location.pathname || "").toLowerCase().replace(/\/+$/, "");
-    return p === "" || p === "/" || p.endsWith("/dashboard");
+    return p.endsWith("/sales");
   }
 
   function getLang() {
