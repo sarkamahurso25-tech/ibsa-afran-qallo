@@ -5475,5 +5475,56 @@
 })();
 </script>
 
+
+<script id="ibsaDirectRouteNavScript">
+(function () {
+  if (window.__ibsaDirectRouteNavBound) return;
+  window.__ibsaDirectRouteNavBound = true;
+
+  const LANG_KEY = "ibsa_selected_lang_v1";
+
+  function currentLang() {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q) return q.toUpperCase();
+    const st = localStorage.getItem(LANG_KEY);
+    return st ? st.toUpperCase() : "OM";
+  }
+
+  function goToRoute(routePath) {
+    const lang = currentLang();
+    const sep = routePath.includes("?") ? "&" : "?";
+    window.location.href = `${routePath}${sep}lang=${encodeURIComponent(lang)}`;
+  }
+
+  document.addEventListener("click", function (e) {
+    const target = e.target && e.target.closest ? e.target.closest("button, a, .card, .nav-card, .module-card, div") : null;
+    if (!target) return;
+    if (target.closest("#ibsaTopLangBar") || target.tagName === "SELECT" || target.tagName === "INPUT") return;
+
+    const txt = ((target.innerText || target.textContent || "").trim()).toLowerCase();
+    if (!txt || txt.length > 45) return;
+
+    // Do not hijack exit/logout or save/submit buttons
+    if (txt.includes("ውጣ") || txt.includes("logout") || txt.includes("ባ") || txt.includes("save") || txt.includes("አስቀምጥ")) return;
+
+    const p = (window.location.pathname || "").toLowerCase();
+
+    if ((txt.includes("ሽያጭ") || txt === "sale" || txt === "sales" || txt.includes("gurgurtaa")) && !p.endsWith("/sales")) {
+      e.preventDefault();
+      goToRoute("/sales");
+    } else if ((txt.includes("ብድር") || txt === "credit" || txt === "credits" || txt.includes("liqii")) && !p.endsWith("/credits")) {
+      e.preventDefault();
+      goToRoute("/credits");
+    } else if ((txt.includes("ሪፖርት") || txt === "report" || txt === "reports" || txt.includes("gabaasa")) && !p.endsWith("/reports")) {
+      e.preventDefault();
+      goToRoute("/reports");
+    } else if ((txt.includes("አስተዳዳሪ") || txt === "admin" || txt.includes("bulchiinsa")) && !p.endsWith("/admin")) {
+      e.preventDefault();
+      goToRoute("/admin");
+    }
+  }, false);
+})();
+</script>
+
 </body>
 </html>
