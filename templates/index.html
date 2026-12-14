@@ -6435,5 +6435,125 @@
 })();
 </script>
 
+
+<script id="sirnaDaldalaaMultilangScript">
+(function () {
+  if (window.__ibsaSirnaDaldalaaBound) return;
+  window.__ibsaSirnaDaldalaaBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  const BRAND_SYSTEM_NAME = {
+    OM: "Sirna Daldalaa",
+    AM: "የንግድ ስርዓት",
+    SO: "Nidaamka Ganacsiga",
+    EN: "Commerce System"
+  };
+
+  const SYSTEM_VARIANTS = [
+    "sirna daldalaa",
+    "የንግድ ስርዓት",
+    "nidaamka ganacsiga",
+    "commerce system",
+    "trade system",
+    "sirna qalloo",
+    "qabeenya hub"
+  ];
+
+  function resolveSelectedLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      return "OM";
+    } catch (e) {
+      return "OM";
+    }
+  }
+
+  let busy = false;
+  function applySirnaDaldalaa() {
+    if (busy) return;
+    const lang = resolveSelectedLang();
+    const target = BRAND_SYSTEM_NAME[lang] || BRAND_SYSTEM_NAME.OM;
+    busy = true;
+    try {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node || !node.parentElement) return NodeFilter.FILTER_REJECT;
+          const tag = node.parentElement.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
+          const val = (node.nodeValue || "").trim();
+          if (!val || val.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      nodes.forEach((tn) => {
+        const raw = tn.nodeValue || "";
+        const low = raw.toLowerCase();
+        for (const variant of SYSTEM_VARIANTS) {
+          if (low.includes(variant)) {
+            const re = new RegExp(variant.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+            const next = raw.replace(re, target);
+            if (next !== raw) {
+              tn.nodeValue = next;
+              break;
+            }
+          }
+        }
+      });
+
+      if (document.title) {
+        for (const variant of SYSTEM_VARIANTS) {
+          if (document.title.toLowerCase().includes(variant)) {
+            const re = new RegExp(variant.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+            document.title = document.title.replace(re, target);
+            break;
+          }
+        }
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(applySirnaDaldalaa, 40);
+      setTimeout(applySirnaDaldalaa, 220);
+      setTimeout(applySirnaDaldalaa, 650);
+    }
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(applySirnaDaldalaa, 80);
+    setTimeout(applySirnaDaldalaa, 350);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      applySirnaDaldalaa();
+      setTimeout(applySirnaDaldalaa, 250);
+      setTimeout(applySirnaDaldalaa, 800);
+    });
+  } else {
+    applySirnaDaldalaa();
+    setTimeout(applySirnaDaldalaa, 250);
+    setTimeout(applySirnaDaldalaa, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
