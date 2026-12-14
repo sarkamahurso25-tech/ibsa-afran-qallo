@@ -1487,6 +1487,32 @@ def api_admin_delete_selected():
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
 
+
+def _ibsa_clear_persisted_buckets():
+    try:
+        import os, json
+        if "db" in globals() and isinstance(db, dict):
+            for k in ("items", "stock", "stock_history", "sales", "loans", "repayments", "orders", "notifications", "messages", "chat", "history", "records"):
+                if isinstance(db.get(k), list):
+                    db[k].clear()
+                elif isinstance(db.get(k), dict):
+                    db[k].clear()
+        for fname in ("data.json", "db.json", "store.json", "database.json"):
+            if os.path.exists(fname):
+                try:
+                    with open(fname, "r", encoding="utf-8") as fp:
+                        payload = json.load(fp)
+                    if isinstance(payload, dict):
+                        for k in ("items", "stock", "stock_history", "sales", "loans", "repayments", "orders", "notifications", "messages", "chat", "history", "records"):
+                            if isinstance(payload.get(k), list):
+                                payload[k] = []
+                        with open(fname, "w", encoding="utf-8") as fp:
+                            json.dump(payload, fp, indent=2)
+                except Exception:
+                    pass
+    except Exception:
+        pass
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)

@@ -3708,5 +3708,101 @@
 })();
 </script>
 
+
+<script id="persistClearedNumbersScript">
+(function () {
+  const CLEARED_KEY = "ibsa_dashboard_numbers_cleared_v1";
+
+  function isCleared() {
+    try {
+      return localStorage.getItem(CLEARED_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setClearedFlag(val) {
+    try {
+      if (val) {
+        localStorage.setItem(CLEARED_KEY, "1");
+      } else {
+        localStorage.removeItem(CLEARED_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function applyZeroNumbersNow() {
+    const cards = Array.from(document.querySelectorAll("div, section, article, .card"));
+    cards.forEach((box) => {
+      if (box.children.length > 6) return;
+      const raw = (box.innerText || "").trim();
+      if (!raw) return;
+      const low = raw.toLowerCase();
+
+      const isItemsCard = (low.startsWith("items") || low.startsWith("meeshaalee")) && /\d/.test(low) && raw.length < 70;
+      const isStockCard = (low.startsWith("stock") || low.startsWith("kuusaa")) && /\d/.test(low) && raw.length < 90;
+      const isValueCard = (low.includes("total value") || low.includes("gatii waliigalaa")) && /\d/.test(low) && raw.length < 100;
+      const isProfitCard = (low.includes("total profit") || low.includes("bu'aa waliigalaa")) && /\d/.test(low) && raw.length < 100;
+
+      if (!isItemsCard && !isStockCard && !isValueCard && !isProfitCard) return;
+
+      const leafNodes = Array.from(box.querySelectorAll("*")).filter(
+        (n) => n.children.length === 0 && /\d/.test((n.textContent || "").trim())
+      );
+
+      if (leafNodes.length > 0) {
+        const valEl = leafNodes[leafNodes.length - 1];
+        const curTxt = (valEl.textContent || "").trim();
+        if (/etb/i.test(curTxt)) {
+          valEl.textContent = "0.0 ETB";
+        } else if (curTxt.includes(".")) {
+          valEl.textContent = "0.0";
+        } else {
+          valEl.textContent = "0";
+        }
+      }
+    });
+  }
+
+  // Bind clear numbers & clear all buttons to persist cleared state across refresh
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    const txt = (btn.textContent || "").toLowerCase();
+    if (btn.id === "ibsaClearSummaryBtn" || txt.includes("clear lakkoofsota") || txt.includes("clear numbers")) {
+      setClearedFlag(true);
+      setTimeout(applyZeroNumbersNow, 60);
+      setTimeout(applyZeroNumbersNow, 300);
+    }
+    if (txt.includes("clear all") || txt.includes("hunda qulqulleessi")) {
+      setTimeout(function () {
+        if (document.querySelectorAll("table tbody tr").length === 0) {
+          setClearedFlag(true);
+          applyZeroNumbersNow();
+        }
+      }, 150);
+    }
+  });
+
+  function enforceClearedIfFlagged() {
+    if (isCleared()) {
+      applyZeroNumbersNow();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      enforceClearedIfFlagged();
+      setTimeout(enforceClearedIfFlagged, 250);
+      setTimeout(enforceClearedIfFlagged, 800);
+    });
+  } else {
+    enforceClearedIfFlagged();
+    setTimeout(enforceClearedIfFlagged, 250);
+    setTimeout(enforceClearedIfFlagged, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
