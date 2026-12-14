@@ -2955,5 +2955,55 @@
 })();
 </script>
 
+
+<style id="stableCardOnLangChangeStyle">
+  #coverOnlyStage .cover-card-box,
+  body.in-separate-login-view .restored-auth-bundle > * {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  body.in-separate-login-view .restored-auth-bundle > * {
+    max-width: 460px !important;
+    padding: 18px !important;
+    border-radius: 14px !important;
+  }
+  #coverOnlyStage button,
+  #coverOnlyStage .cover-lang-select,
+  #coverOnlyStage .cover-theme-btn,
+  body.in-separate-login-view button {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+</style>
+<script id="stableCardOnLangChangeScript">
+(function () {
+  function lockCardGeometry() {
+    const coverBox = document.querySelector("#coverOnlyStage .cover-card-box");
+    if (coverBox) {
+      coverBox.style.boxSizing = "border-box";
+    }
+    document.querySelectorAll("body.in-separate-login-view .restored-auth-bundle > *").forEach((card) => {
+      card.style.boxSizing = "border-box";
+      card.style.width = "100%";
+      card.style.maxWidth = "460px";
+    });
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(lockCardGeometry, 50);
+      setTimeout(lockCardGeometry, 220);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", lockCardGeometry);
+  } else {
+    lockCardGeometry();
+  }
+})();
+</script>
+
 </body>
 </html>
