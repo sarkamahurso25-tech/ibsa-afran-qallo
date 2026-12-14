@@ -1529,6 +1529,28 @@ def api_admin_clear_stock_history():
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
 
+
+@app.route("/api/items/upload-image", methods=["POST"])
+def api_items_upload_image():
+    try:
+        import os, uuid
+        from flask import request, jsonify, url_for
+        file = request.files.get("image") or request.files.get("file")
+        if not file or not file.filename:
+            return jsonify({"ok": False, "error": "No image file provided"}), 400
+        ext = os.path.splitext(file.filename)[1].lower()
+        if ext not in (".png", ".jpg", ".jpeg", ".webp", ".gif"):
+            ext = ".jpg"
+        upload_dir = os.path.join("static", "uploads", "items")
+        os.makedirs(upload_dir, exist_ok=True)
+        fname = f"{uuid.uuid4().hex}{ext}"
+        fpath = os.path.join(upload_dir, fname)
+        file.save(fpath)
+        rel_url = f"/static/uploads/items/{fname}"
+        return jsonify({"ok": True, "url": rel_url, "filename": fname})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)

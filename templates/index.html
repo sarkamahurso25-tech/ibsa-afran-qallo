@@ -5345,5 +5345,215 @@
 })();
 </script>
 
+
+<style id="itemImageAndSingleClearStyle">
+  #ibsaItemImageBox {
+    margin: 10px 0 12px 0;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px dashed rgba(180, 130, 20, 0.65);
+    background: rgba(255, 255, 255, 0.55);
+  }
+  #ibsaItemImageLabel {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+  #ibsaItemImagePreview {
+    display: none;
+    max-width: 140px;
+    max-height: 140px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    object-fit: cover;
+  }
+  .ibsa-duplicate-clear-stock-hidden {
+    display: none !important;
+    visibility: hidden !important;
+  }
+</style>
+<script id="itemImageAndSingleClearScript">
+(function () {
+  if (window.__ibsaItemImageAndSingleClearBound) return;
+  window.__ibsaItemImageAndSingleClearBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const IMG_DRAFT_KEY = "ibsa_draft_item_image_v1";
+
+  function getLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const raw = (sel && sel.value ? sel.value : "") || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "EN";
+    } catch (e) {
+      return "EN";
+    }
+  }
+
+  function injectItemImageUpload() {
+    if (document.getElementById("ibsaItemImageBox")) return;
+
+    // Locate the Add Item & Price form/card (contains Quantity or Selling Price or Code input)
+    const inputs = Array.from(document.querySelectorAll("input"));
+    const qtyInput = inputs.find((inp) => {
+      const lbl = (inp.previousElementSibling && inp.previousElementSibling.innerText) || "";
+      const ph = inp.placeholder || "";
+      return /quantity|baay'ina|ብዛት|tirada/i.test(lbl + " " + ph) || (inp.name && /qty|quantity/i.test(inp.name));
+    });
+
+    const saveBtn = Array.from(document.querySelectorAll("button, input[type='submit']")).find((b) => {
+      const t = ((b.textContent || b.value || "")).trim().toLowerCase();
+      return t === "save" || t === "ol kaayi" || t === "አስቀምጥ" || t === "kaydi";
+    });
+
+    const anchor = (saveBtn && saveBtn.parentElement) || (qtyInput && qtyInput.closest("div")) || null;
+    if (!anchor) return;
+
+    const lang = getLang();
+    const box = document.createElement("div");
+    box.id = "ibsaItemImageBox";
+
+    const lbl = document.createElement("label");
+    lbl.id = "ibsaItemImageLabel";
+    lbl.setAttribute("for", "ibsaItemImageInput");
+    lbl.textContent =
+      lang === "OM"
+        ? "📷 Suuraa Meeshaa (Upload)"
+        : lang === "AM"
+        ? "📷 የእቃ ምስል ይጫኑ"
+        : lang === "SO"
+        ? "📷 Sawirka Alaabta (Soo Geli)"
+        : "📷 Item Image (Upload)";
+
+    const fileInp = document.createElement("input");
+    fileInp.type = "file";
+    fileInp.id = "ibsaItemImageInput";
+    fileInp.name = "item_image";
+    fileInp.accept = "image/*";
+
+    const hiddenUrlInp = document.createElement("input");
+    hiddenUrlInp.type = "hidden";
+    hiddenUrlInp.id = "ibsaItemImageUrl";
+    hiddenUrlInp.name = "image_url";
+
+    const previewImg = document.createElement("img");
+    previewImg.id = "ibsaItemImagePreview";
+    previewImg.alt = "Item preview";
+
+    fileInp.addEventListener("change", function () {
+      const f = fileInp.files && fileInp.files[0];
+      if (!f) return;
+
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = ev.target && ev.target.result ? String(ev.target.result) : "";
+        if (dataUrl) {
+          previewImg.src = dataUrl;
+          previewImg.style.display = "block";
+          try {
+            localStorage.setItem(IMG_DRAFT_KEY, dataUrl);
+          } catch (err) {}
+        }
+      };
+      reader.readAsDataURL(f);
+
+      const fd = new FormData();
+      fd.append("image", f);
+      fetch("/api/items/upload-image", { method: "POST", body: fd })
+        .then((r) => r.json())
+        .then((d) => {
+          if (d && d.ok && d.url) {
+            hiddenUrlInp.value = d.url;
+          }
+        })
+        .catch(function () {});
+    });
+
+    box.appendChild(lbl);
+    box.appendChild(fileInp);
+    box.appendChild(hiddenUrlInp);
+    box.appendChild(previewImg);
+
+    if (saveBtn && saveBtn.parentElement) {
+      saveBtn.parentElement.insertBefore(box, saveBtn);
+    } else {
+      anchor.appendChild(box);
+    }
+  }
+
+  function keepSingleClearStockButton() {
+    const allBtns = Array.from(document.querySelectorAll("button"));
+    const clearStockBtns = allBtns.filter((b) => {
+      if (b.classList.contains("ibsa-duplicate-clear-stock-hidden")) return false;
+      const t = (b.textContent || "").trim().toLowerCase();
+      return (
+        t.includes("clear stock") ||
+        t.includes("seenaa stock delete") ||
+        t.includes("seenaa kuusaa haqi") ||
+        t.includes("የክምችት ታሪክ አጽዳ") ||
+        t.includes("nadiifi taariikhda kaydka")
+      );
+    });
+
+    if (clearStockBtns.length > 1) {
+      // Keep the first visible clear stock button and hide extra duplicates
+      for (let i = 1; i < clearStockBtns.length; i++) {
+        clearStockBtns[i].classList.add("ibsa-duplicate-clear-stock-hidden");
+      }
+    }
+  }
+
+  function fixPriceBittuuLabel() {
+    const lang = getLang();
+    if (lang !== "EN") return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) {
+      const s = n.nodeValue || "";
+      if (s.includes("Price Bittuu")) {
+        n.nodeValue = s.split("Price Bittuu").join("Cost Price");
+      }
+    }
+  }
+
+  function runItemsPolish() {
+    injectItemImageUpload();
+    keepSingleClearStockButton();
+    fixPriceBittuuLabel();
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(runItemsPolish, 50);
+      setTimeout(runItemsPolish, 260);
+    }
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(runItemsPolish, 90);
+    setTimeout(runItemsPolish, 360);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      runItemsPolish();
+      setTimeout(runItemsPolish, 260);
+      setTimeout(runItemsPolish, 800);
+    });
+  } else {
+    runItemsPolish();
+    setTimeout(runItemsPolish, 260);
+    setTimeout(runItemsPolish, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
