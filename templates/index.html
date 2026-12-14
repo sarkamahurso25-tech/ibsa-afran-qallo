@@ -2177,5 +2177,44 @@
 })();
 </script>
 
+
+<script id="itemImageUploadAndStoreRender">
+(function () {
+  // 1. Ensure forms that add items/stock support multipart image upload cleanly
+  document.querySelectorAll("form").forEach((frm) => {
+    const txt = (frm.innerText || "").toLowerCase();
+    const hasFile = frm.querySelector('input[type="file"]');
+    if (
+      hasFile &&
+      !frm.enctype.includes("multipart") &&
+      (txt.includes("meeshaa") || txt.includes("item") || txt.includes("stock") || txt.includes("kuusaa") || txt.includes("store"))
+    ) {
+      frm.enctype = "multipart/form-data";
+    }
+  });
+
+  // 2. Render thumbnails inside Store / Item cards or rows if missing
+  function renderStoreThumbnails() {
+    document.querySelectorAll("[data-image-url], [data-img], [data-photo]").forEach((el) => {
+      const src = el.dataset.imageUrl || el.dataset.img || el.dataset.photo;
+      if (!src || el.querySelector("img.store-item-thumb")) return;
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "Meeshaa";
+      img.className = "store-item-thumb";
+      img.style.cssText =
+        "width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid rgba(212,175,55,0.45);margin-right:10px;flex-shrink:0;";
+      el.prepend(img);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderStoreThumbnails);
+  } else {
+    renderStoreThumbnails();
+  }
+})();
+</script>
+
 </body>
 </html>

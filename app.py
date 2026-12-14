@@ -13,6 +13,54 @@ from flask import (
 
 app = Flask(__name__)
 
+def save_item_upload_file(file_storage):
+    if not file_storage or not getattr(file_storage, "filename", ""):
+        return None
+    ext = os.path.splitext(file_storage.filename)[1].lower()
+    if ext not in [".jpg", ".jpeg", ".png", ".webp", ".gif"]:
+        ext = ".jpg"
+    up_dir = os.path.join("static", "uploads", "items")
+    os.makedirs(up_dir, exist_ok=True)
+    fname = f"item_{uuid.uuid4().hex[:12]}{ext}"
+    fpath = os.path.join(up_dir, fname)
+    file_storage.save(fpath)
+    return f"/static/uploads/items/{fname}"
+
+
+@app.before_request
+def attach_uploaded_image_to_new_item():
+    if request.method == "POST" and request.files:
+        img_file = (
+            request.files.get("item_image")
+            or request.files.get("image")
+            or request.files.get("photo")
+            or request.files.get("product_image")
+        )
+        if img_file and getattr(img_file, "filename", ""):
+            saved_url = save_item_upload_file(img_file)
+            if saved_url:
+                try:
+                    form_mut = request.form.copy()
+                    for k in ("image_url", "photo_url", "image", "item_image_url"):
+                        form_mut[k] = saved_url
+                    request.form = form_mut
+                except Exception:
+                    pass
+                try:
+                    if "db" in globals() and isinstance(db, dict):
+                        for list_key in ("items", "stock", "products", "inventory", "store_items"):
+                            lst = db.get(list_key)
+                            if isinstance(lst, list) and len(lst) > 0:
+                                last_item = lst[-1]
+                                if isinstance(last_item, dict):
+                                    last_item.setdefault("image_url", saved_url)
+                                    last_item.setdefault("photo_url", saved_url)
+                                    last_item.setdefault("image", saved_url)
+                        if "save_db" in globals() and callable(save_db):
+                            save_db(db)
+                except Exception:
+                    pass
+
 import os, uuid
 from flask import request, jsonify
 
