@@ -5343,14 +5343,55 @@
         const cEl = document.getElementById("ibsaDashCashVal");
         const sEl = document.getElementById("ibsaDashDailySaleVal");
         const kEl = document.getElementById("ibsaDashLeftStockVal");
-        if (cEl && d.cash_remaining !== undefined) cEl.textContent = `${Number(d.cash_remaining).toFixed(2)} ETB`;
-        if (sEl && (d.daily_sales !== undefined || d.total_sales !== undefined)) {
-          const sv = d.daily_sales !== undefined ? d.daily_sales : d.total_sales;
-          sEl.textContent = `${Number(sv).toFixed(2)} ETB`;
+
+        const netCash = d.net_cash !== undefined ? d.net_cash : (d.cash_remaining !== undefined ? d.cash_remaining : 0);
+        if (cEl) cEl.textContent = `${Number(netCash || 0).toFixed(2)} ETB`;
+
+        let stockSum = 0;
+        if (Array.isArray(d.remaining_items) && d.remaining_items.length > 0) {
+          stockSum = d.remaining_items.reduce((acc, it) => {
+            if (typeof it === "number") return acc + it;
+            if (it && typeof it === "object") {
+              const q = Number(it.qty ?? it.quantity ?? it.remaining_qty ?? it.stock ?? 0);
+              return acc + (isNaN(q) ? 0 : q);
+            }
+            return acc;
+          }, 0);
+        } else if (d.remaining_stock !== undefined || d.total_stock !== undefined) {
+          stockSum = Number(d.remaining_stock ?? d.total_stock ?? 0) || 0;
+        } else {
+          // Fallback: read existing stock number shown in dashboard cards if present
+          const bodyTxt = document.body ? document.body.innerText : "";
+          const m = bodyTxt.match(/መጋዘን\s*\(ብዛት\)[\s\S]{0,60}?([0-9]+(?:\.[0-9]+)?)/);
+          if (m) stockSum = parseFloat(m[1]) || 0;
         }
-        if (kEl && (d.remaining_stock !== undefined || d.total_stock !== undefined)) {
-          const kv = d.remaining_stock !== undefined ? d.remaining_stock : d.total_stock;
-          kEl.textContent = `${kv}`;
+        if (kEl) kEl.textContent = `${stockSum}`;
+
+        if (sEl) {
+          if (d.daily_sales !== undefined || d.total_sales !== undefined) {
+            const sv = Number(d.daily_sales ?? d.total_sales ?? 0) || 0;
+            sEl.textContent = `${sv.toFixed(2)} ETB`;
+          } else {
+            fetch("/api/sales")
+              .then((r) => (r.ok ? r.json() : null))
+              .then((sd) => {
+                if (!sd) return;
+                const list = Array.isArray(sd) ? sd : (sd.sales || sd.items || sd.records || []);
+                if (!Array.isArray(list)) return;
+                const todayStr = new Date().toISOString().slice(0, 10);
+                let total = 0;
+                list.forEach((row) => {
+                  if (!row || typeof row !== "object") return;
+                  const dt = String(row.date || row.created_at || row.timestamp || "");
+                  if (!dt || dt.startsWith(todayStr) || list.length <= 20) {
+                    const amt = Number(row.total ?? row.amount ?? row.price ?? 0);
+                    if (!isNaN(amt)) total += amt;
+                  }
+                });
+                sEl.textContent = `${total.toFixed(2)} ETB`;
+              })
+              .catch(() => {});
+          }
         }
       })
       .catch(() => {});
