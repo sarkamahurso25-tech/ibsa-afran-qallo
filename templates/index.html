@@ -3056,5 +3056,100 @@
 })();
 </script>
 
+
+<style id="singleCoverBrandStyle">
+  .ibsa-duplicate-brand-hidden {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  .ibsa-cover-single-title {
+    display: block !important;
+    visibility: visible !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.4px !important;
+  }
+</style>
+<script id="singleCoverBrandScript">
+(function () {
+  const TARGET = "IBSA AFRAN QALLO";
+
+  function normalizeSpace(s) {
+    return (s || "").replace(/\s+/g, " ").trim().toUpperCase();
+  }
+
+  function keepSingleBrandOnCoverOnly() {
+    const stage = document.getElementById("ibsaCoverStage");
+    const isLoginView = document.body.classList.contains("ibsa-login-stage");
+
+    // 1. Hide any duplicate brand occurrences outside cover stage
+    document.querySelectorAll("h1, h2, h3, h4, h5, h6, p, span, strong, b, div, a, label").forEach((el) => {
+      if (el.id === "ibsaCoverStage" || el.classList.contains("ibsa-cover-box")) return;
+      if (el.id === "ibsaCoverControls" || el.closest("#ibsaCoverControls")) return;
+      if (el.querySelector && el.querySelector("h1, h2, h3, h4, p, button, input, select, table")) return;
+
+      const norm = normalizeSpace(el.textContent);
+      if (norm === TARGET) {
+        const insideCover = !!(stage && stage.contains(el));
+        if (!insideCover || isLoginView) {
+          el.classList.add("ibsa-duplicate-brand-hidden");
+        }
+      }
+    });
+
+    // 2. Inside cover stage, keep only ONE visible element with exact text "IBSA AFRAN QALLO"
+    if (stage && !isLoginView) {
+      const matches = [];
+      stage.querySelectorAll("h1, h2, h3, h4, h5, h6, p, span, strong, b, div, a, label").forEach((el) => {
+        if (el.id === "ibsaCoverControls" || el.closest("#ibsaCoverControls")) return;
+        if (el.querySelector && el.querySelector("h1, h2, h3, h4, p, button, input, select, table, img")) return;
+
+        const norm = normalizeSpace(el.textContent);
+        if (norm === TARGET) {
+          matches.push(el);
+        }
+      });
+
+      if (matches.length > 0) {
+        // Prefer the main heading/title element (h1, h2, h3, h4, or largest font-size)
+        matches.sort((a, b) => {
+          const tagScore = (t) => (/^H[1-4]$/.test(t.tagName) ? 100 : 0);
+          const szA = parseFloat(getComputedStyle(a).fontSize) || 0;
+          const szB = parseFloat(getComputedStyle(b).fontSize) || 0;
+          return (tagScore(b) + szB) - (tagScore(a) + szA);
+        });
+
+        const keeper = matches[0];
+        keeper.classList.remove("ibsa-duplicate-brand-hidden");
+        keeper.classList.add("ibsa-cover-single-title");
+
+        for (let i = 1; i < matches.length; i++) {
+          matches[i].classList.remove("ibsa-cover-single-title");
+          matches[i].classList.add("ibsa-duplicate-brand-hidden");
+        }
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      keepSingleBrandOnCoverOnly();
+      setTimeout(keepSingleBrandOnCoverOnly, 200);
+      setTimeout(keepSingleBrandOnCoverOnly, 700);
+    });
+  } else {
+    keepSingleBrandOnCoverOnly();
+    setTimeout(keepSingleBrandOnCoverOnly, 200);
+    setTimeout(keepSingleBrandOnCoverOnly, 700);
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(keepSingleBrandOnCoverOnly, 100);
+      setTimeout(keepSingleBrandOnCoverOnly, 400);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
