@@ -3151,5 +3151,243 @@
 })();
 </script>
 
+
+<style id="adminSelectDeleteStyle">
+  #ibsaAdminBulkBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    border-radius: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.55);
+    background: rgba(212, 175, 55, 0.08);
+    box-sizing: border-box;
+  }
+  .ibsa-admin-bulk-left,
+  .ibsa-admin-bulk-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ibsa-admin-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(180, 130, 20, 0.55);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .ibsa-admin-btn-danger {
+    background: #b91c1c;
+    color: #ffffff;
+    border-color: #991b1b;
+  }
+  .ibsa-admin-btn-clear {
+    background: #7f1d1d;
+    color: #fef2f2;
+    border-color: #450a0a;
+  }
+  .ibsa-row-select-chk {
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+    vertical-align: middle;
+    accent-color: #b91c1c;
+  }
+</style>
+<script id="adminSelectDeleteScript">
+(function () {
+  function isAdminContextVisible() {
+    const bodyText = (document.body.innerText || "").toLowerCase();
+    const hasAdminWord = bodyText.includes("admin") || bodyText.includes("bulchiinsa") || bodyText.includes("qabeenya");
+    const hasRows = document.querySelectorAll("table tbody tr").length > 0;
+    return hasAdminWord && hasRows;
+  }
+
+  function getSelectableRows() {
+    return Array.from(document.querySelectorAll("table tbody tr")).filter((tr) => {
+      const text = (tr.innerText || "").trim();
+      return text.length > 0;
+    });
+  }
+
+  function ensureRowCheckboxes() {
+    const rows = getSelectableRows();
+    rows.forEach((tr, idx) => {
+      if (tr.querySelector(".ibsa-row-select-chk")) return;
+      const td = document.createElement("td");
+      td.style.width = "34px";
+      td.style.textAlign = "center";
+
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.className = "ibsa-row-select-chk";
+      const rowId = tr.getAttribute("data-id") || tr.dataset.id || ("row_" + idx);
+      chk.setAttribute("data-row-id", rowId);
+      chk.setAttribute("aria-label", "Select row");
+
+      td.appendChild(chk);
+      tr.prepend(td);
+    });
+
+    document.querySelectorAll("table thead tr").forEach((thr) => {
+      if (thr.querySelector(".ibsa-head-chk-cell")) return;
+      const th = document.createElement("th");
+      th.className = "ibsa-head-chk-cell";
+      th.style.width = "34px";
+      th.style.textAlign = "center";
+      const allChk = document.createElement("input");
+      allChk.type = "checkbox";
+      allChk.className = "ibsa-row-select-chk";
+      allChk.title = "Select all";
+      allChk.addEventListener("change", function () {
+        getSelectableRows().forEach((r) => {
+          const c = r.querySelector(".ibsa-row-select-chk");
+          if (c) c.checked = allChk.checked;
+        });
+        updateSelectedCount();
+      });
+      th.appendChild(allChk);
+      thr.prepend(th);
+    });
+  }
+
+  function updateSelectedCount() {
+    const countEl = document.getElementById("ibsaSelectedCountBadge");
+    if (!countEl) return;
+    const n = Array.from(document.querySelectorAll(".ibsa-row-select-chk[data-row-id]")).filter(
+      (c) => c.checked
+    ).length;
+    countEl.textContent = "Filatame: " + n;
+  }
+
+  function triggerNativeRowDeleteIfPresent(tr) {
+    const delBtn = Array.from(tr.querySelectorAll("button, a")).find((b) =>
+      /delete|haqi|remove|clear|×|x/i.test((b.textContent || "").trim())
+    );
+    if (delBtn && delBtn.tagName === "BUTTON") {
+      delBtn.click();
+      return true;
+    }
+    return false;
+  }
+
+  function deleteSelectedRows() {
+    const scrollY = window.scrollY;
+    const checkedBoxes = Array.from(
+      document.querySelectorAll(".ibsa-row-select-chk[data-row-id]:checked")
+    );
+    if (checkedBoxes.length === 0) return;
+
+    const ids = checkedBoxes.map((c) => c.getAttribute("data-row-id"));
+    checkedBoxes.forEach((chk) => {
+      const tr = chk.closest("tr");
+      if (tr) {
+        const triggered = triggerNativeRowDeleteIfPresent(tr);
+        if (!triggered) tr.remove();
+      }
+    });
+
+    fetch("/api/admin/delete-selected", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: ids, clear_all: false })
+    }).catch(function () {});
+
+    updateSelectedCount();
+    window.scrollTo({ top: scrollY, behavior: "instant" });
+  }
+
+  function clearAllAdminData() {
+    const scrollY = window.scrollY;
+    const rows = getSelectableRows();
+    if (rows.length === 0) return;
+    if (!window.confirm("Daataa jiru hunda haquu ni mirkaneessituu?")) return;
+
+    rows.forEach((tr) => {
+      const triggered = triggerNativeRowDeleteIfPresent(tr);
+      if (!triggered) tr.remove();
+    });
+
+    fetch("/api/admin/delete-selected", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids: [], clear_all: true })
+    }).catch(function () {});
+
+    updateSelectedCount();
+    window.scrollTo({ top: scrollY, behavior: "instant" });
+  }
+
+  function buildAdminBulkBar() {
+    if (!isAdminContextVisible()) return;
+    ensureRowCheckboxes();
+
+    const firstTable = document.querySelector("table");
+    if (!firstTable || !firstTable.parentElement) return;
+    if (document.getElementById("ibsaAdminBulkBar")) {
+      updateSelectedCount();
+      return;
+    }
+
+    const bar = document.createElement("div");
+    bar.id = "ibsaAdminBulkBar";
+
+    const left = document.createElement("div");
+    left.className = "ibsa-admin-bulk-left";
+
+    const countBadge = document.createElement("span");
+    countBadge.id = "ibsaSelectedCountBadge";
+    countBadge.style.fontWeight = "700";
+    countBadge.textContent = "Filatame: 0";
+    left.appendChild(countBadge);
+
+    const right = document.createElement("div");
+    right.className = "ibsa-admin-bulk-right";
+
+    const delSelBtn = document.createElement("button");
+    delSelBtn.type = "button";
+    delSelBtn.className = "ibsa-admin-btn ibsa-admin-btn-danger";
+    delSelBtn.textContent = "🗑️ Haqi Filatamaa";
+    delSelBtn.addEventListener("click", deleteSelectedRows);
+
+    const clearAllBtn = document.createElement("button");
+    clearAllBtn.type = "button";
+    clearAllBtn.className = "ibsa-admin-btn ibsa-admin-btn-clear";
+    clearAllBtn.textContent = "🧹 Clear All";
+    clearAllBtn.addEventListener("click", clearAllAdminData);
+
+    right.appendChild(delSelBtn);
+    right.appendChild(clearAllBtn);
+
+    bar.appendChild(left);
+    bar.appendChild(right);
+    firstTable.parentElement.insertBefore(bar, firstTable);
+    updateSelectedCount();
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.classList.contains("ibsa-row-select-chk")) {
+      updateSelectedCount();
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      buildAdminBulkBar();
+      setTimeout(buildAdminBulkBar, 350);
+    });
+  } else {
+    buildAdminBulkBar();
+    setTimeout(buildAdminBulkBar, 350);
+  }
+})();
+</script>
+
 </body>
 </html>

@@ -1453,6 +1453,40 @@ def intercept_stock_history_delete():
         return redirect(request.referrer or "/")
 
 
+
+@app.route("/api/admin/delete-selected", methods=["POST"])
+def api_admin_delete_selected():
+    try:
+        from flask import request, jsonify
+        data = request.get_json(silent=True) or {}
+        ids = data.get("ids") or []
+        clear_all = bool(data.get("clear_all"))
+        removed_count = 0
+
+        if "db" in globals() and isinstance(db, dict):
+            for key in ("items", "orders", "stock_history", "history", "records"):
+                bucket = db.get(key)
+                if isinstance(bucket, list):
+                    if clear_all:
+                        removed_count += len(bucket)
+                        bucket.clear()
+                    elif ids:
+                        str_ids = {str(x) for x in ids}
+                        before = len(bucket)
+                        kept = []
+                        for row in bucket:
+                            rid = str(row.get("id", "")) if isinstance(row, dict) else ""
+                            if rid and rid in str_ids:
+                                removed_count += 1
+                            else:
+                                kept.append(row)
+                        if len(kept) != before:
+                            db[key] = kept
+
+        return jsonify({"ok": True, "removed": removed_count, "clear_all": clear_all})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)

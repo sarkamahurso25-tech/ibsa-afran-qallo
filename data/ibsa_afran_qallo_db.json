@@ -25,38 +25,25 @@
       "role": "seller",
       "location": "Garaa / Damee 1",
       "active": true
-    },
+    }
+  ],
+  "customers": [
     {
-      "id": 3,
-      "username": "Abdi",
-      "password": "1234",
-      "full_name": "Abdi Hajii",
-      "phone": "0915035844",
-      "photo": "",
-      "role": "seller",
-      "location": "Hagadalis",
-      "active": true
-    },
-    {
-      "id": 4,
-      "username": "Ibsa",
-      "password": "567",
-      "full_name": "Usni",
-      "phone": "0915035844",
-      "photo": "7f04701529a4425383143586e8fbe975.jpg",
-      "role": "seller",
-      "location": "Dame 2",
-      "active": true
+      "id": 1,
+      "name": "Maamila Waliigalaa",
+      "phone": "+251911000000",
+      "location": "Dire Dawa",
+      "pin": "1111"
     }
   ],
   "config": {
     "org_name": "IBSA AFRAN QALLO",
+    "cover_url": "",
     "admin_title": "Bulchaa / Manager",
     "currency": "ETB",
     "low_stock_threshold": 10.0,
     "btn_color": "#d97706",
-    "text_color": "#ffffff",
-    "cover_url": ""
+    "text_color": ""
   },
   "items": [
     {
@@ -88,39 +75,9 @@
       "buy_price": 35.0,
       "sell_price": 45.0,
       "qty": 650.0
-    },
-    {
-      "id": 4,
-      "code": "011",
-      "name": "Nashinal siminto",
-      "category": "Meeshaa Ijaarsaa",
-      "unit": "Kuntala",
-      "buy_price": 1800.0,
-      "sell_price": 2000.0,
-      "qty": 195.0
     }
   ],
   "stock_history": [
-    {
-      "id": 3,
-      "code": "011",
-      "item_name": "Nashinal siminto",
-      "type": "SALE",
-      "change_qty": -5.0,
-      "after_qty": 195.0,
-      "note": "Gurgurtaa (admin - Waajjira Gidduu) -> Maamila Waliigalaa",
-      "timestamp": "2026-12-14 14:01:47"
-    },
-    {
-      "id": 2,
-      "code": "011",
-      "item_name": "Nashinal siminto",
-      "type": "NEW_ITEM",
-      "change_qty": 200.0,
-      "after_qty": 200.0,
-      "note": "Galmee haaraa (admin)",
-      "timestamp": "2026-12-14 14:01:02"
-    },
     {
       "id": 1,
       "code": "IAQ-001",
@@ -132,104 +89,7 @@
       "timestamp": "2026-12-14 08:00:00"
     }
   ],
-  "sales": [
-    {
-      "id": 2,
-      "code": "011",
-      "item_name": "Nashinal siminto",
-      "customer": "Maamila Waliigalaa",
-      "seller": "admin",
-      "location": "Waajjira Gidduu",
-      "qty": 5.0,
-      "unit": "Kuntala",
-      "unit_price": 2000.0,
-      "buy_price": 1800.0,
-      "total": 10000.0,
-      "profit": 1000.0,
-      "timestamp": "2026-12-14 14:01:47"
-    },
-    {
-      "id": 1,
-      "code": "IAQ-001",
-      "item_name": "Siminto (Dangote)",
-      "customer": "Maamila Waliigalaa",
-      "seller": "seller1",
-      "location": "Garaa / Damee 1",
-      "qty": 10.0,
-      "unit": "Keesa",
-      "unit_price": 1700.0,
-      "buy_price": 1550.0,
-      "total": 17000.0,
-      "profit": 1500.0,
-      "timestamp": "2026-12-14 09:15:00"
-    }
-  ],
-  "gps_logs": [
-    {
-      "id": 5,
-      "user": "admin",
-      "full_name": "Bulchaa / Manager",
-      "phone": "",
-      "location": "Waajjira Gidduu",
-      "lat": 9.600478,
-      "lon": 41.835897,
-      "accuracy": 20.0,
-      "timestamp": "2026-12-14 15:21:59"
-    },
-    {
-      "id": 4,
-      "user": "admin",
-      "full_name": "Bulchaa / Manager",
-      "phone": "",
-      "location": "Waajjira Gidduu",
-      "lat": 9.600476,
-      "lon": 41.835905,
-      "accuracy": 20.0,
-      "timestamp": "2026-12-14 15:20:01"
-    },
-    {
-      "id": 3,
-      "user": "admin",
-      "full_name": "Bulchaa / Manager",
-      "phone": "",
-      "location": "Waajjira Gidduu",
-      "lat": 9.600473,
-      "lon": 41.835902,
-      "accuracy": 20.0,
-      "timestamp": "2026-12-14 15:18:24"
-    },
-    {
-      "id": 2,
-      "user": "admin",
-      "full_name": "Bulchaa / Manager",
-      "phone": "",
-      "location": "Waajjira Gidduu",
-      "lat": 9.600482,
-      "lon": 41.835913,
-      "accuracy": 20.0,
-      "timestamp": "2026-12-14 15:17:56"
-    },
-    {
-      "id": 1,
-      "user": "admin",
-      "full_name": "Bulchaa / Manager",
-      "phone": "",
-      "location": "Waajjira Gidduu",
-      "lat": 9.600641,
-      "lon": 41.836184,
-      "accuracy": 36.0,
-      "timestamp": "2026-12-14 15:16:07"
-    }
-  ],
-  "customers": [
-    {
-      "id": 1,
-      "name": "Maamila Waliigalaa",
-      "phone": "+251911000000",
-      "location": "Dire Dawa",
-      "pin": "1111"
-    }
-  ],
+  "sales": [],
   "orders": [],
   "credits": [
     {
@@ -276,8 +136,9 @@
       "kind": "SALE",
       "title": "Gurgurtaa Jalqabaa",
       "detail": "seller1 (Garaa / Damee 1) -> Siminto (Dangote) x10.0 = 17000.0 ETB (Bu'aa: 1500.0 ETB)",
-      "read": true,
+      "read": false,
       "timestamp": "2026-12-14 09:15:00"
     }
-  ]
+  ],
+  "gps_logs": []
 }
