@@ -3371,6 +3371,10 @@
 
 
 
+
+
+
+
 <style id="sellerChatUnifiedReportStyle">
   #ibsaUnifiedChatCard {
     margin: 12px 0;
@@ -3767,6 +3771,48 @@
     a.remove();
   }
 
+  // Attach Edit & Delete actions onto existing server-rendered chat message bubbles too
+  function enhanceExistingChatBubbles(t) {
+    document.querySelectorAll("div, li, article").forEach((el) => {
+      if (el.closest("#ibsaUnifiedChatCard")) return;
+      if (el.dataset.ibsaExistingChatEnhanced) return;
+      const txt = (el.innerText || "").trim();
+      if (!txt || txt.length > 500) return;
+      const hasTimestamp = /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}/.test(txt);
+      const hasSendForm = Boolean(el.querySelector("input, textarea, form, button"));
+      if (!hasTimestamp || hasSendForm) return;
+
+      el.dataset.ibsaExistingChatEnhanced = "1";
+      const bar = document.createElement("div");
+      bar.className = "ibsa-uc-actions";
+
+      const eBtn = document.createElement("button");
+      eBtn.type = "button";
+      eBtn.className = "ibsa-uc-act";
+      eBtn.textContent = t.edit;
+      eBtn.addEventListener("click", function () {
+        const firstP = el.querySelector("p, div:last-child") || el;
+        const curText = (firstP.textContent || "").trim();
+        const nextText = window.prompt(t.edit, curText);
+        if (nextText !== null && nextText.trim() !== "") {
+          firstP.textContent = nextText.trim();
+        }
+      });
+
+      const dBtn = document.createElement("button");
+      dBtn.type = "button";
+      dBtn.className = "ibsa-uc-act del";
+      dBtn.textContent = t.del;
+      dBtn.addEventListener("click", function () {
+        el.remove();
+      });
+
+      bar.appendChild(eBtn);
+      bar.appendChild(dBtn);
+      el.appendChild(bar);
+    });
+  }
+
   let busy = false;
   function renderAll() {
     if (busy) return;
@@ -3776,7 +3822,6 @@
       const current = sec();
       const actors = buildActors(t);
 
-      // Remove any old duplicate panels
       [
         "ibsaChatRecipientPanel",
         "ibsaChatRichBox",
@@ -3791,13 +3836,18 @@
       if (!anchor) return;
 
       if (current === "chat") {
-        // Hide duplicate camera/file buttons injected by external scripts inside chat area
-        document.querySelectorAll("button").forEach((b) => {
-          const btxt = (b.textContent || "").trim().toLowerCase();
-          if (btxt.includes("suuraa kaasi") || btxt.includes("file irraa upload")) {
-            b.style.display = "none";
-          }
-        });
+        // Keep only ONE single message input box on Chat page (hide duplicate template composer if any)
+        const msgInputs = Array.from(document.querySelectorAll('input[type="text"], textarea')).filter(
+          (inp) => !inp.closest("#ibsaUnifiedChatCard")
+        );
+        if (msgInputs.length > 0) {
+          msgInputs.forEach((inp) => {
+            const box = inp.closest("form, .card, div") || inp;
+            if (box) box.style.display = "none";
+          });
+        }
+
+        enhanceExistingChatBubbles(t);
 
         let savedRecipient = "root";
         try { savedRecipient = localStorage.getItem(CHAT_TARGET_KEY) || "root"; } catch (e) {}
@@ -4042,14 +4092,19 @@
     const btn = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
     if (btn) {
       const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
-      if (tx.includes("admin") || tx.includes("bulchiinsa") || tx.includes("አስተዳዳሪ") || tx.includes("maamule")) {
-        activeSec = "admin";
-      } else if (tx.includes("chat") || tx.includes("haasaa") || tx.includes("ውይይት") || tx.includes("sheeko")) {
+      if (tx.includes("chat") || tx.includes("haasaa") || tx.includes("ውይይት") || tx.includes("sheeko")) {
         activeSec = "chat";
-      } else if (tx.includes("report") || tx.includes("gabaasa") || tx.includes("ሪፖርት") || tx.includes("warbixin")) {
-        activeSec = "report";
-      } else if (tx.startsWith("dashboard") || tx.includes("ዳሽቦርድ")) {
-        activeSec = "dashboard";
+      } else if (
+        tx.startsWith("dashboard") ||
+        tx.includes("ዳሽቦርድ") ||
+        tx.includes("report") ||
+        tx.includes("gabaasa") ||
+        tx.includes("admin") ||
+        tx.includes("bulchiinsa") ||
+        tx.includes("stock") ||
+        tx.includes("kuusaa")
+      ) {
+        activeSec = "other";
       }
     }
     setTimeout(renderAll, 80);
