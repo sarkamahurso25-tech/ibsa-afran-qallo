@@ -8027,5 +8027,136 @@
 })();
 </script>
 
+
+<script id="reportsCleanFixAndPrintDedupeScript">
+(function () {
+  if (window.__ibsaReportsCleanFixBound) return;
+  window.__ibsaReportsCleanFixBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  function getLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      return "OM";
+    } catch (e) {
+      return "OM";
+    }
+  }
+
+  let running = false;
+  function cleanReportsView() {
+    if (running) return;
+    running = true;
+    try {
+      const lang = getLang();
+
+      // 1. Deduplicate repeated "Maxxansi (" print button labels cleanly
+      document.querySelectorAll("button, a, span").forEach((el) => {
+        if (el.children.length > 0) return;
+        const txt = (el.textContent || "").trim();
+        if (!txt) return;
+
+        if (/maxxansi\s*\(/i.test(txt) || txt.toLowerCase().includes("print")) {
+          const printByLang = {
+            OM: "Maxxansi (Print)",
+            AM: "አትም (Print)",
+            SO: "Daabac (Print)",
+            EN: "Print"
+          };
+          const cleanLabel = printByLang[lang] || "Maxxansi (Print)";
+          if (txt !== cleanLabel) {
+            el.textContent = cleanLabel;
+          }
+        }
+
+        // 2. Fix mixed "Clear Lakkoofsota" button across languages
+        if (/clear\s*lakkoofsota|lakkoofsota\s*qulqulleessi|clear\s*numbers/i.test(txt)) {
+          const clearByLang = {
+            OM: "Lakkoofsota Qulqulleessi",
+            AM: "ቁጥሮችን አጽዳ",
+            SO: "Nadiifi Tirooyinka",
+            EN: "Clear Numbers"
+          };
+          const cleanClear = clearByLang[lang] || "Lakkoofsota Qulqulleessi";
+          if (txt !== cleanClear) {
+            el.textContent = cleanClear;
+          }
+        }
+      });
+
+      // 3. Remove sale rows (IAQ-SALE / Kuntal / Gatii Gurgurtaa) that leaked into Staff tables
+      document.querySelectorAll("table").forEach((tbl) => {
+        const hdr = (tbl.querySelector("thead") ? tbl.querySelector("thead").innerText : "").toLowerCase();
+        const isStaffTbl =
+          hdr.includes("hojjetaa") ||
+          hdr.includes("bilbila") ||
+          hdr.includes("staff") ||
+          hdr.includes("ሰራተኛ") ||
+          hdr.includes("shaqaale");
+
+        if (!isStaffTbl) return;
+
+        tbl.querySelectorAll("tbody tr").forEach((tr) => {
+          const rowTxt = (tr.innerText || "").toLowerCase();
+          if (
+            rowTxt.includes("iaq-sale") ||
+            rowTxt.includes("gatii gurgurtaa") ||
+            rowTxt.includes("kuntal") ||
+            rowTxt.includes("maamila waliigalaa")
+          ) {
+            tr.remove();
+          }
+        });
+      });
+
+      // 4. Keep Cash Book strictly on Dashboard and Staff Report strictly on Admin
+      const path = (window.location.pathname || "").toLowerCase();
+      if (!path.includes("/dashboard")) {
+        const cb = document.getElementById("ibsaDashboardCashBookPanel");
+        if (cb) cb.remove();
+      }
+      if (!path.includes("/admin")) {
+        const sr = document.getElementById("ibsaAdminStaffReportPanel");
+        if (sr) sr.remove();
+      }
+    } finally {
+      running = false;
+    }
+  }
+
+  document.addEventListener("click", function () {
+    setTimeout(cleanReportsView, 90);
+    setTimeout(cleanReportsView, 350);
+  });
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(cleanReportsView, 60);
+      setTimeout(cleanReportsView, 260);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      cleanReportsView();
+      setTimeout(cleanReportsView, 250);
+      setTimeout(cleanReportsView, 800);
+    });
+  } else {
+    cleanReportsView();
+    setTimeout(cleanReportsView, 250);
+    setTimeout(cleanReportsView, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
