@@ -8074,5 +8074,486 @@
 })();
 </script>
 
+
+<style id="reportGuyyaaDedicatedStyle">
+  #ibsaDedicatedDailyPage {
+    margin: 14px 0;
+    padding: 16px;
+    border-radius: 14px;
+    border: 2px solid #b7791f;
+    background: #fffdf7;
+    color: #1a202c;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+  .ibsa-dd-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid #edf2f7;
+  }
+  .ibsa-dd-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: #1b365d;
+  }
+  .ibsa-dd-back {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: none;
+    background: #1b365d;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ibsa-dd-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+  .ibsa-dd-kpi {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f7fafc;
+    border: 1px solid #cbd5e0;
+  }
+  .ibsa-dd-kpi-lbl {
+    font-size: 11px;
+    font-weight: 700;
+    color: #4a5568;
+  }
+  .ibsa-dd-kpi-val {
+    margin-top: 4px;
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #1b365d;
+  }
+  .ibsa-dd-sec-title {
+    margin: 14px 0 6px 0;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #975a16;
+  }
+  .ibsa-dd-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: left;
+    margin-bottom: 12px;
+  }
+  .ibsa-dd-tbl th,
+  .ibsa-dd-tbl td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .ibsa-dd-tbl th {
+    background: #edf2f7;
+    color: #1b365d;
+    font-weight: 700;
+  }
+  .ibsa-dd-hide {
+    display: none !important;
+  }
+</style>
+<script id="reportGuyyaaDedicatedScript">
+(function () {
+  if (window.__ibsaDedicatedDailyBound) return;
+  window.__ibsaDedicatedDailyBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const KEY_ITEMS = "ibsa_unified_items_v3";
+  const KEY_SALES = "ibsa_unified_sales_v3";
+
+  let isDedicatedDailyOpen = false;
+
+  const TXT = {
+    OM: {
+      pageTitle: "Fuula Gabaasa Guyyaa (Report Guyyaa Qofa)",
+      backBtn: "Gara Gabaasa Guutuutti Deebi'i",
+      sales: "Gurgurtaa Guyyaa",
+      profit: "Bu'aa Guyyaa",
+      loans: "Liqii Waliigalaa",
+      remStock: "Meeshaa Mana Keessatti Hafe",
+      soldSec: "Meeshaa Gurgurame",
+      staffSec: "Hojjettoota Hunda",
+      loansSec: "Liqii",
+      profitSec: "Bu'aa Meeshaa Gurguramee",
+      colTime: "Yeroo",
+      colItem: "Meeshaa",
+      colQty: "Baay'ina",
+      colTotal: "Gatii (ETB)",
+      colStaff: "Hojjetaa",
+      colRole: "Gahee / Bakka",
+      colActivity: "Gurgurtaa / Galmee",
+      colLoanDesc: "Maqaa / Ibsa Liqii",
+      colLoanAmt: "Hanga Liqii (ETB)",
+      colProfit: "Bu'aa (ETB)",
+      noSold: "Meeshaan guyyaa har'aa gurgurame hin jiru.",
+      noStaff: "Ragaa hojjettootaa yeroo ammaa hin jiru.",
+      noLoans: "Galmeen liqii yeroo ammaa hin jiru.",
+      noProfit: "Bu'aan gurgurtaa guyyaa har'aa yeroo ammaa hin jiru."
+    },
+    AM: {
+      pageTitle: "የቀን ሪፖርት ገጽ (Daily Report Only)",
+      backBtn: "ወደ ዋና ሪፖርቶች ተመለስ",
+      sales: "የዛሬ ሽያጭ",
+      profit: "የዛሬ ትርፍ (Profit)",
+      loans: "ጠቅላላ ብድር (Loans)",
+      remStock: "በክምችት የቀረ እቃ",
+      soldSec: "የተሸጡ እቃዎች",
+      staffSec: "ሁሉም ሰራተኞች",
+      loansSec: "ብድር",
+      profitSec: "የሽያጭ ትርፍ (Profit)",
+      colTime: "ሰዓት",
+      colItem: "እቃ",
+      colQty: "ብዛት",
+      colTotal: "ድምር (ETB)",
+      colStaff: "ሰራተኛ",
+      colRole: "ድርሻ / ቦታ",
+      colActivity: "ሽያጭ / መዝገብ",
+      colLoanDesc: "ስም / የብድር ዝርዝር",
+      colLoanAmt: "የብድር መጠን (ETB)",
+      colProfit: "ትርፍ (ETB)",
+      noSold: "ዛሬ የተሸጠ እቃ የለም።",
+      noStaff: "የሰራተኞች መረጃ የለም።",
+      noLoans: "የብድር መዝገብ የለም።",
+      noProfit: "የዛሬ ትርፍ መረጃ የለም።"
+    },
+    SO: {
+      pageTitle: "Bogga Warbixinta Maalinlaha ah (Daily Report Only)",
+      backBtn: "Ku Noqo Warbixinnada Guud",
+      sales: "Iibka Maanta",
+      profit: "Faa'iidada Maanta (Profit)",
+      loans: "Wadarta Amaahda (Loans)",
+      remStock: "Alaabta Hadhay",
+      soldSec: "Alaabta La Iibiyay",
+      staffSec: "Dhammaan Shaqaalaha",
+      loansSec: "Amaahda",
+      profitSec: "Faa'iidada Alaabta La Iibiyay",
+      colTime: "Waqtiga",
+      colItem: "Alaabta",
+      colQty: "Tirada",
+      colTotal: "Wadarta (ETB)",
+      colStaff: "Shaqaale",
+      colRole: "Doorka / Goobta",
+      colActivity: "Iibka / Diiwaanka",
+      colLoanDesc: "Magaca / Faahfaahinta Amaahda",
+      colLoanAmt: "Qaddarka Amaahda (ETB)",
+      colProfit: "Faa'iido (ETB)",
+      noSold: "Ma jirto alaab maanta la iibiyay.",
+      noStaff: "Ma jirto xog shaqaale hadda.",
+      noLoans: "Ma jiro diiwaanka amaahda hadda.",
+      noProfit: "Ma jirto xog faa'iido maanta ah."
+    },
+    EN: {
+      pageTitle: "Daily Report View (Report Guyyaa Only)",
+      backBtn: "Back to Reports",
+      sales: "Today's Sales",
+      profit: "Daily Profit",
+      loans: "Total Loans",
+      remStock: "Remaining Stock",
+      soldSec: "Sold Items",
+      staffSec: "All Staff",
+      loansSec: "Loans",
+      profitSec: "Profit Breakdown",
+      colTime: "Time",
+      colItem: "Item",
+      colQty: "Qty",
+      colTotal: "Total (ETB)",
+      colStaff: "Staff",
+      colRole: "Role / Location",
+      colActivity: "Sales / Record",
+      colLoanDesc: "Name / Loan Note",
+      colLoanAmt: "Loan Amount (ETB)",
+      colProfit: "Profit (ETB)",
+      noSold: "No sold items recorded today.",
+      noStaff: "No staff records available.",
+      noLoans: "No loan records available.",
+      noProfit: "No profit records available today."
+    }
+  };
+
+  function currentLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "OM";
+    } catch (e) {
+      return "OM";
+    }
+  }
+
+  function readList(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function toNum(v) {
+    const n = parseFloat(String(v || "0").replace(/[^0-9.\-]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function collectDailyPayload() {
+    const items = readList(KEY_ITEMS);
+    const sales = readList(KEY_SALES);
+
+    const costByName = {};
+    items.forEach((it) => {
+      if (it && it.name) {
+        costByName[String(it.name).toLowerCase()] = toNum(it.cost_price);
+      }
+    });
+
+    let totalSales = 0;
+    let totalProfit = 0;
+    const soldRows = [];
+    const profitRows = [];
+
+    sales.forEach((s) => {
+      const qty = toNum(s.qty);
+      const tot = toNum(s.total);
+      const unitCost = costByName[String(s.name || "").toLowerCase()] || 0;
+      const prof = Math.max(0, tot - (unitCost * qty));
+      totalSales += tot;
+      totalProfit += prof;
+
+      soldRows.push({
+        time: s.time || "-",
+        item: s.name || s.code || "-",
+        qty: qty.toFixed(1),
+        total: tot.toFixed(1)
+      });
+
+      profitRows.push({
+        item: s.name || s.code || "-",
+        qty: qty.toFixed(1),
+        total: tot.toFixed(1),
+        profit: prof.toFixed(1)
+      });
+    });
+
+    let remStockCount = 0;
+    items.forEach((it) => {
+      const rq = toNum(it.remaining_qty != null ? it.remaining_qty : it.initial_qty);
+      if (rq > 0) remStockCount += 1;
+    });
+
+    const staffMap = new Map();
+    const loanRows = [];
+    let totalLoans = 0;
+
+    document.querySelectorAll("table tbody tr").forEach((tr) => {
+      if (tr.closest("#ibsaDedicatedDailyPage")) return;
+      const txt = (tr.innerText || "").toLowerCase();
+      const cells = Array.from(tr.querySelectorAll("td")).map((td) => (td.innerText || "").trim()).filter(Boolean);
+      if (!cells.length) return;
+
+      if (
+        (txt.includes("hojjetaa") || txt.includes("staff") || txt.includes("ሰራተኛ") || txt.includes("shaqaale") || txt.includes("root") || txt.includes("seller1")) &&
+        !txt.includes("iaq-sale") &&
+        !txt.includes("kuntal")
+      ) {
+        const sName = cells[1] || cells[0] || "-";
+        const sRole = cells[2] || "Staff";
+        const sAct = cells[cells.length - 1] || "-";
+        if (!staffMap.has(sName.toLowerCase())) {
+          staffMap.set(sName.toLowerCase(), { name: sName, role: sRole, activity: sAct });
+        }
+      }
+
+      if (txt.includes("liqii") || txt.includes("loan") || txt.includes("ብድር") || txt.includes("amaah")) {
+        const nums = cells.map(toNum).filter((x) => x > 0);
+        const amt = nums.length ? nums[nums.length - 1] : 0;
+        totalLoans += amt;
+        loanRows.push({
+          desc: cells[1] || cells[0] || "-",
+          amt: amt.toFixed(1)
+        });
+      }
+    });
+
+    return {
+      totalSales,
+      totalProfit,
+      totalLoans,
+      remStockCount,
+      soldRows,
+      staffRows: Array.from(staffMap.values()),
+      loanRows,
+      profitRows
+    };
+  }
+
+  function hideOtherReportBlocks(hide) {
+    const dedicated = document.getElementById("ibsaDedicatedDailyPage");
+    document.querySelectorAll("main > div, main > section, .container > div, .container > section").forEach((el) => {
+      if (!el || el === dedicated || el.contains(dedicated)) return;
+      const txt = (el.innerText || "").toLowerCase();
+      const isReportBody =
+        txt.includes("cuunfaa gurgurtaa") ||
+        txt.includes("sales summary") ||
+        txt.includes("gabaasa hojjettootaa") ||
+        txt.includes("staff reports") ||
+        txt.includes("to'annoo iddoo gps") ||
+        txt.includes("gps tracking") ||
+        (txt.includes("week") && txt.includes("month") && txt.includes("year"));
+
+      if (hide && isReportBody) {
+        el.classList.add("ibsa-dd-hide");
+      } else {
+        el.classList.remove("ibsa-dd-hide");
+      }
+    });
+  }
+
+  function renderDedicatedDailyView() {
+    const old = document.getElementById("ibsaDedicatedDailyPage");
+    if (!isDedicatedDailyOpen) {
+      if (old) old.remove();
+      hideOtherReportBlocks(false);
+      return;
+    }
+
+    if (old) old.remove();
+
+    const lang = currentLang();
+    const t = TXT[lang] || TXT.OM;
+    const d = collectDailyPayload();
+
+    const soldHtml = d.soldRows.length
+      ? d.soldRows.map((r) => `<tr><td>${r.time}</td><td>${r.item}</td><td>${r.qty}</td><td>${r.total}</td></tr>`).join("")
+      : `<tr><td colspan="4">${t.noSold}</td></tr>`;
+
+    const staffHtml = d.staffRows.length
+      ? d.staffRows.map((s) => `<tr><td>${s.name}</td><td>${s.role}</td><td>${s.activity}</td></tr>`).join("")
+      : `<tr><td colspan="3">${t.noStaff}</td></tr>`;
+
+    const loansHtml = d.loanRows.length
+      ? d.loanRows.map((l) => `<tr><td>${l.desc}</td><td>${l.amt}</td></tr>`).join("")
+      : `<tr><td colspan="2">${t.noLoans}</td></tr>`;
+
+    const profitHtml = d.profitRows.length
+      ? d.profitRows.map((p) => `<tr><td>${p.item}</td><td>${p.qty}</td><td>${p.total}</td><td>${p.profit}</td></tr>`).join("")
+      : `<tr><td colspan="4">${t.noProfit}</td></tr>`;
+
+    const wrap = document.createElement("div");
+    wrap.id = "ibsaDedicatedDailyPage";
+    wrap.innerHTML = `
+      <div class="ibsa-dd-header">
+        <h2 class="ibsa-dd-title">${t.pageTitle}</h2>
+        <button type="button" id="ibsaCloseDedicatedDailyBtn" class="ibsa-dd-back">${t.backBtn}</button>
+      </div>
+
+      <div class="ibsa-dd-kpis">
+        <div class="ibsa-dd-kpi">
+          <div class="ibsa-dd-kpi-lbl">${t.sales}</div>
+          <div class="ibsa-dd-kpi-val">${d.totalSales.toFixed(1)} ETB</div>
+        </div>
+        <div class="ibsa-dd-kpi">
+          <div class="ibsa-dd-kpi-lbl">${t.profit}</div>
+          <div class="ibsa-dd-kpi-val">${d.totalProfit.toFixed(1)} ETB</div>
+        </div>
+        <div class="ibsa-dd-kpi">
+          <div class="ibsa-dd-kpi-lbl">${t.loans}</div>
+          <div class="ibsa-dd-kpi-val">${d.totalLoans.toFixed(1)} ETB</div>
+        </div>
+        <div class="ibsa-dd-kpi">
+          <div class="ibsa-dd-kpi-lbl">${t.remStock}</div>
+          <div class="ibsa-dd-kpi-val">${d.remStockCount}</div>
+        </div>
+      </div>
+
+      <div class="ibsa-dd-sec-title">${t.soldSec}</div>
+      <table class="ibsa-dd-tbl">
+        <thead>
+          <tr><th>${t.colTime}</th><th>${t.colItem}</th><th>${t.colQty}</th><th>${t.colTotal}</th></tr>
+        </thead>
+        <tbody>${soldHtml}</tbody>
+      </table>
+
+      <div class="ibsa-dd-sec-title">${t.staffSec}</div>
+      <table class="ibsa-dd-tbl">
+        <thead>
+          <tr><th>${t.colStaff}</th><th>${t.colRole}</th><th>${t.colActivity}</th></tr>
+        </thead>
+        <tbody>${staffHtml}</tbody>
+      </table>
+
+      <div class="ibsa-dd-sec-title">${t.loansSec}</div>
+      <table class="ibsa-dd-tbl">
+        <thead>
+          <tr><th>${t.colLoanDesc}</th><th>${t.colLoanAmt}</th></tr>
+        </thead>
+        <tbody>${loansHtml}</tbody>
+      </table>
+
+      <div class="ibsa-dd-sec-title">${t.profitSec}</div>
+      <table class="ibsa-dd-tbl">
+        <thead>
+          <tr><th>${t.colItem}</th><th>${t.colQty}</th><th>${t.colTotal}</th><th>${t.colProfit}</th></tr>
+        </thead>
+        <tbody>${profitHtml}</tbody>
+      </table>
+    `;
+
+    const mainAnchor = document.querySelector("main") || document.querySelector(".container") || document.body;
+    mainAnchor.appendChild(wrap);
+    hideOtherReportBlocks(true);
+
+    const backBtn = document.getElementById("ibsaCloseDedicatedDailyBtn");
+    if (backBtn) {
+      backBtn.addEventListener("click", function () {
+        isDedicatedDailyOpen = false;
+        renderDedicatedDailyView();
+      });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
+    if (btn) {
+      const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
+      if (tx === "day" || tx === "guyyaa" || tx === "ቀን" || tx === "maalin") {
+        isDedicatedDailyOpen = true;
+        setTimeout(renderDedicatedDailyView, 90);
+        setTimeout(renderDedicatedDailyView, 360);
+        return;
+      }
+      if (["week", "torban", "ሳምንት", "todobaad", "month", "ji'a", "ወር", "bil", "year", "waggaa", "ዓመት", "sannad", "all", "hunda", "ሁሉም", "dhammaan"].includes(tx)) {
+        isDedicatedDailyOpen = false;
+        setTimeout(renderDedicatedDailyView, 90);
+        return;
+      }
+    }
+    if (isDedicatedDailyOpen) {
+      setTimeout(renderDedicatedDailyView, 150);
+    }
+  }, true);
+
+  document.addEventListener("change", function (e) {
+    if (isDedicatedDailyOpen && e.target && e.target.tagName === "SELECT") {
+      setTimeout(renderDedicatedDailyView, 80);
+      setTimeout(renderDedicatedDailyView, 280);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
