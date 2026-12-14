@@ -4793,5 +4793,152 @@
 })();
 </script>
 
+
+<script id="lowerDashboardLangFixScript">
+(function () {
+  if (window.__ibsaLowerDashLangBound) return;
+  window.__ibsaLowerDashLangBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  const PHRASE_MAP = {
+    EN: [
+      ["HAARAA", "NEW"],
+      ["Hunda Dubbifame Jedhi", "Mark All Read"],
+      ["Ibsa", "Details"],
+      ["Jalqabaa", "Initial"],
+      ["Bu'aa", "Profit"],
+      ["To'annoo Location GPS (Google Earth)", "GPS Location Control (Google Earth)"],
+      ["Hojjetaan Time Open GPS cuqaasu Locationn isaa asitti Loginmaa'ee Google Earth irratti mul'ata.", "When the worker taps Open GPS, their location is logged here and displayed on Google Earth."],
+      ["Stock Xiqqaa (≤ 10.0)", "Low Stock (≤ 10.0)"],
+      ["Xiqqaa", "Low"]
+    ],
+    OM: [
+      ["NEW", "HAARAA"],
+      ["Mark All Read", "Hunda Dubbifame Jedhi"],
+      ["Details", "Ibsa"],
+      ["Initial", "Jalqabaa"],
+      ["Profit", "Bu'aa"],
+      ["GPS Location Control (Google Earth)", "To'annoo Location GPS (Google Earth)"],
+      ["Low Stock (≤ 10.0)", "Stock Xiqqaa (≤ 10.0)"],
+      ["Low", "Xiqqaa"]
+    ],
+    AM: [
+      ["HAARAA", "አዲስ"],
+      ["NEW", "አዲስ"],
+      ["Hunda Dubbifame Jedhi", "ሁሉንም እንደተነበበ ምልክት አድርግ"],
+      ["Mark All Read", "ሁሉንም እንደተነበበ ምልክት አድርግ"],
+      ["Ibsa", "ዝርዝር"],
+      ["Details", "ዝርዝር"],
+      ["Jalqabaa", "መጀመሪያ"],
+      ["Bu'aa", "ትርፍ"],
+      ["Profit", "ትርፍ"],
+      ["To'annoo Location GPS (Google Earth)", "የGPS አካባቢ ቁጥጥር (Google Earth)"],
+      ["GPS Location Control (Google Earth)", "የGPS አካባቢ ቁጥጥር (Google Earth)"],
+      ["Hojjetaan Time Open GPS cuqaasu Locationn isaa asitti Loginmaa'ee Google Earth irratti mul'ata.", "ሰራተኛው Open GPS ሲነካ አካባቢው እዚህ ተመዝግቦ በGoogle Earth ላይ ይታያል።"],
+      ["When the worker taps Open GPS, their location is logged here and displayed on Google Earth.", "ሰራተኛው Open GPS ሲነካ አካባቢው እዚህ ተመዝግቦ በGoogle Earth ላይ ይታያል።"],
+      ["Stock Xiqqaa (≤ 10.0)", "አነስተኛ ክምችት (≤ 10.0)"],
+      ["Low Stock (≤ 10.0)", "አነስተኛ ክምችት (≤ 10.0)"],
+      ["Xiqqaa", "አነስተኛ"],
+      ["Low", "አነስተኛ"]
+    ],
+    SO: [
+      ["HAARAA", "CUSUB"],
+      ["NEW", "CUSUB"],
+      ["Hunda Dubbifame Jedhi", "Dhammaan U Calaamadee Akhriyay"],
+      ["Mark All Read", "Dhammaan U Calaamadee Akhriyay"],
+      ["Ibsa", "Faahfaahin"],
+      ["Details", "Faahfaahin"],
+      ["Jalqabaa", "Bilow"],
+      ["Bu'aa", "Faa'iido"],
+      ["Profit", "Faa'iido"],
+      ["To'annoo Location GPS (Google Earth)", "Xakamaynta Goobta GPS (Google Earth)"],
+      ["GPS Location Control (Google Earth)", "Xakamaynta Goobta GPS (Google Earth)"],
+      ["Hojjetaan Time Open GPS cuqaasu Locationn isaa asitti Loginmaa'ee Google Earth irratti mul'ata.", "Markuu shaqaaluhu taabto Open GPS, goobtiisa halkan ayaa lagu diiwaangeliyaa waxaana laga arkaa Google Earth."],
+      ["When the worker taps Open GPS, their location is logged here and displayed on Google Earth.", "Markuu shaqaaluhu taabto Open GPS, goobtiisa halkan ayaa lagu diiwaangeliyaa waxaana laga arkaa Google Earth."],
+      ["Stock Xiqqaa (≤ 10.0)", "Kayd Yar (≤ 10.0)"],
+      ["Low Stock (≤ 10.0)", "Kayd Yar (≤ 10.0)"],
+      ["Xiqqaa", "Yar"],
+      ["Low", "Yar"]
+    ]
+  };
+
+  function getChosenLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const raw = (sel && sel.value ? sel.value : "") || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  let activeRun = false;
+  function cleanLowerDashboard() {
+    if (activeRun) return;
+    const lang = getChosenLang();
+    if (!lang || !PHRASE_MAP[lang]) return;
+    activeRun = true;
+    try {
+      const pairs = PHRASE_MAP[lang];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node || !node.parentElement) return NodeFilter.FILTER_REJECT;
+          const tag = node.parentElement.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
+          const t = (node.nodeValue || "").trim();
+          if (!t || t.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const list = [];
+      let n;
+      while ((n = walker.nextNode())) list.push(n);
+
+      list.forEach((tn) => {
+        let s = tn.nodeValue || "";
+        for (const [src, dst] of pairs) {
+          if (s.includes(src)) {
+            s = s.split(src).join(dst);
+          }
+        }
+        if (s !== tn.nodeValue) {
+          tn.nodeValue = s;
+        }
+      });
+    } finally {
+      activeRun = false;
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(cleanLowerDashboard, 40);
+      setTimeout(cleanLowerDashboard, 220);
+      setTimeout(cleanLowerDashboard, 650);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      cleanLowerDashboard();
+      setTimeout(cleanLowerDashboard, 250);
+      setTimeout(cleanLowerDashboard, 800);
+    });
+  } else {
+    cleanLowerDashboard();
+    setTimeout(cleanLowerDashboard, 250);
+    setTimeout(cleanLowerDashboard, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
