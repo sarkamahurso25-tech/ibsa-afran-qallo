@@ -4230,5 +4230,74 @@
 })();
 </script>
 
+
+<script id="adminSellerLoginTitleSyncScript">
+(function () {
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const VARIANTS = [
+    "Seensa & Galmee (Bulchaa / Gurgurtaa)",
+    "መግቢያ እና ምዝገባ (አስተዳዳሪ / ሻጭ)",
+    "Gelitaan & Diiwaangelin (Maamule / Iibiye)",
+    "Login & Access (Admin / Seller)"
+  ];
+  const TARGETS = {
+    OM: "Seensa & Galmee (Bulchaa / Gurgurtaa)",
+    AM: "መግቢያ እና ምዝገባ (አስተዳዳሪ / ሻጭ)",
+    SO: "Gelitaan & Diiwaangelin (Maamule / Iibiye)",
+    EN: "Login & Access (Admin / Seller)"
+  };
+
+  function resolveLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const raw = (sel && sel.value ? sel.value : "") || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      return "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function applyTitle() {
+    const lang = resolveLang();
+    if (!lang || !TARGETS[lang]) return;
+    const dst = TARGETS[lang];
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const cur = (node.nodeValue || "").replace(/\s+/g, " ").trim();
+      if (VARIANTS.includes(cur) && cur !== dst) {
+        node.nodeValue = node.nodeValue.replace(node.nodeValue.trim(), dst);
+      }
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(applyTitle, 40);
+      setTimeout(applyTitle, 220);
+      setTimeout(applyTitle, 650);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      applyTitle();
+      setTimeout(applyTitle, 250);
+      setTimeout(applyTitle, 800);
+    });
+  } else {
+    applyTitle();
+    setTimeout(applyTitle, 250);
+    setTimeout(applyTitle, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
