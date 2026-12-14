@@ -6058,5 +6058,278 @@
 })();
 </script>
 
+
+<style id="loansEditDeleteSaveStyle">
+  .ibsa-loan-act-btn {
+    padding: 4px 9px;
+    margin: 2px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ibsa-loan-edit-btn {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .ibsa-loan-save-btn {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .ibsa-loan-del-btn {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  #ibsaClearLoansBalanceBtn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(185, 28, 28, 0.7);
+    background: #991b1b;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 6px;
+  }
+</style>
+<script id="loansEditDeleteSaveScript">
+(function () {
+  if (window.__ibsaLoansCrudBound) return;
+  window.__ibsaLoansCrudBound = true;
+
+  const LOANS_CLEARED_3500_KEY = "ibsa_loans_3500_cleared_v1";
+  const LOANS_DELETED_ROWS_KEY = "ibsa_loans_deleted_rows_v1";
+  const LOANS_EDITED_ROWS_KEY = "ibsa_loans_edited_rows_v1";
+
+  function is3500Cleared() {
+    try {
+      return localStorage.getItem(LOANS_CLEARED_3500_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function set3500Cleared() {
+    try {
+      localStorage.setItem(LOANS_CLEARED_3500_KEY, "1");
+    } catch (e) {}
+  }
+
+  function getDeletedSignatures() {
+    try {
+      return JSON.parse(localStorage.getItem(LOANS_DELETED_ROWS_KEY) || "[]");
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function addDeletedSignature(sig) {
+    try {
+      const arr = getDeletedSignatures();
+      if (!arr.includes(sig)) {
+        arr.push(sig);
+        localStorage.setItem(LOANS_DELETED_ROWS_KEY, JSON.stringify(arr));
+      }
+    } catch (e) {}
+  }
+
+  function getEditedMap() {
+    try {
+      return JSON.parse(localStorage.getItem(LOANS_EDITED_ROWS_KEY) || "{}");
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function setEditedRow(idx, cellsArr) {
+    try {
+      const m = getEditedMap();
+      m[String(idx)] = cellsArr;
+      localStorage.setItem(LOANS_EDITED_ROWS_KEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+
+  function findLoansSection() {
+    const blocks = Array.from(document.querySelectorAll("div, section, article"));
+    return blocks.find((el) => {
+      const txt = (el.innerText || "").toLowerCase();
+      return (
+        (txt.includes("loans & repayments") || txt.includes("remaining balance") || txt.includes("liqii")) &&
+        el.querySelector("table") &&
+        el.innerText.length < 5000
+      );
+    }) || null;
+  }
+
+  function clear3500BalanceInDom() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) {
+      const s = n.nodeValue || "";
+      if (/3500(\.0+)?\s*etb/i.test(s)) {
+        n.nodeValue = s.replace(/3500(\.0+)?\s*etb/gi, "0.0 ETB");
+      } else if (/remaining balance:\s*3500(\.0+)?/i.test(s)) {
+        n.nodeValue = s.replace(/3500(\.0+)?/gi, "0.0");
+      }
+    }
+  }
+
+  function enhanceLoansTableAndButtons() {
+    const sec = findLoansSection();
+    if (!sec) return;
+
+    // Fix accidental Clear Stock History button inside Loans section
+    const allBtns = Array.from(sec.querySelectorAll("button"));
+    allBtns.forEach((b) => {
+      const t = (b.textContent || "").toLowerCase();
+      if (t.includes("stock history") || t.includes("seenaa kuusaa")) {
+        b.textContent = "🗑️ Clear Loans";
+        if (!b.dataset.ibsaLoanClearBound) {
+          b.dataset.ibsaLoanClearBound = "1";
+          b.addEventListener("click", function (ev) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (!window.confirm("Clear 3500 balance and all loan rows?")) return;
+            set3500Cleared();
+            clear3500BalanceInDom();
+            const tbl = sec.querySelector("table");
+            if (tbl) {
+              tbl.querySelectorAll("tbody tr").forEach((tr) => {
+                addDeletedSignature((tr.innerText || "").trim());
+                tr.remove();
+              });
+            }
+          });
+        }
+      }
+    });
+
+    const tbl = sec.querySelector("table");
+    if (!tbl) return;
+
+    const theadRow = tbl.querySelector("thead tr");
+    if (theadRow && !theadRow.querySelector("th[data-ibsa-loan-act='1']")) {
+      const th = document.createElement("th");
+      th.setAttribute("data-ibsa-loan-act", "1");
+      th.textContent = "Actions";
+      theadRow.appendChild(th);
+    }
+
+    const deletedSigs = getDeletedSignatures();
+    const editedMap = getEditedMap();
+    const rows = Array.from(tbl.querySelectorAll("tbody tr"));
+
+    rows.forEach((tr, idx) => {
+      const sig = (tr.innerText || "").trim();
+      if (is3500Cleared() || deletedSigs.includes(sig)) {
+        tr.remove();
+        return;
+      }
+
+      if (editedMap[String(idx)] && Array.isArray(editedMap[String(idx)])) {
+        const dataCells = Array.from(tr.querySelectorAll("td")).filter((td) => !td.dataset.ibsaLoanActCell);
+        editedMap[String(idx)].forEach((val, cIdx) => {
+          if (dataCells[cIdx]) dataCells[cIdx].textContent = val;
+        });
+      }
+
+      if (tr.querySelector("td[data-ibsa-loan-act-cell='1']")) return;
+
+      const actTd = document.createElement("td");
+      actTd.setAttribute("data-ibsa-loan-act-cell", "1");
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "ibsa-loan-act-btn ibsa-loan-edit-btn";
+      editBtn.textContent = "Edit";
+
+      const saveBtn = document.createElement("button");
+      saveBtn.type = "button";
+      saveBtn.className = "ibsa-loan-act-btn ibsa-loan-save-btn";
+      saveBtn.textContent = "Save";
+      saveBtn.style.display = "none";
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "ibsa-loan-act-btn ibsa-loan-del-btn";
+      delBtn.textContent = "Delete";
+
+      editBtn.addEventListener("click", function () {
+        const cells = Array.from(tr.querySelectorAll("td")).filter((td) => !td.dataset.ibsaLoanActCell);
+        cells.forEach((td) => {
+          td.setAttribute("contenteditable", "true");
+          td.style.outline = "1px dashed #d97706";
+          td.style.background = "#fffbeb";
+        });
+        editBtn.style.display = "none";
+        saveBtn.style.display = "inline-block";
+      });
+
+      saveBtn.addEventListener("click", function () {
+        const cells = Array.from(tr.querySelectorAll("td")).filter((td) => !td.dataset.ibsaLoanActCell);
+        const vals = cells.map((td) => {
+          td.removeAttribute("contenteditable");
+          td.style.outline = "";
+          td.style.background = "";
+          return (td.textContent || "").trim();
+        });
+        setEditedRow(idx, vals);
+        saveBtn.style.display = "none";
+        editBtn.style.display = "inline-block";
+      });
+
+      delBtn.addEventListener("click", function () {
+        if (!window.confirm("Delete this loan record?")) return;
+        addDeletedSignature((tr.innerText || "").trim());
+        tr.remove();
+      });
+
+      actTd.appendChild(editBtn);
+      actTd.appendChild(saveBtn);
+      actTd.appendChild(delBtn);
+      tr.appendChild(actTd);
+    });
+
+    if (is3500Cleared()) {
+      clear3500BalanceInDom();
+    }
+  }
+
+  function runLoansSync() {
+    enhanceLoansTableAndButtons();
+    if (is3500Cleared()) {
+      clear3500BalanceInDom();
+    }
+  }
+
+  // Also clear 3500 immediately if user clicks any clear button on the page
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (btn) {
+      const t = (btn.textContent || "").toLowerCase();
+      if (t.includes("clear loans") || t.includes("clear numbers") || t.includes("clear lakkoofsota")) {
+        set3500Cleared();
+        clear3500BalanceInDom();
+      }
+    }
+    setTimeout(runLoansSync, 80);
+    setTimeout(runLoansSync, 350);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      runLoansSync();
+      setTimeout(runLoansSync, 250);
+      setTimeout(runLoansSync, 800);
+    });
+  } else {
+    runLoansSync();
+    setTimeout(runLoansSync, 250);
+    setTimeout(runLoansSync, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
