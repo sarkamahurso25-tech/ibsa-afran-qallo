@@ -7360,5 +7360,441 @@
 })();
 </script>
 
+
+<script id="unifiedItemsStockSalesScript">
+(function () {
+  if (window.__ibsaUnifiedISSBound) return;
+  window.__ibsaUnifiedISSBound = true;
+
+  const KEY_ITEMS = "ibsa_unified_items_v3";
+  const KEY_STOCK = "ibsa_unified_stock_v3";
+  const KEY_SALES = "ibsa_unified_sales_v3";
+  const KEY_IMG_DRAFT = "ibsa_unified_img_draft_v3";
+
+  let activeImgData = "";
+  try {
+    activeImgData = localStorage.getItem(KEY_IMG_DRAFT) || "";
+  } catch (e) {}
+
+  function readArr(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeArr(key, arr) {
+    try {
+      localStorage.setItem(key, JSON.stringify(arr.slice(0, 80)));
+    } catch (e) {
+      try {
+        const light = arr.slice(0, 25).map((it, i) =>
+          i === 0 ? it : Object.assign({}, it, { image_url: "" })
+        );
+        localStorage.setItem(key, JSON.stringify(light));
+      } catch (e2) {}
+    }
+  }
+
+  function pushBackendState() {
+    try {
+      fetch("/api/unified/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: readArr(KEY_ITEMS),
+          stock: readArr(KEY_STOCK),
+          sales: readArr(KEY_SALES)
+        })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function shrinkImage(file, maxSize, quality, done) {
+    if (!file) return done("");
+    const fr = new FileReader();
+    fr.onload = function (ev) {
+      const src = ev && ev.target && ev.target.result ? String(ev.target.result) : "";
+      if (!src.startsWith("data:image/")) return done(src);
+      const im = new Image();
+      im.onload = function () {
+        let w = im.width || 120;
+        let h = im.height || 120;
+        const cap = maxSize || 170;
+        if (w > cap || h > cap) {
+          if (w >= h) {
+            h = Math.round((h * cap) / w);
+            w = cap;
+          } else {
+            w = Math.round((w * cap) / h);
+            h = cap;
+          }
+        }
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, w);
+        cv.height = Math.max(1, h);
+        const cx = cv.getContext("2d");
+        if (!cx) return done(src);
+        cx.drawImage(im, 0, 0, cv.width, cv.height);
+        try {
+          done(cv.toDataURL("image/jpeg", quality || 0.62) || src);
+        } catch (err) {
+          done(src);
+        }
+      };
+      im.onerror = function () {
+        done(src);
+      };
+      im.src = src;
+    };
+    fr.onerror = function () {
+      done("");
+    };
+    fr.readAsDataURL(file);
+  }
+
+  function hookFiles() {
+    document.querySelectorAll('input[type="file"]').forEach((inp) => {
+      if (inp.dataset.ibsaUnifiedFile) return;
+      inp.dataset.ibsaUnifiedFile = "1";
+      inp.addEventListener("change", function () {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        shrinkImage(f, 170, 0.62, function (imgUrl) {
+          if (!imgUrl) return;
+          activeImgData = imgUrl;
+          try {
+            localStorage.setItem(KEY_IMG_DRAFT, imgUrl);
+          } catch (e) {}
+        });
+      });
+    });
+  }
+
+  function nowStamp() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  }
+
+  function parseItemFromContext(btn) {
+    const box = (btn && (btn.closest("form") || btn.closest("div, section"))) || document;
+    const inputs = Array.from(box.querySelectorAll("input"));
+
+    let code = "";
+    let name = "";
+    let unit = "Pcs";
+    let cost = 0;
+    let sell = 0;
+    let qty = 0;
+
+    inputs.forEach((inp) => {
+      if (["file", "hidden", "button", "submit"].includes(inp.type)) return;
+      const prev = inp.previousElementSibling ? (inp.previousElementSibling.innerText || "") : "";
+      const meta = (prev + " " + (inp.placeholder || "") + " " + (inp.name || "") + " " + (inp.id || "")).toLowerCase();
+      const v = (inp.value || "").trim();
+
+      if (meta.includes("code") || meta.includes("koodii") || meta.includes("ኮድ")) {
+        if (v) code = v;
+      } else if (meta.includes("item name") || meta.includes("maqaa meeshaa") || meta.includes("የእቃ ስም") || meta.includes("magaca")) {
+        if (v) name = v;
+      } else if (meta.includes("unit") || meta.includes("safartuu") || meta.includes("መለኪያ") || meta.includes("halbeegga")) {
+        if (v) unit = v;
+      } else if (meta.includes("cost") || meta.includes("bittuu") || meta.includes("bittii") || meta.includes("ግዢ") || meta.includes("iibsashada")) {
+        if (v !== "") cost = parseFloat(v) || 0;
+      } else if (meta.includes("selling") || meta.includes("sales") || meta.includes("gurgurtaa") || meta.includes("ሽያጭ") || meta.includes("iibinta")) {
+        if (v !== "") sell = parseFloat(v) || 0;
+      } else if (meta.includes("quantity") || meta.includes("baay") || meta.includes("ብዛት") || meta.includes("tirada")) {
+        if (v !== "") qty = parseFloat(v) || 0;
+      }
+    });
+
+    if (!name) {
+      const cand = inputs.find((i) => {
+        if (i.type !== "text" && i.type !== "") return false;
+        const val = (i.value || "").trim();
+        return val && !/^iaq-/i.test(val) && !/^(pcs|kg|ltr|box|items|meeshaalee)$/i.test(val);
+      });
+      if (cand) name = (cand.value || "").trim();
+    }
+
+    if (!name) return null;
+
+    let img = activeImgData || "";
+    if (!img) {
+      try {
+        img = localStorage.getItem(KEY_IMG_DRAFT) || "";
+      } catch (e) {}
+    }
+
+    return {
+      code: code || "IAQ-ITEM",
+      name: name,
+      unit: unit || "Pcs",
+      cost_price: cost,
+      selling_price: sell,
+      initial_qty: qty,
+      remaining_qty: qty,
+      image_url: img,
+      time: nowStamp()
+    };
+  }
+
+  function parseSaleFromContext(btn) {
+    const box = (btn && (btn.closest("form") || btn.closest("div, section"))) || document;
+    const selects = Array.from(box.querySelectorAll("select"));
+    const inputs = Array.from(box.querySelectorAll("input"));
+
+    let chosenItemName = "";
+    selects.forEach((s) => {
+      const opt = s.options && s.selectedIndex >= 0 ? s.options[s.selectedIndex] : null;
+      const lbl = (opt ? opt.textContent : s.value) || "";
+      if (lbl.trim()) chosenItemName = lbl.trim();
+    });
+
+    let soldQty = 0;
+    let soldTotal = 0;
+    inputs.forEach((inp) => {
+      if (["file", "hidden", "button", "submit"].includes(inp.type)) return;
+      const prev = inp.previousElementSibling ? (inp.previousElementSibling.innerText || "") : "";
+      const meta = (prev + " " + (inp.placeholder || "") + " " + (inp.name || "")).toLowerCase();
+      const v = (inp.value || "").trim();
+      if (!chosenItemName && (meta.includes("item") || meta.includes("meeshaa") || meta.includes("እቃ") || meta.includes("alaab"))) {
+        if (v) chosenItemName = v;
+      } else if (meta.includes("quantity") || meta.includes("baay") || meta.includes("ብዛት") || meta.includes("tirada")) {
+        if (v !== "") soldQty = parseFloat(v) || 0;
+      } else if (meta.includes("total") || meta.includes("price") || meta.includes("gatii") || meta.includes("ዋጋ") || meta.includes("qiime")) {
+        if (v !== "") soldTotal = parseFloat(v) || 0;
+      }
+    });
+
+    if (!chosenItemName || soldQty <= 0) return null;
+
+    const items = readArr(KEY_ITEMS);
+    const matched = items.find((it) =>
+      chosenItemName.toLowerCase().includes((it.name || "").toLowerCase()) ||
+      (it.name || "").toLowerCase().includes(chosenItemName.toLowerCase())
+    );
+
+    const unitPrice = soldTotal > 0 ? (soldTotal / soldQty) : (matched ? (matched.selling_price || 0) : 0);
+    const lineTotal = soldTotal > 0 ? soldTotal : (unitPrice * soldQty);
+
+    return {
+      code: matched ? matched.code : "IAQ-SALE",
+      name: matched ? matched.name : chosenItemName,
+      qty: soldQty,
+      unit_price: unitPrice,
+      total: lineTotal,
+      image_url: matched ? (matched.image_url || "") : "",
+      time: nowStamp()
+    };
+  }
+
+  function applySaleToStock(sale) {
+    const items = readArr(KEY_ITEMS);
+    const stock = readArr(KEY_STOCK);
+
+    let newRem = 0;
+    items.forEach((it) => {
+      if ((it.name || "").toLowerCase() === (sale.name || "").toLowerCase()) {
+        const curRem = parseFloat(it.remaining_qty != null ? it.remaining_qty : it.initial_qty) || 0;
+        newRem = Math.max(0, curRem - sale.qty);
+        it.remaining_qty = newRem;
+      }
+    });
+    writeArr(KEY_ITEMS, items);
+
+    stock.unshift({
+      code: sale.code,
+      name: sale.name,
+      subject: "SALE (-)",
+      delta: `-${sale.qty.toFixed(1)}`,
+      remaining_qty: newRem,
+      image_url: sale.image_url || "",
+      time: sale.time
+    });
+    writeArr(KEY_STOCK, stock);
+
+    const sales = readArr(KEY_SALES);
+    sales.unshift(sale);
+    writeArr(KEY_SALES, sales);
+  }
+
+  function imgBadge(obj) {
+    if (!obj || !obj.image_url) return "";
+    const alt = String(obj.name || "Item").replace(/"/g, "&quot;");
+    return `<img src="${obj.image_url}" alt="${alt}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;border:1px solid rgba(0,0,0,0.15);margin-right:6px;vertical-align:middle;display:inline-block;" />`;
+  }
+
+  function locateTable(kind) {
+    const tables = Array.from(document.querySelectorAll("table"));
+    if (kind === "items") {
+      return tables.find((t) => {
+        const tx = (t.innerText || "").toLowerCase();
+        return (tx.includes("code") || tx.includes("koodii") || tx.includes("ኮድ")) &&
+               (tx.includes("selling") || tx.includes("price") || tx.includes("quantity")) &&
+               !tx.includes("initial") && !tx.includes("remaining");
+      }) || null;
+    }
+    if (kind === "stock") {
+      return tables.find((t) => {
+        const tx = (t.innerText || "").toLowerCase();
+        return tx.includes("initial") || tx.includes("remaining") || tx.includes("meeshaa hafe") || tx.includes("seenaa");
+      }) || null;
+    }
+    if (kind === "sales") {
+      return tables.find((t) => {
+        const tx = (t.innerText || "").toLowerCase();
+        return tx.includes("gurgurtaa") || tx.includes("sales") || tx.includes("ሽያጭ") || tx.includes("iibka");
+      }) || null;
+    }
+    return null;
+  }
+
+  function renderUnifiedTables() {
+    hookFiles();
+    const items = readArr(KEY_ITEMS);
+    const stock = readArr(KEY_STOCK);
+    const sales = readArr(KEY_SALES);
+
+    const itemsTbl = locateTable("items");
+    if (itemsTbl && items.length) {
+      let tb = itemsTbl.querySelector("tbody");
+      if (!tb) {
+        tb = document.createElement("tbody");
+        itemsTbl.appendChild(tb);
+      }
+      items.slice().reverse().forEach((it) => {
+        const k = encodeURIComponent(`uitem|${it.code}|${it.name}|${it.time}`);
+        if (tb.querySelector(`tr[data-uk="${k}"]`)) return;
+        const rem = parseFloat(it.remaining_qty != null ? it.remaining_qty : it.initial_qty) || 0;
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-uk", k);
+        tr.innerHTML = `
+          <td>${it.code}</td>
+          <td>${imgBadge(it)}<span>${it.name}</span></td>
+          <td>${it.unit}</td>
+          <td>${Number(it.cost_price || 0).toFixed(1)}</td>
+          <td>${Number(it.selling_price || 0).toFixed(1)}</td>
+          <td>${rem.toFixed(1)}</td>
+        `;
+        tb.insertBefore(tr, tb.firstChild);
+      });
+    }
+
+    const stockTbl = locateTable("stock");
+    if (stockTbl && stock.length) {
+      let stb = stockTbl.querySelector("tbody");
+      if (!stb) {
+        stb = document.createElement("tbody");
+        stockTbl.appendChild(stb);
+      }
+      stock.slice().reverse().forEach((sr) => {
+        const k = encodeURIComponent(`ustock|${sr.code}|${sr.name}|${sr.time}|${sr.delta || ""}`);
+        if (stb.querySelector(`tr[data-uk="${k}"]`)) return;
+        const remVal = Number(sr.remaining_qty != null ? sr.remaining_qty : sr.initial_qty || 0).toFixed(1);
+        const deltaVal = sr.delta || `+${Number(sr.initial_qty || 0).toFixed(1)}`;
+        const subjVal = sr.subject || "ADD ITEM";
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-uk", k);
+        tr.innerHTML = `
+          <td>${sr.time}</td>
+          <td>${sr.code}</td>
+          <td>${imgBadge(sr)}<span>${sr.name}</span></td>
+          <td>${subjVal}</td>
+          <td>${deltaVal}</td>
+          <td>${remVal}</td>
+        `;
+        stb.insertBefore(tr, stb.firstChild);
+      });
+    }
+
+    const salesTbl = locateTable("sales");
+    if (salesTbl && sales.length) {
+      let sltb = salesTbl.querySelector("tbody");
+      if (!sltb) {
+        sltb = document.createElement("tbody");
+        salesTbl.appendChild(sltb);
+      }
+      sales.slice().reverse().forEach((sl) => {
+        const k = encodeURIComponent(`usale|${sl.code}|${sl.name}|${sl.time}|${sl.qty}`);
+        if (sltb.querySelector(`tr[data-uk="${k}"]`)) return;
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-uk", k);
+        tr.innerHTML = `
+          <td>${sl.time}</td>
+          <td>${sl.code}</td>
+          <td>${imgBadge(sl)}<span>${sl.name}</span></td>
+          <td>${Number(sl.qty || 0).toFixed(1)}</td>
+          <td>${Number(sl.unit_price || 0).toFixed(1)}</td>
+          <td>${Number(sl.total || 0).toFixed(1)} ETB</td>
+        `;
+        sltb.insertBefore(tr, sltb.firstChild);
+      });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, input[type='submit']") : null;
+    if (btn) {
+      const label = ((btn.textContent || btn.value || "")).trim().toLowerCase();
+
+      if (label === "save" || label === "ol kaayi" || label === "አስቀምጥ" || label === "kaydi") {
+        const newItem = parseItemFromContext(btn);
+        if (newItem) {
+          const items = readArr(KEY_ITEMS);
+          items.unshift(newItem);
+          writeArr(KEY_ITEMS, items);
+
+          const stock = readArr(KEY_STOCK);
+          stock.unshift({
+            code: newItem.code,
+            name: newItem.name,
+            subject: "ADD ITEM",
+            delta: `+${Number(newItem.initial_qty || 0).toFixed(1)}`,
+            remaining_qty: Number(newItem.remaining_qty || 0),
+            image_url: newItem.image_url || "",
+            time: newItem.time
+          });
+          writeArr(KEY_STOCK, stock);
+
+          pushBackendState();
+          setTimeout(renderUnifiedTables, 70);
+          setTimeout(renderUnifiedTables, 320);
+        }
+      }
+
+      if (label.includes("sell") || label.includes("gurgur") || label.includes("ሽያጭ") || label.includes("iibi") || label === "save" || label === "ol kaayi") {
+        const sale = parseSaleFromContext(btn);
+        if (sale) {
+          applySaleToStock(sale);
+          pushBackendState();
+          setTimeout(renderUnifiedTables, 70);
+          setTimeout(renderUnifiedTables, 320);
+        }
+      }
+    }
+
+    setTimeout(renderUnifiedTables, 120);
+    setTimeout(renderUnifiedTables, 450);
+  }, true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      renderUnifiedTables();
+      setTimeout(renderUnifiedTables, 250);
+      setTimeout(renderUnifiedTables, 800);
+    });
+  } else {
+    renderUnifiedTables();
+    setTimeout(renderUnifiedTables, 250);
+    setTimeout(renderUnifiedTables, 800);
+  }
+})();
+</script>
+
 </body>
 </html>

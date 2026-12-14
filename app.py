@@ -1651,6 +1651,54 @@ def api_cash_remaining_stock_summary():
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
 
+
+@app.route("/api/unified/state", methods=["GET"])
+def api_unified_state():
+    try:
+        import os, json
+        from flask import jsonify
+
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+        store_path = os.path.join(data_dir, "unified_commerce_store.json")
+        state = {"items": [], "stock": [], "sales": []}
+        if os.path.exists(store_path):
+            try:
+                with open(store_path, "r", encoding="utf-8") as sf:
+                    loaded = json.load(sf)
+                    if isinstance(loaded, dict):
+                        state["items"] = loaded.get("items") or []
+                        state["stock"] = loaded.get("stock") or []
+                        state["sales"] = loaded.get("sales") or []
+            except Exception:
+                pass
+        return jsonify({"ok": True, "state": state})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route("/api/unified/sync", methods=["POST"])
+def api_unified_sync():
+    try:
+        import os, json
+        from flask import request, jsonify
+
+        payload = request.get_json(silent=True) or {}
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+        os.makedirs(data_dir, exist_ok=True)
+        store_path = os.path.join(data_dir, "unified_commerce_store.json")
+
+        state = {
+            "items": payload.get("items") if isinstance(payload.get("items"), list) else [],
+            "stock": payload.get("stock") if isinstance(payload.get("stock"), list) else [],
+            "sales": payload.get("sales") if isinstance(payload.get("sales"), list) else [],
+        }
+        with open(store_path, "w", encoding="utf-8") as sf:
+            json.dump(state, sf, ensure_ascii=False, indent=2)
+
+        return jsonify({"ok": True, "counts": {k: len(v) for k, v in state.items()}})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)
