@@ -1534,15 +1534,24 @@
           </div>
         </div>
         <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-              <form method="post" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+              <form method="post" enctype="multipart/form-data" id="coverUploadForm" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
           <label>
+            {% if cur_lang == 'AM' %}የሽፋን ምስል ምረጥና ሊንክ ፍጠር (Choose Cover Image & Auto Link)
+            {% elif cur_lang == 'SO' %}Dooro Sawirka Daboolka & Link Samee
+            {% elif cur_lang == 'EN' %}Choose Cover Image & Auto-Generate Link
+            {% else %}Suuraa Cover Filadhuutii Linkii Uumi (Choose & Upload)
+            {% endif %}
+          </label>
+          <input type="file" id="coverFileInput" name="cover_file" accept="image/*" style="margin-bottom:8px;" />
+          <label style="margin-top:6px;">
             {% if cur_lang == 'AM' %}የሽፋን ምስል ሊንክ (Cover Image URL)
             {% elif cur_lang == 'SO' %}Xiriirka Sawirka Daboolka (Cover Image URL)
             {% elif cur_lang == 'EN' %}Cover Image URL
             {% else %}Linkii Suuraa Cover (Cover Image URL)
             {% endif %}
           </label>
-          <input name="cover_url" value="{{ db['config'].get('cover_url', '') }}" placeholder="https://... or /static/cover.jpg" />
+          <input id="coverUrlInput" name="cover_url" value="{{ db['config'].get('cover_url', '') }}" placeholder="https://... or /static/cover.jpg" />
+          <div id="coverAutoLinkStatus" style="font-size:12px;margin-top:6px;font-weight:700;"></div>
           <button type="submit" class="btn-gold" style="margin-top:8px;width:100%;">
             {% if cur_lang == 'AM' %}የሽፋን ምስል አስቀምጥ
             {% elif cur_lang == 'SO' %}Kaydi Sawirka Daboolka
@@ -2011,6 +2020,71 @@
       );
     };
   }
+})();
+</script>
+
+
+<script id="coverAutoUploadAndDeleteScrollLock">
+(function () {
+  // 1. Auto-generate link & upload when user chooses a cover image file
+  const fileInput = document.getElementById("coverFileInput");
+  const urlInput = document.getElementById("coverUrlInput");
+  const statusEl = document.getElementById("coverAutoLinkStatus");
+
+  if (fileInput) {
+    fileInput.addEventListener("change", function () {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const fd = new FormData();
+      fd.append("cover_file", file);
+      if (statusEl) statusEl.textContent = "Uploading & generating link...";
+      fetch("/upload_cover", { method: "POST", body: fd })
+        .then((r) => r.json())
+        .then((data) => {
+          if (data && data.ok && data.cover_url) {
+            if (urlInput) {
+              urlInput.value = data.cover_url;
+              urlInput.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            if (statusEl) statusEl.textContent = "Link generated: " + data.cover_url;
+          } else if (statusEl) {
+            statusEl.textContent = "Upload failed.";
+          }
+        })
+        .catch(() => {
+          if (statusEl) statusEl.textContent = "Upload error.";
+        });
+    });
+  }
+
+  // 2. Prevent jumping to top when deleting items
+  const SCROLL_KEY = "ibsa_keep_scroll_y";
+  const savedY = sessionStorage.getItem(SCROLL_KEY);
+  if (savedY !== null) {
+    sessionStorage.removeItem(SCROLL_KEY);
+    const yVal = parseInt(savedY, 10);
+    if (!Number.isNaN(yVal) && yVal > 0) {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: yVal, left: 0, behavior: "instant" });
+        setTimeout(() => window.scrollTo(0, yVal), 60);
+      });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const target = e.target.closest("button, a, input[type='submit']");
+    if (!target) return;
+    const labelText = ((target.textContent || target.value || "") + " " + (target.name || "") + " " + (target.href || "")).toLowerCase();
+    if (
+      labelText.includes("delete") ||
+      labelText.includes("haqi") ||
+      labelText.includes("ሰርዝ") ||
+      labelText.includes("tirtir") ||
+      labelText.includes("remove")
+    ) {
+      sessionStorage.setItem(SCROLL_KEY, String(window.scrollY || window.pageYOffset || 0));
+    }
+  }, true);
 })();
 </script>
 

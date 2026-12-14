@@ -11,6 +11,28 @@ from flask import (
 )
 
 app = Flask(__name__)
+
+import os, uuid
+from flask import request, jsonify
+
+def save_cover_upload_file(file_storage):
+    if not file_storage or not getattr(file_storage, "filename", ""):
+        return None
+    ext = os.path.splitext(file_storage.filename)[1].lower()
+    if ext not in [".jpg", ".jpeg", ".png", ".webp", ".gif"]:
+        ext = ".jpg"
+    up_dir = os.path.join("static", "uploads")
+    os.makedirs(up_dir, exist_ok=True)
+    fname = f"cover_{uuid.uuid4().hex[:12]}{ext}"
+    fpath = os.path.join(up_dir, fname)
+    file_storage.save(fpath)
+    # Also update static/cover.jpg if jpg/jpeg
+    try:
+        with open(fpath, "rb") as src, open(os.path.join("static", "cover.jpg"), "wb") as dst:
+            dst.write(src.read())
+    except Exception:
+        pass
+    return f"/static/uploads/{fname}"
 app.secret_key = os.environ.get("SECRET_KEY", "ibsa-afran-qallo-pro-2026")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1273,6 +1295,21 @@ def backup_download():
         mimetype="application/json",
         headers={"Content-Disposition": f"attachment; filename={fname}"},
     )
+
+
+@app.route("/upload_cover", methods=["POST"])
+def upload_cover():
+    f = request.files.get("cover_file")
+    url = save_cover_upload_file(f)
+    if not url:
+        return jsonify({"ok": False, "error": "No file"}), 400
+    try:
+        if "db" in globals() and isinstance(db, dict):
+            db.setdefault("config", {})["cover_url"] = url
+    except Exception:
+        pass
+    return jsonify({"ok": True, "cover_url": url})
+
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
