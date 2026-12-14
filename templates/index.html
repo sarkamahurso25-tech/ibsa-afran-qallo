@@ -4282,5 +4282,174 @@
 })();
 </script>
 
+
+<style id="ibsaGlobalLangLockStyle">
+  #ibsaGlobalLangBar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 10px 0;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: #edf2f7;
+    border: 1px solid #cbd5e0;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1b365d;
+  }
+  #ibsaGlobalLangBar select {
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid #1b365d;
+    background: #ffffff;
+    color: #1b365d;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+  }
+</style>
+<script id="ibsaGlobalLangLockScript">
+(function () {
+  if (window.__ibsaGlobalLangLockBound) return;
+  window.__ibsaGlobalLangLockBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const COVER_MAP = {
+    OM: {
+      heading: "IBSA AFRAN QALLO — Sirna Bulchiinsa Gurgurtaa, Kuusaa & Gabaasaa",
+      sub: "Afaan Oromoo filatameera — Fuula Cover irraa hanga dhumaa hojiirra oola.",
+      enterBtn: "Gara Sirnaatti Seeni"
+    },
+    AM: {
+      heading: "ኢብሳ አፍራን ቀሎ — የሽያጭ፣ ክምችት እና ሪፖርት አስተዳደር ስርዓት",
+      sub: "አማርኛ ተመርጧል — ከሽፋን ገጽ እስከ መጨረሻው ይተገበራል።",
+      enterBtn: "ወደ ስርዓቱ ይግቡ"
+    },
+    SO: {
+      heading: "IBSA AFRAN QALLO — Nidaamka Maaraynta Iibka, Kaydka & Warbixinta",
+      sub: "Af-Soomaali ayaa la doortay — Laga bilaabo bogga Cover ilaa dhammaadka wuu shaqaynayaa.",
+      enterBtn: "Gal Nidaamka"
+    },
+    EN: {
+      heading: "IBSA AFRAN QALLO — Sales, Stock & Reporting Management System",
+      sub: "English selected — Applied consistently from Cover to all modules.",
+      enterBtn: "Enter System"
+    }
+  };
+
+  function normLang(raw) {
+    const v = String(raw || "").trim().toUpperCase();
+    if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+    if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+    if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+    return "OM";
+  }
+
+  function getActiveLang() {
+    try {
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      if (qp) return normLang(qp);
+      const st = localStorage.getItem(LANG_KEY);
+      if (st) return normLang(st);
+    } catch (e) {}
+    return "OM";
+  }
+
+  function setActiveLang(code, updateUrl) {
+    const clean = normLang(code);
+    try { localStorage.setItem(LANG_KEY, clean); } catch (e) {}
+
+    document.querySelectorAll("select").forEach((sel) => {
+      const opts = Array.from(sel.options || []);
+      const match = opts.find((o) => normLang(o.value || o.textContent) === clean);
+      if (match && sel.value !== match.value) {
+        sel.value = match.value;
+      }
+    });
+
+    if (updateUrl && window.history && window.history.replaceState) {
+      try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.get("lang") !== clean) {
+          u.searchParams.set("lang", clean);
+          window.history.replaceState({}, "", u.toString());
+        }
+      } catch (e) {}
+    }
+
+    // Apply cover text if on cover / landing view
+    const cfg = COVER_MAP[clean] || COVER_MAP.OM;
+    const h1 = document.querySelector("h1");
+    if (h1 && (window.location.pathname === "/" || window.location.pathname === "")) {
+      if (!h1.dataset.origCoverText) h1.dataset.origCoverText = h1.textContent || "";
+      h1.textContent = cfg.heading;
+    }
+
+    let bar = document.getElementById("ibsaGlobalLangBar");
+    if (!bar) {
+      const target = document.querySelector("header, nav, main, .container") || document.body;
+      if (target) {
+        bar = document.createElement("div");
+        bar.id = "ibsaGlobalLangBar";
+        bar.innerHTML = `
+          <span>Afaan / Language:</span>
+          <select id="ibsaGlobalLangSelect">
+            <option value="OM">Afaan Oromoo (OM)</option>
+            <option value="AM">አማርኛ (AM)</option>
+            <option value="SO">Af-Soomaali (SO)</option>
+            <option value="EN">English (EN)</option>
+          </select>
+        `;
+        target.insertBefore(bar, target.firstChild);
+        const gs = document.getElementById("ibsaGlobalLangSelect");
+        if (gs) {
+          gs.addEventListener("change", function () {
+            setActiveLang(gs.value, true);
+            document.dispatchEvent(new Event("change", { bubbles: true }));
+          });
+        }
+      }
+    }
+
+    const gsNow = document.getElementById("ibsaGlobalLangSelect");
+    if (gsNow && gsNow.value !== clean) gsNow.value = clean;
+  }
+
+  document.addEventListener("change", function (e) {
+    const el = e.target;
+    if (!el || el.tagName !== "SELECT") return;
+    if (el.id === "ibsaGlobalLangSelect" || el.id === "ibsaCoverLangSel" || (el.name || "").toLowerCase().includes("lang")) {
+      setActiveLang(el.value, true);
+    }
+  }, true);
+
+  // Preserve ?lang=... on internal navigation links
+  document.addEventListener("click", function (e) {
+    const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    const href = a.getAttribute("href") || "";
+    if (!href.startsWith("/") || href.startsWith("//")) return;
+    const curLang = getActiveLang();
+    try {
+      const u = new URL(href, window.location.origin);
+      if (!u.searchParams.get("lang")) {
+        u.searchParams.set("lang", curLang);
+        a.setAttribute("href", u.pathname + u.search + u.hash);
+      }
+    } catch (err) {}
+  }, true);
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      setActiveLang(getActiveLang(), false);
+      setTimeout(function () { setActiveLang(getActiveLang(), false); }, 200);
+    });
+  } else {
+    setActiveLang(getActiveLang(), false);
+    setTimeout(function () { setActiveLang(getActiveLang(), false); }, 200);
+  }
+})();
+</script>
+
 </body>
 </html>
