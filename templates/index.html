@@ -6972,5 +6972,273 @@
 })();
 </script>
 
+
+<style id="cashBookRemainingStockStyle">
+  #ibsaCashRemainingPanel {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(180, 130, 20, 0.45);
+    background: rgba(255, 255, 255, 0.72);
+  }
+  .ibsa-cr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin: 10px 0 14px 0;
+  }
+  .ibsa-cr-card {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fffdf7;
+    border: 1px solid rgba(180, 130, 20, 0.3);
+  }
+  .ibsa-cr-label {
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.8;
+  }
+  .ibsa-cr-val {
+    font-size: 17px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+  #ibsaRemainingStockTable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+  #ibsaRemainingStockTable th,
+  #ibsaRemainingStockTable td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    text-align: left;
+  }
+</style>
+<script id="cashBookRemainingStockScript">
+(function () {
+  if (window.__ibsaCashRemainingBound) return;
+  window.__ibsaCashRemainingBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const SAVED_ITEMS_KEY = "ibsa_persisted_items_v1";
+
+  const I18N = {
+    OM: {
+      panelTitle: "Cash Book & Meeshaa Mana Keessatti Hafe",
+      cashIn: "Maallaqa Seene (Cash In)",
+      cashOut: "Maallaqa Bahe (Cash Out)",
+      netCash: "Hafe Cash Book",
+      remTitle: "Meeshaa Mana Keessatti Hafe (Remaining Stock)",
+      colCode: "Koodii",
+      colName: "Meeshaa",
+      colUnit: "Safartuu",
+      colQty: "Baay'ina Hafe",
+      colVal: "Gatii Waliigalaa (ETB)",
+      emptyMsg: "Meeshaan mana keessatti hafe yeroo ammaa hin jiru."
+    },
+    AM: {
+      panelTitle: "የጥሬ ገንዘብ መዝገብ እና በቤት ውስጥ የቀረ እቃ",
+      cashIn: "ገቢ ገንዘብ (Cash In)",
+      cashOut: "ወጪ ገንዘብ (Cash Out)",
+      netCash: "ቀሪ ጥሬ ገንዘብ (Net Cash)",
+      remTitle: "በክምችት / በቤት ውስጥ የቀሩ እቃዎች",
+      colCode: "ኮድ",
+      colName: "እቃ",
+      colUnit: "መለኪያ",
+      colQty: "ቀሪ ብዛት",
+      colVal: "ጠቅላላ ዋጋ (ETB)",
+      emptyMsg: "በአሁኑ ጊዜ የቀረ እቃ የለም።"
+    },
+    SO: {
+      panelTitle: "Buugga Lacagta & Alaabta Ku Hadhay Guriga/Kaydka",
+      cashIn: "Lacagta Soo Gashay (Cash In)",
+      cashOut: "Lacagta Baxday (Cash Out)",
+      netCash: "Hadhaaga Lacagta (Net Cash)",
+      remTitle: "Alaabta Ku Hadhay Kaydka",
+      colCode: "Koodhka",
+      colName: "Alaabta",
+      colUnit: "Halbeegga",
+      colQty: "Tirada Hadhay",
+      colVal: "Wadarta Qiimaha (ETB)",
+      emptyMsg: "Hadda ma jirto alaab kaydka ku hadhay."
+    },
+    EN: {
+      panelTitle: "Cash Book & Remaining Stock in Store",
+      cashIn: "Cash In",
+      cashOut: "Cash Out",
+      netCash: "Net Cash Balance",
+      remTitle: "Remaining Stock Items",
+      colCode: "Code",
+      colName: "Item",
+      colUnit: "Unit",
+      colQty: "Remaining Qty",
+      colVal: "Total Value (ETB)",
+      emptyMsg: "No remaining stock items right now."
+    }
+  };
+
+  function getLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      return "OM";
+    } catch (e) {
+      return "OM";
+    }
+  }
+
+  function parseNum(txt) {
+    const clean = String(txt || "0").replace(/[^0-9.\-]/g, "");
+    const n = parseFloat(clean);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function computeCashAndStock() {
+    let cashIn = 0;
+    let cashOut = 0;
+
+    // Scan visible tables for sales/repayment vs expense/loan out amounts
+    document.querySelectorAll("table tbody tr").forEach((tr) => {
+      const rowTxt = (tr.innerText || "").toLowerCase();
+      const nums = Array.from(tr.querySelectorAll("td"))
+        .map((td) => parseNum(td.innerText))
+        .filter((v) => v > 0);
+      const amt = nums.length ? nums[nums.length - 1] : 0;
+      if (!amt) return;
+      if (rowTxt.includes("out") || rowTxt.includes("expense") || rowTxt.includes("bahe") || rowTxt.includes("delete")) {
+        cashOut += amt;
+      } else if (rowTxt.includes("sales") || rowTxt.includes("gurgurtaa") || rowTxt.includes("repay") || rowTxt.includes("cash")) {
+        cashIn += amt;
+      }
+    });
+
+    const remainingList = [];
+    try {
+      const raw = localStorage.getItem(SAVED_ITEMS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        arr.forEach((it) => {
+          const q = parseNum(it.quantity);
+          const p = parseNum(it.selling_price || it.cost_price);
+          if (q > 0) {
+            remainingList.push({
+              code: it.code || "-",
+              name: it.name || "-",
+              unit: it.unit || "Pcs",
+              qty: q,
+              val: q * p
+            });
+          }
+        });
+      }
+    } catch (e) {}
+
+    return {
+      cashIn: cashIn,
+      cashOut: cashOut,
+      netCash: cashIn - cashOut,
+      remainingList: remainingList
+    };
+  }
+
+  function renderCashAndRemainingPanel() {
+    if (document.getElementById("ibsaCashRemainingPanel")) {
+      document.getElementById("ibsaCashRemainingPanel").remove();
+    }
+
+    const anchor =
+      document.querySelector("main") ||
+      document.querySelector(".container") ||
+      document.body;
+    if (!anchor) return;
+
+    const lang = getLang();
+    const t = I18N[lang] || I18N.OM;
+    const data = computeCashAndStock();
+
+    const panel = document.createElement("div");
+    panel.id = "ibsaCashRemainingPanel";
+
+    const rowsHtml = data.remainingList.length
+      ? data.remainingList
+          .map(
+            (r) => `
+          <tr>
+            <td>${r.code}</td>
+            <td>${r.name}</td>
+            <td>${r.unit}</td>
+            <td>${r.qty.toFixed(1)}</td>
+            <td>${r.val.toFixed(1)} ETB</td>
+          </tr>`
+          )
+          .join("")
+      : `<tr><td colspan="5">${t.emptyMsg}</td></tr>`;
+
+    panel.innerHTML = `
+      <h3 style="margin:0 0 8px 0;">${t.panelTitle}</h3>
+      <div class="ibsa-cr-grid">
+        <div class="ibsa-cr-card">
+          <div class="ibsa-cr-label">${t.cashIn}</div>
+          <div class="ibsa-cr-val">${data.cashIn.toFixed(1)} ETB</div>
+        </div>
+        <div class="ibsa-cr-card">
+          <div class="ibsa-cr-label">${t.cashOut}</div>
+          <div class="ibsa-cr-val">${data.cashOut.toFixed(1)} ETB</div>
+        </div>
+        <div class="ibsa-cr-card">
+          <div class="ibsa-cr-label">${t.netCash}</div>
+          <div class="ibsa-cr-val">${data.netCash.toFixed(1)} ETB</div>
+        </div>
+      </div>
+      <h4 style="margin:6px 0;">${t.remTitle}</h4>
+      <table id="ibsaRemainingStockTable">
+        <thead>
+          <tr>
+            <th>${t.colCode}</th>
+            <th>${t.colName}</th>
+            <th>${t.colUnit}</th>
+            <th>${t.colQty}</th>
+            <th>${t.colVal}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+
+    anchor.appendChild(panel);
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(renderCashAndRemainingPanel, 50);
+      setTimeout(renderCashAndRemainingPanel, 250);
+    }
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(renderCashAndRemainingPanel, 120);
+    setTimeout(renderCashAndRemainingPanel, 450);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      renderCashAndRemainingPanel();
+      setTimeout(renderCashAndRemainingPanel, 300);
+    });
+  } else {
+    renderCashAndRemainingPanel();
+    setTimeout(renderCashAndRemainingPanel, 300);
+  }
+})();
+</script>
+
 </body>
 </html>

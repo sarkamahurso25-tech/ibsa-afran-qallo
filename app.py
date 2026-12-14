@@ -1622,6 +1622,35 @@ def api_items_create():
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
 
+
+@app.route("/api/summary/cash-remaining-stock", methods=["GET"])
+def api_cash_remaining_stock_summary():
+    try:
+        import os, json
+        from flask import jsonify
+
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+        store_path = os.path.join(data_dir, "items_stock_store.json")
+        items = []
+        if os.path.exists(store_path):
+            try:
+                with open(store_path, "r", encoding="utf-8") as sf:
+                    loaded = json.load(sf)
+                    if isinstance(loaded, dict):
+                        items = loaded.get("items") or []
+            except Exception:
+                pass
+
+        return jsonify({
+            "ok": True,
+            "cash_in": 0.0,
+            "cash_out": 0.0,
+            "net_cash": 0.0,
+            "remaining_items": items
+        })
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)
