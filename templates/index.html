@@ -8158,5 +8158,235 @@
 })();
 </script>
 
+
+<script id="dayReportForceVisibleScript">
+(function () {
+  if (window.__ibsaDayReportForceBound) return;
+  window.__ibsaDayReportForceBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const KEY_ITEMS = "ibsa_unified_items_v3";
+  const KEY_SALES = "ibsa_unified_sales_v3";
+
+  let dayClickedMode = false;
+
+  const LABELS = {
+    OM: {
+      title: "Gabaasa Guyyaa (Daily Report)",
+      sales: "Gurgurtaa Guyyaa",
+      cashIn: "Maallaqa Seene",
+      cashOut: "Maallaqa Bahe",
+      netCash: "Hafe Cash Book",
+      remItems: "Meeshaa Hafe",
+      colTime: "Yeroo",
+      colItem: "Meeshaa",
+      colQty: "Baay'ina",
+      colTotal: "Gatii (ETB)",
+      empty: "Galmeen gabaasa guyyaa har'aa yeroo ammaa hin jiru."
+    },
+    AM: {
+      title: "የቀን ሪፖርት (Daily Report)",
+      sales: "የዛሬ ሽያጭ",
+      cashIn: "ገቢ ገንዘብ",
+      cashOut: "ወጪ ገንዘብ",
+      netCash: "ቀሪ ጥሬ ገንዘብ",
+      remItems: "ቀሪ እቃዎች",
+      colTime: "ሰዓት",
+      colItem: "እቃ",
+      colQty: "ብዛት",
+      colTotal: "ድምር (ETB)",
+      empty: "ለዛሬ የተመዘገበ የቀን ሪፖርት የለም።"
+    },
+    SO: {
+      title: "Warbixinta Maalinlaha ah (Daily Report)",
+      sales: "Iibka Maanta",
+      cashIn: "Lacagta Soo Gashay",
+      cashOut: "Lacagta Baxday",
+      netCash: "Hadhaaga Lacagta",
+      remItems: "Alaabta Hadhay",
+      colTime: "Waqtiga",
+      colItem: "Alaabta",
+      colQty: "Tirada",
+      colTotal: "Wadarta (ETB)",
+      empty: "Ma jiro xog maanta la diiwaangeliyay."
+    },
+    EN: {
+      title: "Daily Report",
+      sales: "Today's Sales",
+      cashIn: "Cash In",
+      cashOut: "Cash Out",
+      netCash: "Net Cash",
+      remItems: "Remaining Items",
+      colTime: "Time",
+      colItem: "Item",
+      colQty: "Qty",
+      colTotal: "Total (ETB)",
+      empty: "No daily report records found yet."
+    }
+  };
+
+  function langCode() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "OM";
+    } catch (e) {
+      return "OM";
+    }
+  }
+
+  function loadArr(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function toNum(v) {
+    const n = parseFloat(String(v || "0").replace(/[^0-9.\-]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function showDayReportBox() {
+    if (!dayClickedMode) return;
+
+    const old = document.getElementById("ibsaDayReportVisibleBox");
+    if (old) old.remove();
+
+    const l = langCode();
+    const t = LABELS[l] || LABELS.EN;
+    const sales = loadArr(KEY_SALES);
+    const items = loadArr(KEY_ITEMS);
+
+    let totalSales = 0;
+    sales.forEach((s) => {
+      totalSales += toNum(s.total);
+    });
+
+    let remCount = 0;
+    items.forEach((it) => {
+      const q = toNum(it.remaining_qty != null ? it.remaining_qty : it.initial_qty);
+      if (q > 0) remCount += 1;
+    });
+
+    const box = document.createElement("div");
+    box.id = "ibsaDayReportVisibleBox";
+    box.style.cssText = [
+      "display:block !important",
+      "visibility:visible !important",
+      "opacity:1 !important",
+      "margin:12px 0",
+      "padding:14px",
+      "border-radius:12px",
+      "border:1px solid #b7791f",
+      "background:#fffdf7",
+      "color:#1a202c"
+    ].join(";");
+
+    const rowsHtml = sales.length
+      ? sales
+          .map(
+            (s) => `
+          <tr>
+            <td style="padding:6px;border-bottom:1px solid #e2e8f0;">${s.time || "-"}</td>
+            <td style="padding:6px;border-bottom:1px solid #e2e8f0;">${s.name || s.code || "-"}</td>
+            <td style="padding:6px;border-bottom:1px solid #e2e8f0;">${toNum(s.qty).toFixed(1)}</td>
+            <td style="padding:6px;border-bottom:1px solid #e2e8f0;">${toNum(s.total).toFixed(1)}</td>
+          </tr>`
+          )
+          .join("")
+      : `<tr><td colspan="4" style="padding:8px;">${t.empty}</td></tr>`;
+
+    box.innerHTML = `
+      <div style="font-size:15px;font-weight:800;color:#1b365d;margin-bottom:10px;">${t.title}</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px;">
+        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
+          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.sales}</div>
+          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">${totalSales.toFixed(1)} ETB</div>
+        </div>
+        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
+          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.cashIn}</div>
+          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">${totalSales.toFixed(1)} ETB</div>
+        </div>
+        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
+          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.cashOut}</div>
+          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">0.0 ETB</div>
+        </div>
+        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
+          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.netCash}</div>
+          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">${totalSales.toFixed(1)} ETB</div>
+        </div>
+        <div style="padding:9px;border-radius:8px;background:#f7fafc;border:1px solid #cbd5e0;">
+          <div style="font-size:11px;font-weight:700;color:#4a5568;">${t.remItems}</div>
+          <div style="font-size:15px;font-weight:800;color:#1b365d;margin-top:3px;">${remCount}</div>
+        </div>
+      </div>
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;text-align:left;">
+        <thead>
+          <tr style="background:#edf2f7;">
+            <th style="padding:6px;">${t.colTime}</th>
+            <th style="padding:6px;">${t.colItem}</th>
+            <th style="padding:6px;">${t.colQty}</th>
+            <th style="padding:6px;">${t.colTotal}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+
+    // Place right below the Day / Week / Month / Year filter bar if possible
+    const dayBtn = Array.from(document.querySelectorAll("button, a")).find((el) => {
+      const tx = (el.textContent || "").trim().toLowerCase();
+      return tx === "day" || tx === "guyyaa" || tx === "ቀን" || tx === "maalin";
+    });
+
+    if (dayBtn && dayBtn.parentElement && dayBtn.parentElement.parentElement) {
+      const filterCard = dayBtn.parentElement.parentElement;
+      filterCard.insertAdjacentElement("afterend", box);
+    } else {
+      (document.querySelector("main") || document.body).appendChild(box);
+    }
+
+    // Translate "Garaa / Damee 1" when EN is selected
+    if (l === "EN") {
+      document.querySelectorAll("button, span, div, td").forEach((el) => {
+        if (el.children.length > 0) return;
+        const txt = (el.textContent || "").trim();
+        if (txt.includes("Garaa / Damee 1")) {
+          el.textContent = txt.replace(/Garaa\s*\/\s*Damee\s*1/gi, "Branch 1");
+        }
+      });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
+    if (btn) {
+      const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
+      if (tx === "day" || tx === "guyyaa" || tx === "ቀን" || tx === "maalin") {
+        dayClickedMode = true;
+        setTimeout(showDayReportBox, 60);
+        setTimeout(showDayReportBox, 260);
+        setTimeout(showDayReportBox, 600);
+        return;
+      }
+      if (tx === "week" || tx === "month" || tx === "year" || tx === "all" || tx.startsWith("dashboard")) {
+        dayClickedMode = false;
+        const old = document.getElementById("ibsaDayReportVisibleBox");
+        if (old) old.remove();
+      }
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
