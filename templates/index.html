@@ -5526,5 +5526,179 @@
 })();
 </script>
 
+
+<script id="ibsaFullSaleViewScript">
+(function () {
+  if (window.__ibsaFullSaleViewBound) return;
+  window.__ibsaFullSaleViewBound = true;
+
+  const LANG_KEY = "ibsa_selected_lang_v1";
+
+  const SALE_I18N = {
+    OM: {
+      title: "Gurgurtaa (Sale)",
+      itemLbl: "Meeshaa / Item",
+      qtyLbl: "Baay'ina / Qty",
+      priceLbl: "Gatii Tokkoo / Unit Price (ETB)",
+      totalLbl: "Waliigala / Total (ETB)",
+      noteLbl: "Yaadannoo / Note",
+      saveBtn: "Gurgurtaa Galmeessi (Save Sale)",
+      closeBtn: "Cufi / Close",
+      savedMsg: "Gurgurtaan galmaa'eera (Sale recorded)."
+    },
+    AM: {
+      title: "ሽያጭ (Sale)",
+      itemLbl: "እቃ / Item",
+      qtyLbl: "ብዛት / Qty",
+      priceLbl: "የአንዱ ዋጋ / Unit Price (ETB)",
+      totalLbl: "ድምር / Total (ETB)",
+      noteLbl: "ማስታወሻ / Note",
+      saveBtn: "ሽያጭ መዝግብ (Save Sale)",
+      closeBtn: "ዝጋ / Close",
+      savedMsg: "ሽያጭ ተመዝግቧል።"
+    },
+    SO: {
+      title: "Iibka (Sale)",
+      itemLbl: "Sheyga / Item",
+      qtyLbl: "Tirada / Qty",
+      priceLbl: "Qiimaha Xabbo / Unit Price (ETB)",
+      totalLbl: "Wadarta / Total (ETB)",
+      noteLbl: "Xusuus / Note",
+      saveBtn: "Keydi Iibka (Save Sale)",
+      closeBtn: "Xir / Close",
+      savedMsg: "Iibka waa la keydiyay."
+    },
+    EN: {
+      title: "Sales",
+      itemLbl: "Item",
+      qtyLbl: "Quantity",
+      priceLbl: "Unit Price (ETB)",
+      totalLbl: "Total (ETB)",
+      noteLbl: "Note",
+      saveBtn: "Save Sale",
+      closeBtn: "Close",
+      savedMsg: "Sale recorded."
+    }
+  };
+
+  function getLang() {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q && SALE_I18N[q.toUpperCase()]) return q.toUpperCase();
+    const st = localStorage.getItem(LANG_KEY);
+    if (st && SALE_I18N[st.toUpperCase()]) return st.toUpperCase();
+    const sel = document.getElementById("langSelect");
+    if (sel && sel.value && SALE_I18N[sel.value.toUpperCase()]) return sel.value.toUpperCase();
+    return "OM";
+  }
+
+  function renderSalePanel() {
+    const lang = getLang();
+    const t = SALE_I18N[lang] || SALE_I18N.OM;
+
+    let panel = document.getElementById("ibsaSaleWorkspacePanel");
+    if (!panel) {
+      panel = document.createElement("div");
+      panel.id = "ibsaSaleWorkspacePanel";
+      panel.style.cssText = "margin:14px 0;padding:16px;border-radius:12px;background:#ffffff;border:2px solid #d69e2e;color:#1b365d;box-shadow:0 2px 8px rgba(0,0,0,0.06);";
+      const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
+      host.prepend(panel);
+    }
+
+    panel.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e2e8f0;">
+        <h3 style="margin:0;font-size:17px;font-weight:800;">${t.title}</h3>
+        <button type="button" id="ibsaCloseSalePanelBtn" style="padding:5px 11px;border-radius:7px;border:1px solid #1b365d;background:#edf2f7;color:#1b365d;font-weight:700;cursor:pointer;">${t.closeBtn}</button>
+      </div>
+      <form id="ibsaSaleEntryForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end;">
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.itemLbl}</label>
+          <input type="text" id="ibsaSaleItemInput" placeholder="e.g. Sibiila / Rebar" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.qtyLbl}</label>
+          <input type="number" step="any" min="0.01" id="ibsaSaleQtyInput" value="1" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.priceLbl}</label>
+          <input type="number" step="any" min="0" id="ibsaSalePriceInput" value="0" required style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;" />
+        </div>
+        <div>
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.totalLbl}</label>
+          <input type="text" id="ibsaSaleTotalDisplay" value="0.00" readonly style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;background:#f8fafc;font-weight:800;" />
+        </div>
+        <div style="grid-column:1 / -1;">
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">${t.noteLbl}</label>
+          <input type="text" id="ibsaSaleNoteInput" placeholder="..." style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e0;" />
+        </div>
+        <div style="grid-column:1 / -1;display:flex;gap:10px;align-items:center;">
+          <button type="submit" style="padding:9px 16px;border-radius:8px;border:none;background:#d69e2e;color:#111827;font-weight:800;cursor:pointer;">${t.saveBtn}</button>
+          <span id="ibsaSaleStatusMsg" style="font-size:13px;font-weight:700;color:#15803d;"></span>
+        </div>
+      </form>
+      <div id="ibsaSaleRecentList" style="margin-top:14px;border-top:1px solid #e2e8f0;padding-top:10px;font-size:13px;"></div>
+    `;
+
+    panel.style.display = "block";
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+    const qtyEl = document.getElementById("ibsaSaleQtyInput");
+    const priceEl = document.getElementById("ibsaSalePriceInput");
+    const totalEl = document.getElementById("ibsaSaleTotalDisplay");
+    const statusEl = document.getElementById("ibsaSaleStatusMsg");
+    const listEl = document.getElementById("ibsaSaleRecentList");
+
+    function recalc() {
+      const q = parseFloat(qtyEl.value || "0") || 0;
+      const p = parseFloat(priceEl.value || "0") || 0;
+      totalEl.value = (q * p).toFixed(2);
+    }
+    qtyEl.addEventListener("input", recalc);
+    priceEl.addEventListener("input", recalc);
+
+    document.getElementById("ibsaCloseSalePanelBtn")?.addEventListener("click", function () {
+      panel.style.display = "none";
+    });
+
+    document.getElementById("ibsaSaleEntryForm")?.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      const item = (document.getElementById("ibsaSaleItemInput").value || "").trim();
+      const qty = parseFloat(qtyEl.value || "0") || 0;
+      const price = parseFloat(priceEl.value || "0") || 0;
+      const note = (document.getElementById("ibsaSaleNoteInput").value || "").trim();
+      const total = (qty * price).toFixed(2);
+      if (!item || qty <= 0) return;
+
+      const row = document.createElement("div");
+      row.style.cssText = "padding:6px 8px;margin-top:6px;border-radius:7px;background:#fffbeb;border:1px solid #fde68a;display:flex;justify-content:space-between;gap:8px;";
+      row.innerHTML = `<span><strong>${item}</strong> (${qty} × ${price}) ${note ? "— " + note : ""}</span><strong>${total} ETB</strong>`;
+      listEl.prepend(row);
+      statusEl.textContent = t.savedMsg;
+      document.getElementById("ibsaSaleItemInput").value = "";
+      document.getElementById("ibsaSaleNoteInput").value = "";
+      recalc();
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    const el = e.target && e.target.closest ? e.target.closest("button, a, .card, .nav-card, .module-card, div") : null;
+    if (!el || el.closest("#ibsaSaleWorkspacePanel")) return;
+    const txt = ((el.innerText || el.textContent || "").trim()).toLowerCase();
+    if (!txt || txt.length > 45) return;
+
+    if (txt.includes("ሽያጭ") || txt === "sale" || txt === "sales" || txt.includes("gurgurtaa")) {
+      renderSalePanel();
+    }
+  }, false);
+
+  if (window.location.pathname.toLowerCase().endsWith("/sales")) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", renderSalePanel);
+    } else {
+      renderSalePanel();
+    }
+  }
+})();
+</script>
+
 </body>
 </html>
