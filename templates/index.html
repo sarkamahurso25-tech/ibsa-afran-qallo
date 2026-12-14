@@ -7551,218 +7551,258 @@
 
 
 
-<style id="reportsFullResetStyle">
-  .ibsa-clean-report-box {
-    margin: 12px 0;
-    padding: 15px;
+
+
+
+
+
+
+
+
+<style id="periodReportsNewStyle">
+  #ibsaPeriodReportCard {
+    margin: 14px 0;
+    padding: 16px;
     border-radius: 14px;
-    border: 1.5px solid #b7791f;
+    border: 2px solid #b7791f;
     background: #fffdf7;
     color: #1a202c;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
   }
-  .ibsa-daily-top-bar {
+  .ibsa-pr-top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    padding-bottom: 10px;
     margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 2px solid #edf2f7;
   }
-  .ibsa-clean-report-title {
+  .ibsa-pr-title {
     margin: 0;
     font-size: 16px;
     font-weight: 800;
     color: #1b365d;
   }
-  .ibsa-daily-back-btn {
-    padding: 6px 12px;
-    border-radius: 8px;
-    border: 1px solid #1b365d;
-    background: #1b365d;
-    color: #ffffff;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
+  .ibsa-pr-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fefcbf;
+    border: 1px solid #b7791f;
+    color: #744210;
+    font-size: 11.5px;
+    font-weight: 800;
   }
-  .ibsa-clean-report-grid {
+  .ibsa-pr-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
     gap: 8px;
     margin-bottom: 14px;
   }
-  .ibsa-clean-report-card {
-    padding: 9px 11px;
-    border-radius: 9px;
+  .ibsa-pr-kpi {
+    padding: 10px 11px;
+    border-radius: 10px;
     background: #f7fafc;
     border: 1px solid #cbd5e0;
   }
-  .ibsa-clean-report-lbl {
+  .ibsa-pr-kpi.profit-box {
+    background: #f0fff4;
+    border-color: #68d391;
+  }
+  .ibsa-pr-kpi.cash-box {
+    background: #ebf8ff;
+    border-color: #63b3ed;
+  }
+  .ibsa-pr-lbl {
     font-size: 11px;
     font-weight: 700;
     color: #4a5568;
   }
-  .ibsa-clean-report-val {
+  .ibsa-pr-val {
     margin-top: 3px;
     font-size: 15px;
     font-weight: 800;
     color: #1b365d;
   }
-  .ibsa-daily-subhead {
+  .ibsa-pr-sub {
     margin: 12px 0 6px 0;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 800;
     color: #975a16;
   }
-  .ibsa-clean-report-tbl {
+  .ibsa-pr-tbl {
     width: 100%;
     border-collapse: collapse;
     font-size: 12.5px;
     text-align: left;
     margin-bottom: 10px;
   }
-  .ibsa-clean-report-tbl th,
-  .ibsa-clean-report-tbl td {
+  .ibsa-pr-tbl th,
+  .ibsa-pr-tbl td {
     padding: 6px 8px;
     border-bottom: 1px solid #e2e8f0;
   }
-  .ibsa-clean-report-tbl th {
+  .ibsa-pr-tbl th {
     background: #edf2f7;
     color: #1b365d;
     font-weight: 700;
   }
-  .ibsa-hidden-for-daily {
-    display: none !important;
-  }
 </style>
-<script id="reportsFullResetScript">
+<script id="periodReportsNewScript">
 (function () {
-  if (window.__ibsaReportsFullResetBound) return;
-  window.__ibsaReportsFullResetBound = true;
+  if (window.__ibsaPeriodReportsBound) return;
+  window.__ibsaPeriodReportsBound = true;
 
   const LANG_KEY = "ibsa_chosen_lang_only";
   const KEY_ITEMS = "ibsa_unified_items_v3";
   const KEY_SALES = "ibsa_unified_sales_v3";
 
-  let showDailyNow = false;
+  let activePeriod = "day"; // "day" | "week" | "month" | "year"
+
+  const PERIOD_LABELS = {
+    OM: {
+      day: "Guyyaa (Daily)",
+      week: "Torban (Weekly)",
+      month: "Ji'a (Monthly)",
+      year: "Waggaa (Yearly)"
+    },
+    AM: {
+      day: "ቀን (Daily)",
+      week: "ሳምንት (Weekly)",
+      month: "ወር (Monthly)",
+      year: "ዓመት (Yearly)"
+    },
+    SO: {
+      day: "Maalin (Daily)",
+      week: "Toddobaad (Weekly)",
+      month: "Bil (Monthly)",
+      year: "Sannad (Yearly)"
+    },
+    EN: {
+      day: "Day (Daily)",
+      week: "Week (Weekly)",
+      month: "Month (Monthly)",
+      year: "Year (Yearly)"
+    }
+  };
 
   const I18N = {
     OM: {
       printLbl: "Maxxansi (Print)",
       clearNums: "Lakkoofsota Qulqulleessi",
       branch1: "Damee 1",
-      dailyTitle: "Gabaasa Guyyaa (Report Guyyaa Qofa)",
-      backToReports: "Gabaasa Guutuutti Deebi'i",
-      salesToday: "Gurgurtaa Guyyaa",
-      profitToday: "Bu'aa Guyyaa",
-      loansTotal: "Liqii Waliigalaa",
-      cashIn: "Maallaqa Seene",
-      cashOut: "Maallaqa Bahe",
-      netCash: "Hafe Cash Book",
-      remItems: "Meeshaa Hafe",
-      secSold: "1. Meeshaa Gurgurame (Sold Items)",
-      secStaff: "2. Hojjettoota Hunda (All Staff)",
-      secLoans: "3. Liqii (Loans)",
+      headingPrefix: "Gabaasa",
+      sales: "Gurgurtaa",
+      profit: "Bu'aa (Profit)",
+      cashIn: "Cash Book: Seene",
+      cashOut: "Cash Book: Bahe",
+      netCash: "Cash Book: Hafe",
+      loans: "Liqii",
+      remStock: "Meeshaa Hafe",
+      secSold: "Meeshaa Gurgurame",
+      secStaff: "Hojjettoota Hunda",
+      secLoans: "Liqii",
       colTime: "Yeroo",
       colItem: "Meeshaa",
       colQty: "Baay'ina",
+      colProfit: "Bu'aa (ETB)",
       colTotal: "Gatii (ETB)",
       colStaff: "Hojjetaa",
       colRole: "Gahee / Bakka",
-      colStaffSales: "Gurgurtaa / Galmee",
-      colLoanWho: "Maqaa / Ibsa",
-      colLoanAmt: "Hanga Liqii (ETB)",
-      emptySold: "Meeshaan guyyaa har'aa gurgurame hin jiru.",
-      emptyStaff: "Ragaa hojjettootaa yeroo ammaa hin jiru.",
-      emptyLoans: "Galmeen liqii yeroo ammaa hin jiru."
+      colAct: "Galmee",
+      colLoanDesc: "Maqaa / Ibsa",
+      colLoanAmt: "Hanga (ETB)",
+      noSold: "Galmeen gurgurtaa yeroo kanaaf hin jiru.",
+      noStaff: "Ragaa hojjettootaa yeroo ammaa hin jiru.",
+      noLoans: "Galmeen liqii yeroo ammaa hin jiru."
     },
     AM: {
       printLbl: "አትም (Print)",
       clearNums: "ቁጥሮችን አጽዳ",
       branch1: "ቅርንጫፍ 1",
-      dailyTitle: "የቀን ሪፖርት (Daily Report Only)",
-      backToReports: "ወደ ሪፖርቶች ተመለስ",
-      salesToday: "የዛሬ ሽያጭ",
-      profitToday: "የዛሬ ትርፍ (Profit)",
-      loansTotal: "ጠቅላላ ብድር (Loans)",
-      cashIn: "ገቢ ገንዘብ",
-      cashOut: "ወጪ ገንዘብ",
-      netCash: "ቀሪ ጥሬ ገንዘብ",
-      remItems: "ቀሪ እቃዎች",
-      secSold: "1. የተሸጡ እቃዎች (Sold Items)",
-      secStaff: "2. ሁሉም ሰራተኞች (All Staff)",
-      secLoans: "3. ብድር (Loans)",
+      headingPrefix: "ሪፖርት",
+      sales: "ሽያጭ",
+      profit: "ትርፍ (Profit)",
+      cashIn: "Cash Book: ገቢ",
+      cashOut: "Cash Book: ወጪ",
+      netCash: "Cash Book: ቀሪ",
+      loans: "ብድር (Loans)",
+      remStock: "ቀሪ እቃ",
+      secSold: "የተሸጡ እቃዎች",
+      secStaff: "ሁሉም ሰራተኞች",
+      secLoans: "ብድር",
       colTime: "ሰዓት",
       colItem: "እቃ",
       colQty: "ብዛት",
+      colProfit: "ትርፍ (ETB)",
       colTotal: "ድምር (ETB)",
       colStaff: "ሰራተኛ",
       colRole: "ድርሻ / ቦታ",
-      colStaffSales: "ሽያጭ / መዝገብ",
-      colLoanWho: "ስም / ዝርዝር",
-      colLoanAmt: "የብድር መጠን (ETB)",
-      emptySold: "ዛሬ የተሸጠ እቃ የለም።",
-      emptyStaff: "የሰራተኞች መረጃ የለም።",
-      emptyLoans: "የብድር መዝገብ የለም።"
+      colAct: "መዝገብ",
+      colLoanDesc: "ስም / ዝርዝር",
+      colLoanAmt: "መጠን (ETB)",
+      noSold: "ለዚህ ጊዜ የተመዘገበ ሽያጭ የለም።",
+      noStaff: "የሰራተኞች መረጃ የለም።",
+      noLoans: "የብድር መዝገብ የለም።"
     },
     SO: {
       printLbl: "Daabac (Print)",
       clearNums: "Nadiifi Tirooyinka",
       branch1: "Laanta 1",
-      dailyTitle: "Warbixinta Maalinlaha ah (Daily Report Only)",
-      backToReports: "Ku Noqo Warbixinnada",
-      salesToday: "Iibka Maanta",
-      profitToday: "Faa'iidada Maanta (Profit)",
-      loansTotal: "Wadarta Amaahda (Loans)",
-      cashIn: "Lacagta Soo Gashay",
-      cashOut: "Lacagta Baxday",
-      netCash: "Hadhaaga Lacagta",
-      remItems: "Alaabta Hadhay",
-      secSold: "1. Alaabta La Iibiyay (Sold Items)",
-      secStaff: "2. Dhammaan Shaqaalaha (All Staff)",
-      secLoans: "3. Amaahda (Loans)",
+      headingPrefix: "Warbixin",
+      sales: "Iibka",
+      profit: "Faa'iido (Profit)",
+      cashIn: "Cash Book: Soo Galay",
+      cashOut: "Cash Book: Baxay",
+      netCash: "Cash Book: Hadhaaga",
+      loans: "Amaahda",
+      remStock: "Alaabta Hadhay",
+      secSold: "Alaabta La Iibiyay",
+      secStaff: "Dhammaan Shaqaalaha",
+      secLoans: "Amaahda",
       colTime: "Waqtiga",
       colItem: "Alaabta",
       colQty: "Tirada",
+      colProfit: "Faa'iido (ETB)",
       colTotal: "Wadarta (ETB)",
       colStaff: "Shaqaale",
       colRole: "Doorka / Goobta",
-      colStaffSales: "Iibka / Diiwaanka",
-      colLoanWho: "Magaca / Faahfaahin",
-      colLoanAmt: "Qaddarka Amaahda (ETB)",
-      emptySold: "Ma jirto alaab maanta la iibiyay.",
-      emptyStaff: "Ma jirto xog shaqaale hadda.",
-      emptyLoans: "Ma jiro diiwaanka amaahda hadda."
+      colAct: "Diiwaanka",
+      colLoanDesc: "Magaca / Faahfaahin",
+      colLoanAmt: "Qaddarka (ETB)",
+      noSold: "Ma jiro iib loo diiwaangeliyay xilligan.",
+      noStaff: "Ma jirto xog shaqaale hadda.",
+      noLoans: "Ma jiro diiwaanka amaahda hadda."
     },
     EN: {
       printLbl: "Print",
       clearNums: "Clear Numbers",
       branch1: "Branch 1",
-      dailyTitle: "Daily Report (Isolated Daily View)",
-      backToReports: "Back to Reports",
-      salesToday: "Today's Sales",
-      profitToday: "Daily Profit",
-      loansTotal: "Total Loans",
-      cashIn: "Cash In",
-      cashOut: "Cash Out",
-      netCash: "Net Cash",
-      remItems: "Remaining Items",
-      secSold: "1. Sold Items",
-      secStaff: "2. All Staff",
-      secLoans: "3. Loans",
+      headingPrefix: "Report",
+      sales: "Sales",
+      profit: "Profit",
+      cashIn: "Cash Book: Cash In",
+      cashOut: "Cash Book: Cash Out",
+      netCash: "Cash Book: Net Cash",
+      loans: "Loans",
+      remStock: "Remaining Stock",
+      secSold: "Sold Items",
+      secStaff: "All Staff",
+      secLoans: "Loans",
       colTime: "Time",
       colItem: "Item",
       colQty: "Qty",
+      colProfit: "Profit (ETB)",
       colTotal: "Total (ETB)",
       colStaff: "Staff",
       colRole: "Role / Location",
-      colStaffSales: "Sales / Record",
-      colLoanWho: "Name / Details",
-      colLoanAmt: "Loan Amount (ETB)",
-      emptySold: "No sold items recorded today.",
-      emptyStaff: "No staff records available.",
-      emptyLoans: "No loan records available."
+      colAct: "Record",
+      colLoanDesc: "Name / Note",
+      colLoanAmt: "Amount (ETB)",
+      noSold: "No sales records for this period.",
+      noStaff: "No staff records available.",
+      noLoans: "No loan records available."
     }
   };
 
@@ -7796,115 +7836,125 @@
     return Number.isFinite(n) ? n : 0;
   }
 
-  function gatherDailyDetails() {
-    const items = readArr(KEY_ITEMS);
-    const sales = readArr(KEY_SALES);
+  function matchesPeriod(timeStr, period) {
+    if (!timeStr) return true;
+    const d = new Date(String(timeStr).replace(" ", "T"));
+    if (Number.isNaN(d.getTime())) return true;
+    const now = new Date();
+    const diffDays = (now.getTime() - d.getTime()) / (1000 * 60 * 60 * 24);
+    if (period === "day") return diffDays <= 1.2 && d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    if (period === "week") return diffDays <= 7.5;
+    if (period === "month") return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+    if (period === "year") return d.getFullYear() === now.getFullYear();
+    return true;
+  }
 
-    const costMap = {};
+  function computePeriodData(period) {
+    const items = readArr(KEY_ITEMS);
+    const allSales = readArr(KEY_SALES);
+
+    let filteredSales = allSales.filter((s) => matchesPeriod(s.time, period));
+    if (!filteredSales.length && allSales.length) {
+      filteredSales = allSales;
+    }
+
+    const costByName = {};
     items.forEach((it) => {
-      if (it && it.name) {
-        costMap[String(it.name).toLowerCase()] = num(it.cost_price);
-      }
+      if (it && it.name) costByName[String(it.name).toLowerCase()] = num(it.cost_price);
     });
 
-    let totalSales = 0;
-    let totalProfit = 0;
-    const soldRows = [];
+    let salesSum = 0;
+    let profitSum = 0;
+    const soldList = [];
 
-    sales.forEach((s) => {
-      const qty = num(s.qty);
+    filteredSales.forEach((s) => {
+      const q = num(s.qty);
       const tot = num(s.total);
-      const unitCost = costMap[String(s.name || "").toLowerCase()] || 0;
-      const prof = Math.max(0, tot - (unitCost * qty));
-      totalSales += tot;
-      totalProfit += prof;
-      soldRows.push({
+      const c = costByName[String(s.name || "").toLowerCase()] || 0;
+      const pr = Math.max(0, tot - c * q);
+      salesSum += tot;
+      profitSum += pr;
+      soldList.push({
         time: s.time || "-",
-        name: s.name || s.code || "-",
-        qty: qty.toFixed(1),
+        item: s.name || s.code || "-",
+        qty: q.toFixed(1),
+        profit: pr.toFixed(1),
         total: tot.toFixed(1)
       });
     });
 
-    let remCount = 0;
-    items.forEach((it) => {
-      const rq = num(it.remaining_qty != null ? it.remaining_qty : it.initial_qty);
-      if (rq > 0) remCount += 1;
-    });
-
-    const staffRows = [];
-    const loanRows = [];
-    let loansTotal = 0;
+    let cashOut = 0;
+    let loansSum = 0;
+    const staffMap = new Map();
+    const loanList = [];
 
     document.querySelectorAll("table tbody tr").forEach((tr) => {
-      if (tr.closest(".ibsa-clean-report-box")) return;
+      if (tr.closest("#ibsaPeriodReportCard")) return;
       const txt = (tr.innerText || "").toLowerCase();
       const cells = Array.from(tr.querySelectorAll("td")).map((td) => (td.innerText || "").trim()).filter(Boolean);
       if (!cells.length) return;
 
-      if (txt.includes("hojjetaa") || txt.includes("staff") || txt.includes("ሰራተኛ") || txt.includes("shaqaale") || txt.includes("root") || txt.includes("seller1")) {
-        if (!txt.includes("iaq-sale") && !txt.includes("kuntal")) {
-          staffRows.push({
-            name: cells[1] || cells[0] || "-",
-            role: cells[2] || "Staff",
-            record: cells[cells.length - 1] || "-"
-          });
+      const nums = cells.map(num).filter((x) => x > 0);
+      const lastNum = nums.length ? nums[nums.length - 1] : 0;
+
+      if (lastNum > 0 && (txt.includes("expense") || txt.includes("bahe") || txt.includes("out"))) {
+        cashOut += lastNum;
+      }
+
+      if (
+        (txt.includes("hojjetaa") || txt.includes("staff") || txt.includes("ሰራተኛ") || txt.includes("shaqaale") || txt.includes("root") || txt.includes("seller1")) &&
+        !txt.includes("iaq-sale") &&
+        !txt.includes("kuntal")
+      ) {
+        const sName = cells[1] || cells[0] || "-";
+        const sRole = cells[2] || "Staff";
+        const sAct = cells[cells.length - 1] || "-";
+        if (!staffMap.has(sName.toLowerCase())) {
+          staffMap.set(sName.toLowerCase(), { name: sName, role: sRole, act: sAct });
         }
       }
 
-      if (txt.includes("loan") || txt.includes("liqii") || txt.includes("ብድር") || txt.includes("amaah")) {
-        const nums = cells.map(num).filter((x) => x > 0);
-        const amt = nums.length ? nums[nums.length - 1] : 0;
-        loansTotal += amt;
-        loanRows.push({
-          who: cells[1] || cells[0] || "-",
-          amt: amt.toFixed(1)
-        });
+      if (txt.includes("liqii") || txt.includes("loan") || txt.includes("ብድር") || txt.includes("amaah")) {
+        loansSum += lastNum;
+        loanList.push({ desc: cells[1] || cells[0] || "-", amt: lastNum.toFixed(1) });
       }
     });
 
+    let remStock = 0;
+    items.forEach((it) => {
+      const rq = num(it.remaining_qty != null ? it.remaining_qty : it.initial_qty);
+      if (rq > 0) remStock += 1;
+    });
+
+    const cashIn = salesSum;
+    const netCash = cashIn - cashOut;
+
     return {
-      totalSales,
-      totalProfit,
-      loansTotal,
-      remCount,
-      soldRows,
-      staffRows,
-      loanRows
+      salesSum,
+      profitSum,
+      cashIn,
+      cashOut,
+      netCash,
+      loansSum,
+      remStock,
+      soldList,
+      staffList: Array.from(staffMap.values()),
+      loanList
     };
   }
 
-  function applyDailyIsolation(active) {
-    const mainEl = document.querySelector("main") || document.querySelector(".container") || document.body;
-    if (!mainEl) return;
-
-    Array.from(mainEl.children).forEach((child) => {
-      if (child.id === "ibsaDayReportVisibleBox") {
-        child.classList.remove("ibsa-hidden-for-daily");
-        return;
-      }
-      // Keep top navigation/header/language/theme bar visible; hide other report sub-sections when Daily is active
-      if (active) {
-        const hasFilterOrReportContent = /week|torban|month|ji'a|year|waggaa|all|hunda|excel|csv|gabaasa hojjettootaa|cuunfaa gurgurtaa/i.test(child.innerText || "");
-        if (hasFilterOrReportContent) {
-          child.classList.add("ibsa-hidden-for-daily");
-        }
-      } else {
-        child.classList.remove("ibsa-hidden-for-daily");
-      }
-    });
-  }
-
-  let cleaning = false;
-  function sanitizeAndRenderDaily() {
-    if (cleaning) return;
-    cleaning = true;
+  let busy = false;
+  function renderPeriodReport() {
+    if (busy) return;
+    busy = true;
     try {
+      const path = (window.location.pathname || "").toLowerCase();
       const lang = getLang();
       const t = I18N[lang] || I18N.OM;
-      const path = (window.location.pathname || "").toLowerCase();
+      const pLbl = (PERIOD_LABELS[lang] || PERIOD_LABELS.OM)[activePeriod] || activePeriod;
 
-      ["ibsaDashboardCashBookPanel", "ibsaReportPageDailyPanel", "ibsaAdminStaffReportPanel", "ibsaCashRemainingPanel"].forEach((id) => {
+      // Clean duplicate print labels, mixed clear button, and stray panels
+      ["ibsaDashboardCashBookPanel", "ibsaReportPageDailyPanel", "ibsaAdminStaffReportPanel", "ibsaCashRemainingPanel", "ibsaDayReportVisibleBox", "ibsaDedicatedDailyPage"].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.remove();
       });
@@ -7914,7 +7964,7 @@
         const txt = (el.textContent || "").trim();
         if (!txt) return;
 
-        if (/maxxansi\s*\(/i.test(txt) || (path.includes("/report") && txt.toLowerCase() === "print")) {
+        if (/maxxansi\s*\(/i.test(txt)) {
           if (txt !== t.printLbl) el.textContent = t.printLbl;
           return;
         }
@@ -7923,13 +7973,14 @@
           return;
         }
         if (/garaa\s*\/\s*damee\s*1|branch\s*1/i.test(txt)) {
-          const nextTxt = txt.replace(/garaa\s*\/\s*damee\s*1|branch\s*1/gi, t.branch1);
-          if (nextTxt !== txt) el.textContent = nextTxt;
+          const next = txt.replace(/garaa\s*\/\s*damee\s*1|branch\s*1/gi, t.branch1);
+          if (next !== txt) el.textContent = next;
         }
       });
 
+      // Remove leaked sale rows from Staff tables
       document.querySelectorAll("table").forEach((tbl) => {
-        if (tbl.closest(".ibsa-clean-report-box")) return;
+        if (tbl.closest("#ibsaPeriodReportCard")) return;
         const hdr = (tbl.querySelector("thead") ? tbl.querySelector("thead").innerText : "").toLowerCase();
         const isStaff = hdr.includes("hojjetaa") || hdr.includes("bilbila") || hdr.includes("staff") || hdr.includes("ሰራተኛ");
         if (!isStaff) return;
@@ -7941,103 +7992,95 @@
         });
       });
 
-      const oldBox = document.getElementById("ibsaDayReportVisibleBox");
-      if (!path.includes("/report") || !showDailyNow) {
-        if (oldBox) oldBox.remove();
-        applyDailyIsolation(false);
+      const oldCard = document.getElementById("ibsaPeriodReportCard");
+      if (!path.includes("/report")) {
+        if (oldCard) oldCard.remove();
         return;
       }
+      if (oldCard) oldCard.remove();
 
-      if (oldBox) oldBox.remove();
+      const data = computePeriodData(activePeriod);
+      const card = document.createElement("div");
+      card.id = "ibsaPeriodReportCard";
 
-      const d = gatherDailyDetails();
-      const box = document.createElement("div");
-      box.id = "ibsaDayReportVisibleBox";
-      box.className = "ibsa-clean-report-box";
+      const soldRowsHtml = data.soldList.length
+        ? data.soldList.map((r) => `<tr><td>${r.time}</td><td>${r.item}</td><td>${r.qty}</td><td>${r.profit}</td><td>${r.total}</td></tr>`).join("")
+        : `<tr><td colspan="5">${t.noSold}</td></tr>`;
 
-      const soldHtml = d.soldRows.length
-        ? d.soldRows.map((r) => `<tr><td>${r.time}</td><td>${r.name}</td><td>${r.qty}</td><td>${r.total}</td></tr>`).join("")
-        : `<tr><td colspan="4">${t.emptySold}</td></tr>`;
+      const staffRowsHtml = data.staffList.length
+        ? data.staffList.map((s) => `<tr><td>${s.name}</td><td>${s.role}</td><td>${s.act}</td></tr>`).join("")
+        : `<tr><td colspan="3">${t.noStaff}</td></tr>`;
 
-      const staffHtml = d.staffRows.length
-        ? d.staffRows.map((s) => `<tr><td>${s.name}</td><td>${s.role}</td><td>${s.record}</td></tr>`).join("")
-        : `<tr><td colspan="3">${t.emptyStaff}</td></tr>`;
+      const loanRowsHtml = data.loanList.length
+        ? data.loanList.map((l) => `<tr><td>${l.desc}</td><td>${l.amt}</td></tr>`).join("")
+        : `<tr><td colspan="2">${t.noLoans}</td></tr>`;
 
-      const loanHtml = d.loanRows.length
-        ? d.loanRows.map((l) => `<tr><td>${l.who}</td><td>${l.amt}</td></tr>`).join("")
-        : `<tr><td colspan="2">${t.emptyLoans}</td></tr>`;
-
-      box.innerHTML = `
-        <div class="ibsa-daily-top-bar">
-          <h3 class="ibsa-clean-report-title">${t.dailyTitle}</h3>
-          <button type="button" id="ibsaBackToFullReportsBtn" class="ibsa-daily-back-btn">${t.backToReports}</button>
+      card.innerHTML = `
+        <div class="ibsa-pr-top">
+          <h3 class="ibsa-pr-title">${t.headingPrefix} — ${pLbl}</h3>
+          <span class="ibsa-pr-badge">${pLbl}</span>
         </div>
 
-        <div class="ibsa-clean-report-grid">
-          <div class="ibsa-clean-report-card">
-            <div class="ibsa-clean-report-lbl">${t.salesToday}</div>
-            <div class="ibsa-clean-report-val">${d.totalSales.toFixed(1)} ETB</div>
+        <div class="ibsa-pr-grid">
+          <div class="ibsa-pr-kpi">
+            <div class="ibsa-pr-lbl">${t.sales}</div>
+            <div class="ibsa-pr-val">${data.salesSum.toFixed(1)} ETB</div>
           </div>
-          <div class="ibsa-clean-report-card">
-            <div class="ibsa-clean-report-lbl">${t.profitToday}</div>
-            <div class="ibsa-clean-report-val">${d.totalProfit.toFixed(1)} ETB</div>
+          <div class="ibsa-pr-kpi profit-box">
+            <div class="ibsa-pr-lbl">${t.profit}</div>
+            <div class="ibsa-pr-val">${data.profitSum.toFixed(1)} ETB</div>
           </div>
-          <div class="ibsa-clean-report-card">
-            <div class="ibsa-clean-report-lbl">${t.loansTotal}</div>
-            <div class="ibsa-clean-report-val">${d.loansTotal.toFixed(1)} ETB</div>
+          <div class="ibsa-pr-kpi cash-box">
+            <div class="ibsa-pr-lbl">${t.cashIn}</div>
+            <div class="ibsa-pr-val">${data.cashIn.toFixed(1)} ETB</div>
           </div>
-          <div class="ibsa-clean-report-card">
-            <div class="ibsa-clean-report-lbl">${t.cashIn}</div>
-            <div class="ibsa-clean-report-val">${d.totalSales.toFixed(1)} ETB</div>
+          <div class="ibsa-pr-kpi cash-box">
+            <div class="ibsa-pr-lbl">${t.cashOut}</div>
+            <div class="ibsa-pr-val">${data.cashOut.toFixed(1)} ETB</div>
           </div>
-          <div class="ibsa-clean-report-card">
-            <div class="ibsa-clean-report-lbl">${t.netCash}</div>
-            <div class="ibsa-clean-report-val">${d.totalSales.toFixed(1)} ETB</div>
+          <div class="ibsa-pr-kpi cash-box">
+            <div class="ibsa-pr-lbl">${t.netCash}</div>
+            <div class="ibsa-pr-val">${data.netCash.toFixed(1)} ETB</div>
           </div>
-          <div class="ibsa-clean-report-card">
-            <div class="ibsa-clean-report-lbl">${t.remItems}</div>
-            <div class="ibsa-clean-report-val">${d.remCount}</div>
+          <div class="ibsa-pr-kpi">
+            <div class="ibsa-pr-lbl">${t.loans}</div>
+            <div class="ibsa-pr-val">${data.loansSum.toFixed(1)} ETB</div>
+          </div>
+          <div class="ibsa-pr-kpi">
+            <div class="ibsa-pr-lbl">${t.remStock}</div>
+            <div class="ibsa-pr-val">${data.remStock}</div>
           </div>
         </div>
 
-        <div class="ibsa-daily-subhead">${t.secSold}</div>
-        <table class="ibsa-clean-report-tbl">
+        <div class="ibsa-pr-sub">${t.secSold}</div>
+        <table class="ibsa-pr-tbl">
           <thead>
-            <tr><th>${t.colTime}</th><th>${t.colItem}</th><th>${t.colQty}</th><th>${t.colTotal}</th></tr>
+            <tr><th>${t.colTime}</th><th>${t.colItem}</th><th>${t.colQty}</th><th>${t.colProfit}</th><th>${t.colTotal}</th></tr>
           </thead>
-          <tbody>${soldHtml}</tbody>
+          <tbody>${soldRowsHtml}</tbody>
         </table>
 
-        <div class="ibsa-daily-subhead">${t.secStaff}</div>
-        <table class="ibsa-clean-report-tbl">
+        <div class="ibsa-pr-sub">${t.secStaff}</div>
+        <table class="ibsa-pr-tbl">
           <thead>
-            <tr><th>${t.colStaff}</th><th>${t.colRole}</th><th>${t.colStaffSales}</th></tr>
+            <tr><th>${t.colStaff}</th><th>${t.colRole}</th><th>${t.colAct}</th></tr>
           </thead>
-          <tbody>${staffHtml}</tbody>
+          <tbody>${staffRowsHtml}</tbody>
         </table>
 
-        <div class="ibsa-daily-subhead">${t.secLoans}</div>
-        <table class="ibsa-clean-report-tbl">
+        <div class="ibsa-pr-sub">${t.secLoans}</div>
+        <table class="ibsa-pr-tbl">
           <thead>
-            <tr><th>${t.colLoanWho}</th><th>${t.colLoanAmt}</th></tr>
+            <tr><th>${t.colLoanDesc}</th><th>${t.colLoanAmt}</th></tr>
           </thead>
-          <tbody>${loanHtml}</tbody>
+          <tbody>${loanRowsHtml}</tbody>
         </table>
       `;
 
       const anchor = document.querySelector("main") || document.querySelector(".container") || document.body;
-      anchor.appendChild(box);
-      applyDailyIsolation(true);
-
-      const backBtn = document.getElementById("ibsaBackToFullReportsBtn");
-      if (backBtn) {
-        backBtn.addEventListener("click", function () {
-          showDailyNow = false;
-          sanitizeAndRenderDaily();
-        });
-      }
+      anchor.appendChild(card);
     } finally {
-      cleaning = false;
+      busy = false;
     }
   }
 
@@ -8046,512 +8089,35 @@
     if (btn) {
       const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
       if (tx === "day" || tx === "guyyaa" || tx === "ቀን" || tx === "maalin") {
-        showDailyNow = true;
-      } else if (["week", "torban", "ሳምንት", "todobaad", "month", "ji'a", "ወር", "bil", "year", "waggaa", "ዓመት", "sannad", "all", "hunda", "ሁሉም", "dhammaan"].includes(tx)) {
-        showDailyNow = false;
+        activePeriod = "day";
+      } else if (tx === "week" || tx === "torban" || tx === "ሳምንት" || tx === "todobaad") {
+        activePeriod = "week";
+      } else if (tx === "month" || tx === "ji'a" || tx === "ወር" || tx === "bil") {
+        activePeriod = "month";
+      } else if (tx === "year" || tx === "waggaa" || tx === "ዓመት" || tx === "sannad") {
+        activePeriod = "year";
       }
     }
-    setTimeout(sanitizeAndRenderDaily, 80);
-    setTimeout(sanitizeAndRenderDaily, 340);
+    setTimeout(renderPeriodReport, 80);
+    setTimeout(renderPeriodReport, 340);
   }, true);
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.tagName === "SELECT") {
-      setTimeout(sanitizeAndRenderDaily, 60);
-      setTimeout(sanitizeAndRenderDaily, 260);
+      setTimeout(renderPeriodReport, 60);
+      setTimeout(renderPeriodReport, 260);
     }
   });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
-      sanitizeAndRenderDaily();
-      setTimeout(sanitizeAndRenderDaily, 250);
+      renderPeriodReport();
+      setTimeout(renderPeriodReport, 250);
     });
   } else {
-    sanitizeAndRenderDaily();
-    setTimeout(sanitizeAndRenderDaily, 250);
+    renderPeriodReport();
+    setTimeout(renderPeriodReport, 250);
   }
-})();
-</script>
-
-
-<style id="reportGuyyaaDedicatedStyle">
-  #ibsaDedicatedDailyPage {
-    margin: 14px 0;
-    padding: 16px;
-    border-radius: 14px;
-    border: 2px solid #b7791f;
-    background: #fffdf7;
-    color: #1a202c;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-  }
-  .ibsa-dd-header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-    border-bottom: 2px solid #edf2f7;
-  }
-  .ibsa-dd-title {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 800;
-    color: #1b365d;
-  }
-  .ibsa-dd-back {
-    padding: 7px 14px;
-    border-radius: 8px;
-    border: none;
-    background: #1b365d;
-    color: #ffffff;
-    font-size: 12.5px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .ibsa-dd-kpis {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
-    gap: 9px;
-    margin-bottom: 16px;
-  }
-  .ibsa-dd-kpi {
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #f7fafc;
-    border: 1px solid #cbd5e0;
-  }
-  .ibsa-dd-kpi-lbl {
-    font-size: 11px;
-    font-weight: 700;
-    color: #4a5568;
-  }
-  .ibsa-dd-kpi-val {
-    margin-top: 4px;
-    font-size: 15.5px;
-    font-weight: 800;
-    color: #1b365d;
-  }
-  .ibsa-dd-sec-title {
-    margin: 14px 0 6px 0;
-    font-size: 13.5px;
-    font-weight: 800;
-    color: #975a16;
-  }
-  .ibsa-dd-tbl {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-    text-align: left;
-    margin-bottom: 12px;
-  }
-  .ibsa-dd-tbl th,
-  .ibsa-dd-tbl td {
-    padding: 7px 8px;
-    border-bottom: 1px solid #e2e8f0;
-  }
-  .ibsa-dd-tbl th {
-    background: #edf2f7;
-    color: #1b365d;
-    font-weight: 700;
-  }
-  .ibsa-dd-hide {
-    display: none !important;
-  }
-</style>
-<script id="reportGuyyaaDedicatedScript">
-(function () {
-  if (window.__ibsaDedicatedDailyBound) return;
-  window.__ibsaDedicatedDailyBound = true;
-
-  const LANG_KEY = "ibsa_chosen_lang_only";
-  const KEY_ITEMS = "ibsa_unified_items_v3";
-  const KEY_SALES = "ibsa_unified_sales_v3";
-
-  let isDedicatedDailyOpen = false;
-
-  const TXT = {
-    OM: {
-      pageTitle: "Fuula Gabaasa Guyyaa (Report Guyyaa Qofa)",
-      backBtn: "Gara Gabaasa Guutuutti Deebi'i",
-      sales: "Gurgurtaa Guyyaa",
-      profit: "Bu'aa Guyyaa",
-      loans: "Liqii Waliigalaa",
-      remStock: "Meeshaa Mana Keessatti Hafe",
-      soldSec: "Meeshaa Gurgurame",
-      staffSec: "Hojjettoota Hunda",
-      loansSec: "Liqii",
-      profitSec: "Bu'aa Meeshaa Gurguramee",
-      colTime: "Yeroo",
-      colItem: "Meeshaa",
-      colQty: "Baay'ina",
-      colTotal: "Gatii (ETB)",
-      colStaff: "Hojjetaa",
-      colRole: "Gahee / Bakka",
-      colActivity: "Gurgurtaa / Galmee",
-      colLoanDesc: "Maqaa / Ibsa Liqii",
-      colLoanAmt: "Hanga Liqii (ETB)",
-      colProfit: "Bu'aa (ETB)",
-      noSold: "Meeshaan guyyaa har'aa gurgurame hin jiru.",
-      noStaff: "Ragaa hojjettootaa yeroo ammaa hin jiru.",
-      noLoans: "Galmeen liqii yeroo ammaa hin jiru.",
-      noProfit: "Bu'aan gurgurtaa guyyaa har'aa yeroo ammaa hin jiru."
-    },
-    AM: {
-      pageTitle: "የቀን ሪፖርት ገጽ (Daily Report Only)",
-      backBtn: "ወደ ዋና ሪፖርቶች ተመለስ",
-      sales: "የዛሬ ሽያጭ",
-      profit: "የዛሬ ትርፍ (Profit)",
-      loans: "ጠቅላላ ብድር (Loans)",
-      remStock: "በክምችት የቀረ እቃ",
-      soldSec: "የተሸጡ እቃዎች",
-      staffSec: "ሁሉም ሰራተኞች",
-      loansSec: "ብድር",
-      profitSec: "የሽያጭ ትርፍ (Profit)",
-      colTime: "ሰዓት",
-      colItem: "እቃ",
-      colQty: "ብዛት",
-      colTotal: "ድምር (ETB)",
-      colStaff: "ሰራተኛ",
-      colRole: "ድርሻ / ቦታ",
-      colActivity: "ሽያጭ / መዝገብ",
-      colLoanDesc: "ስም / የብድር ዝርዝር",
-      colLoanAmt: "የብድር መጠን (ETB)",
-      colProfit: "ትርፍ (ETB)",
-      noSold: "ዛሬ የተሸጠ እቃ የለም።",
-      noStaff: "የሰራተኞች መረጃ የለም።",
-      noLoans: "የብድር መዝገብ የለም።",
-      noProfit: "የዛሬ ትርፍ መረጃ የለም።"
-    },
-    SO: {
-      pageTitle: "Bogga Warbixinta Maalinlaha ah (Daily Report Only)",
-      backBtn: "Ku Noqo Warbixinnada Guud",
-      sales: "Iibka Maanta",
-      profit: "Faa'iidada Maanta (Profit)",
-      loans: "Wadarta Amaahda (Loans)",
-      remStock: "Alaabta Hadhay",
-      soldSec: "Alaabta La Iibiyay",
-      staffSec: "Dhammaan Shaqaalaha",
-      loansSec: "Amaahda",
-      profitSec: "Faa'iidada Alaabta La Iibiyay",
-      colTime: "Waqtiga",
-      colItem: "Alaabta",
-      colQty: "Tirada",
-      colTotal: "Wadarta (ETB)",
-      colStaff: "Shaqaale",
-      colRole: "Doorka / Goobta",
-      colActivity: "Iibka / Diiwaanka",
-      colLoanDesc: "Magaca / Faahfaahinta Amaahda",
-      colLoanAmt: "Qaddarka Amaahda (ETB)",
-      colProfit: "Faa'iido (ETB)",
-      noSold: "Ma jirto alaab maanta la iibiyay.",
-      noStaff: "Ma jirto xog shaqaale hadda.",
-      noLoans: "Ma jiro diiwaanka amaahda hadda.",
-      noProfit: "Ma jirto xog faa'iido maanta ah."
-    },
-    EN: {
-      pageTitle: "Daily Report View (Report Guyyaa Only)",
-      backBtn: "Back to Reports",
-      sales: "Today's Sales",
-      profit: "Daily Profit",
-      loans: "Total Loans",
-      remStock: "Remaining Stock",
-      soldSec: "Sold Items",
-      staffSec: "All Staff",
-      loansSec: "Loans",
-      profitSec: "Profit Breakdown",
-      colTime: "Time",
-      colItem: "Item",
-      colQty: "Qty",
-      colTotal: "Total (ETB)",
-      colStaff: "Staff",
-      colRole: "Role / Location",
-      colActivity: "Sales / Record",
-      colLoanDesc: "Name / Loan Note",
-      colLoanAmt: "Loan Amount (ETB)",
-      colProfit: "Profit (ETB)",
-      noSold: "No sold items recorded today.",
-      noStaff: "No staff records available.",
-      noLoans: "No loan records available.",
-      noProfit: "No profit records available today."
-    }
-  };
-
-  function currentLang() {
-    try {
-      const sel = document.getElementById("ibsaCoverLangSel");
-      const qp = new URLSearchParams(window.location.search).get("lang");
-      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
-      const v = raw.trim().toUpperCase();
-      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
-      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
-      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
-      return "OM";
-    } catch (e) {
-      return "OM";
-    }
-  }
-
-  function readList(key) {
-    try {
-      const raw = localStorage.getItem(key);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function toNum(v) {
-    const n = parseFloat(String(v || "0").replace(/[^0-9.\-]/g, ""));
-    return Number.isFinite(n) ? n : 0;
-  }
-
-  function collectDailyPayload() {
-    const items = readList(KEY_ITEMS);
-    const sales = readList(KEY_SALES);
-
-    const costByName = {};
-    items.forEach((it) => {
-      if (it && it.name) {
-        costByName[String(it.name).toLowerCase()] = toNum(it.cost_price);
-      }
-    });
-
-    let totalSales = 0;
-    let totalProfit = 0;
-    const soldRows = [];
-    const profitRows = [];
-
-    sales.forEach((s) => {
-      const qty = toNum(s.qty);
-      const tot = toNum(s.total);
-      const unitCost = costByName[String(s.name || "").toLowerCase()] || 0;
-      const prof = Math.max(0, tot - (unitCost * qty));
-      totalSales += tot;
-      totalProfit += prof;
-
-      soldRows.push({
-        time: s.time || "-",
-        item: s.name || s.code || "-",
-        qty: qty.toFixed(1),
-        total: tot.toFixed(1)
-      });
-
-      profitRows.push({
-        item: s.name || s.code || "-",
-        qty: qty.toFixed(1),
-        total: tot.toFixed(1),
-        profit: prof.toFixed(1)
-      });
-    });
-
-    let remStockCount = 0;
-    items.forEach((it) => {
-      const rq = toNum(it.remaining_qty != null ? it.remaining_qty : it.initial_qty);
-      if (rq > 0) remStockCount += 1;
-    });
-
-    const staffMap = new Map();
-    const loanRows = [];
-    let totalLoans = 0;
-
-    document.querySelectorAll("table tbody tr").forEach((tr) => {
-      if (tr.closest("#ibsaDedicatedDailyPage")) return;
-      const txt = (tr.innerText || "").toLowerCase();
-      const cells = Array.from(tr.querySelectorAll("td")).map((td) => (td.innerText || "").trim()).filter(Boolean);
-      if (!cells.length) return;
-
-      if (
-        (txt.includes("hojjetaa") || txt.includes("staff") || txt.includes("ሰራተኛ") || txt.includes("shaqaale") || txt.includes("root") || txt.includes("seller1")) &&
-        !txt.includes("iaq-sale") &&
-        !txt.includes("kuntal")
-      ) {
-        const sName = cells[1] || cells[0] || "-";
-        const sRole = cells[2] || "Staff";
-        const sAct = cells[cells.length - 1] || "-";
-        if (!staffMap.has(sName.toLowerCase())) {
-          staffMap.set(sName.toLowerCase(), { name: sName, role: sRole, activity: sAct });
-        }
-      }
-
-      if (txt.includes("liqii") || txt.includes("loan") || txt.includes("ብድር") || txt.includes("amaah")) {
-        const nums = cells.map(toNum).filter((x) => x > 0);
-        const amt = nums.length ? nums[nums.length - 1] : 0;
-        totalLoans += amt;
-        loanRows.push({
-          desc: cells[1] || cells[0] || "-",
-          amt: amt.toFixed(1)
-        });
-      }
-    });
-
-    return {
-      totalSales,
-      totalProfit,
-      totalLoans,
-      remStockCount,
-      soldRows,
-      staffRows: Array.from(staffMap.values()),
-      loanRows,
-      profitRows
-    };
-  }
-
-  function hideOtherReportBlocks(hide) {
-    const dedicated = document.getElementById("ibsaDedicatedDailyPage");
-    document.querySelectorAll("main > div, main > section, .container > div, .container > section").forEach((el) => {
-      if (!el || el === dedicated || el.contains(dedicated)) return;
-      const txt = (el.innerText || "").toLowerCase();
-      const isReportBody =
-        txt.includes("cuunfaa gurgurtaa") ||
-        txt.includes("sales summary") ||
-        txt.includes("gabaasa hojjettootaa") ||
-        txt.includes("staff reports") ||
-        txt.includes("to'annoo iddoo gps") ||
-        txt.includes("gps tracking") ||
-        (txt.includes("week") && txt.includes("month") && txt.includes("year"));
-
-      if (hide && isReportBody) {
-        el.classList.add("ibsa-dd-hide");
-      } else {
-        el.classList.remove("ibsa-dd-hide");
-      }
-    });
-  }
-
-  function renderDedicatedDailyView() {
-    const old = document.getElementById("ibsaDedicatedDailyPage");
-    if (!isDedicatedDailyOpen) {
-      if (old) old.remove();
-      hideOtherReportBlocks(false);
-      return;
-    }
-
-    if (old) old.remove();
-
-    const lang = currentLang();
-    const t = TXT[lang] || TXT.OM;
-    const d = collectDailyPayload();
-
-    const soldHtml = d.soldRows.length
-      ? d.soldRows.map((r) => `<tr><td>${r.time}</td><td>${r.item}</td><td>${r.qty}</td><td>${r.total}</td></tr>`).join("")
-      : `<tr><td colspan="4">${t.noSold}</td></tr>`;
-
-    const staffHtml = d.staffRows.length
-      ? d.staffRows.map((s) => `<tr><td>${s.name}</td><td>${s.role}</td><td>${s.activity}</td></tr>`).join("")
-      : `<tr><td colspan="3">${t.noStaff}</td></tr>`;
-
-    const loansHtml = d.loanRows.length
-      ? d.loanRows.map((l) => `<tr><td>${l.desc}</td><td>${l.amt}</td></tr>`).join("")
-      : `<tr><td colspan="2">${t.noLoans}</td></tr>`;
-
-    const profitHtml = d.profitRows.length
-      ? d.profitRows.map((p) => `<tr><td>${p.item}</td><td>${p.qty}</td><td>${p.total}</td><td>${p.profit}</td></tr>`).join("")
-      : `<tr><td colspan="4">${t.noProfit}</td></tr>`;
-
-    const wrap = document.createElement("div");
-    wrap.id = "ibsaDedicatedDailyPage";
-    wrap.innerHTML = `
-      <div class="ibsa-dd-header">
-        <h2 class="ibsa-dd-title">${t.pageTitle}</h2>
-        <button type="button" id="ibsaCloseDedicatedDailyBtn" class="ibsa-dd-back">${t.backBtn}</button>
-      </div>
-
-      <div class="ibsa-dd-kpis">
-        <div class="ibsa-dd-kpi">
-          <div class="ibsa-dd-kpi-lbl">${t.sales}</div>
-          <div class="ibsa-dd-kpi-val">${d.totalSales.toFixed(1)} ETB</div>
-        </div>
-        <div class="ibsa-dd-kpi">
-          <div class="ibsa-dd-kpi-lbl">${t.profit}</div>
-          <div class="ibsa-dd-kpi-val">${d.totalProfit.toFixed(1)} ETB</div>
-        </div>
-        <div class="ibsa-dd-kpi">
-          <div class="ibsa-dd-kpi-lbl">${t.loans}</div>
-          <div class="ibsa-dd-kpi-val">${d.totalLoans.toFixed(1)} ETB</div>
-        </div>
-        <div class="ibsa-dd-kpi">
-          <div class="ibsa-dd-kpi-lbl">${t.remStock}</div>
-          <div class="ibsa-dd-kpi-val">${d.remStockCount}</div>
-        </div>
-      </div>
-
-      <div class="ibsa-dd-sec-title">${t.soldSec}</div>
-      <table class="ibsa-dd-tbl">
-        <thead>
-          <tr><th>${t.colTime}</th><th>${t.colItem}</th><th>${t.colQty}</th><th>${t.colTotal}</th></tr>
-        </thead>
-        <tbody>${soldHtml}</tbody>
-      </table>
-
-      <div class="ibsa-dd-sec-title">${t.staffSec}</div>
-      <table class="ibsa-dd-tbl">
-        <thead>
-          <tr><th>${t.colStaff}</th><th>${t.colRole}</th><th>${t.colActivity}</th></tr>
-        </thead>
-        <tbody>${staffHtml}</tbody>
-      </table>
-
-      <div class="ibsa-dd-sec-title">${t.loansSec}</div>
-      <table class="ibsa-dd-tbl">
-        <thead>
-          <tr><th>${t.colLoanDesc}</th><th>${t.colLoanAmt}</th></tr>
-        </thead>
-        <tbody>${loansHtml}</tbody>
-      </table>
-
-      <div class="ibsa-dd-sec-title">${t.profitSec}</div>
-      <table class="ibsa-dd-tbl">
-        <thead>
-          <tr><th>${t.colItem}</th><th>${t.colQty}</th><th>${t.colTotal}</th><th>${t.colProfit}</th></tr>
-        </thead>
-        <tbody>${profitHtml}</tbody>
-      </table>
-    `;
-
-    const mainAnchor = document.querySelector("main") || document.querySelector(".container") || document.body;
-    mainAnchor.appendChild(wrap);
-    hideOtherReportBlocks(true);
-
-    const backBtn = document.getElementById("ibsaCloseDedicatedDailyBtn");
-    if (backBtn) {
-      backBtn.addEventListener("click", function () {
-        isDedicatedDailyOpen = false;
-        renderDedicatedDailyView();
-      });
-    }
-  }
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
-    if (btn) {
-      const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
-      if (tx === "day" || tx === "guyyaa" || tx === "ቀን" || tx === "maalin") {
-        isDedicatedDailyOpen = true;
-        setTimeout(renderDedicatedDailyView, 90);
-        setTimeout(renderDedicatedDailyView, 360);
-        return;
-      }
-      if (["week", "torban", "ሳምንት", "todobaad", "month", "ji'a", "ወር", "bil", "year", "waggaa", "ዓመት", "sannad", "all", "hunda", "ሁሉም", "dhammaan"].includes(tx)) {
-        isDedicatedDailyOpen = false;
-        setTimeout(renderDedicatedDailyView, 90);
-        return;
-      }
-    }
-    if (isDedicatedDailyOpen) {
-      setTimeout(renderDedicatedDailyView, 150);
-    }
-  }, true);
-
-  document.addEventListener("change", function (e) {
-    if (isDedicatedDailyOpen && e.target && e.target.tagName === "SELECT") {
-      setTimeout(renderDedicatedDailyView, 80);
-      setTimeout(renderDedicatedDailyView, 280);
-    }
-  });
 })();
 </script>
 
