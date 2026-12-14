@@ -2668,5 +2668,118 @@
 })();
 </script>
 
+
+<script id="coverOnlyLangManager">
+(function () {
+  const CHOSEN_LANG_KEY = "ibsa_chosen_lang_only";
+
+  function getChosenLang() {
+    try {
+      const p = new URLSearchParams(window.location.search).get("lang");
+      if (p && p.trim()) {
+        const val = p.trim();
+        localStorage.setItem(CHOSEN_LANG_KEY, val);
+        return val;
+      }
+      const st = localStorage.getItem(CHOSEN_LANG_KEY);
+      return st && st.trim() ? st.trim() : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function applyChosenLanguageAcrossPage(langVal) {
+    if (!langVal) return;
+    try {
+      document.documentElement.setAttribute("data-chosen-lang", langVal);
+      document.body.setAttribute("data-chosen-lang", langVal);
+
+      // Update any existing language <select> elements on the page without throwing
+      document.querySelectorAll("select").forEach((sel) => {
+        if (!sel || !sel.options) return;
+        const match = Array.from(sel.options).find(
+          (opt) =>
+            (opt.value || "").toLowerCase() === langVal.toLowerCase() ||
+            (opt.textContent || "").toLowerCase().includes(langVal.toLowerCase())
+        );
+        if (match && sel.value !== match.value) {
+          sel.value = match.value;
+        }
+      });
+
+      // Translate elements that carry data-lang-<code...> attributes if present
+      document.querySelectorAll("[data-lang]").forEach((el) => {
+        if (el.getAttribute("data-lang") === langVal) {
+          el.style.removeProperty("display");
+        }
+      });
+    } catch (err) {
+      // Safe fallback: never throw runtime error
+    }
+  }
+
+  function syncCoverOnlySelector() {
+    const chosen = getChosenLang();
+    if (chosen) {
+      applyChosenLanguageAcrossPage(chosen);
+    }
+
+    const stage = document.getElementById("coverOnlyStage");
+    const langSel = document.getElementById("coverLangSelect");
+
+    // If cover stage is no longer active (e.g., on login / dashboard / store), hide cover selector
+    if (!stage || !document.body.classList.contains("cover-only-active")) {
+      if (langSel && langSel.parentElement) {
+        langSel.parentElement.style.display = "none";
+      }
+      return;
+    }
+
+    if (langSel) {
+      if (langSel.parentElement) {
+        langSel.parentElement.style.display = "";
+      }
+      // Do NOT force any default option when user hasn't picked one yet
+      if (!chosen) {
+        if (!langSel.querySelector('option[value=""]')) {
+          const ph = document.createElement("option");
+          ph.value = "";
+          ph.textContent = "Afaan / Lang";
+          ph.disabled = true;
+          ph.selected = true;
+          langSel.prepend(ph);
+        } else {
+          langSel.value = "";
+        }
+      } else {
+        const optMatch = Array.from(langSel.options).find(
+          (o) => (o.value || "").toLowerCase() === chosen.toLowerCase()
+        );
+        if (optMatch) langSel.value = optMatch.value;
+      }
+
+      if (!langSel.dataset.coverLangBound) {
+        langSel.dataset.coverLangBound = "1";
+        langSel.addEventListener("change", function () {
+          const val = (langSel.value || "").trim();
+          if (!val) return;
+          try {
+            localStorage.setItem(CHOSEN_LANG_KEY, val);
+          } catch (e) {}
+          applyChosenLanguageAcrossPage(val);
+        });
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncCoverOnlySelector);
+  } else {
+    syncCoverOnlySelector();
+  }
+  setTimeout(syncCoverOnlySelector, 200);
+})();
+</script>
+
 </body>
 </html>
