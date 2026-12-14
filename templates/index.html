@@ -5113,5 +5113,237 @@
 })();
 </script>
 
+
+<script id="stockViewCleanAndClearScript">
+(function () {
+  if (window.__ibsaStockViewCleanBound) return;
+  window.__ibsaStockViewCleanBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const HIST_CLEARED_KEY = "ibsa_stock_history_cleared_v1";
+
+  const STOCK_MAP = {
+    EN: [
+      ["Seenaa Stock Delete", "Clear Stock History"],
+      ["Seenaa Kuusaa Haqi", "Clear Stock History"],
+      ["Seenaa Stock", "Stock History"],
+      ["Seenaa Kuusaa", "Stock History"],
+      ["Price Bittuu", "Cost Price"],
+      ["Meeshaa Hafe", "Remaining"],
+      ["Haqi Filatamaa", "Delete Selected"],
+      ["Hunda Qulqulleessi", "Clear All"]
+    ],
+    OM: [
+      ["Clear Stock History", "Seenaa Kuusaa Haqi"],
+      ["Seenaa Stock Delete", "Seenaa Kuusaa Haqi"],
+      ["Stock History", "Seenaa Kuusaa"],
+      ["Seenaa Stock", "Seenaa Kuusaa"],
+      ["Cost Price", "Gatii Bittii"],
+      ["Price Bittuu", "Gatii Bittii"],
+      ["Remaining", "Meeshaa Hafe"]
+    ],
+    AM: [
+      ["Clear Stock History", "የክምችት ታሪክ አጽዳ"],
+      ["Seenaa Stock Delete", "የክምችት ታሪክ አጽዳ"],
+      ["Seenaa Kuusaa Haqi", "የክምችት ታሪክ አጽዳ"],
+      ["Stock History", "የክምችት ታሪክ"],
+      ["Seenaa Stock", "የክምችት ታሪክ"],
+      ["Seenaa Kuusaa", "የክምችት ታሪክ"],
+      ["Price Bittuu", "የግዢ ዋጋ"],
+      ["Cost Price", "የግዢ ዋጋ"],
+      ["Meeshaa Hafe", "ቀሪ"],
+      ["Remaining", "ቀሪ"]
+    ],
+    SO: [
+      ["Clear Stock History", "Nadiifi Taariikhda Kaydka"],
+      ["Seenaa Stock Delete", "Nadiifi Taariikhda Kaydka"],
+      ["Seenaa Kuusaa Haqi", "Nadiifi Taariikhda Kaydka"],
+      ["Stock History", "Taariikhda Kaydka"],
+      ["Seenaa Stock", "Taariikhda Kaydka"],
+      ["Seenaa Kuusaa", "Taariikhda Kaydka"],
+      ["Price Bittuu", "Qiimaha Iibsashada"],
+      ["Cost Price", "Qiimaha Iibsashada"],
+      ["Meeshaa Hafe", "Haraaga"],
+      ["Remaining", "Haraaga"]
+    ]
+  };
+
+  function currentLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const raw = (sel && sel.value ? sel.value : "") || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function isHistoryCleared() {
+    try {
+      return localStorage.getItem(HIST_CLEARED_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function markHistoryCleared() {
+    try {
+      localStorage.setItem(HIST_CLEARED_KEY, "1");
+    } catch (e) {}
+  }
+
+  function findHistoryCardAndTable() {
+    const tables = Array.from(document.querySelectorAll("table"));
+    for (const tbl of tables) {
+      const card = tbl.closest("div, section, article") || tbl.parentElement;
+      if (!card) continue;
+      const cardTxt = (card.innerText || "").toLowerCase();
+      const tblTxt = (tbl.innerText || "").toLowerCase();
+      if (
+        cardTxt.includes("seenaa") ||
+        cardTxt.includes("stock history") ||
+        cardTxt.includes("የክምችት ታሪክ") ||
+        cardTxt.includes("taariikhda kaydka") ||
+        tblTxt.includes("initial") ||
+        tblTxt.includes("meeshaa hafe") ||
+        tblTxt.includes("remaining")
+      ) {
+        return { card: card, table: tbl };
+      }
+    }
+    return null;
+  }
+
+  function clearHistoryRowsNow() {
+    const found = findHistoryCardAndTable();
+    if (!found) return;
+    found.table.querySelectorAll("tbody tr").forEach((tr) => tr.remove());
+  }
+
+  function getClearHistoryButtonText(lang) {
+    if (lang === "OM") return "🗑️ Seenaa Kuusaa Haqi";
+    if (lang === "AM") return "🗑️ የክምችት ታሪክ አጽዳ";
+    if (lang === "SO") return "🗑️ Nadiifi Taariikhda Kaydka";
+    return "🗑️ Clear Stock History";
+  }
+
+  function ensureStockHistoryClearButton() {
+    const found = findHistoryCardAndTable();
+    if (!found || !found.table.parentElement) return;
+
+    const lang = currentLang() || "EN";
+    let wrap = document.getElementById("ibsaStockHistoryActionWrap");
+    let btn = document.getElementById("ibsaStockHistoryClearActionBtn");
+
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "ibsaStockHistoryActionWrap";
+      wrap.style.cssText = "display:flex;justify-content:flex-end;margin:6px 0 10px 0;";
+      found.table.parentElement.insertBefore(wrap, found.table);
+    }
+
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = "ibsaStockHistoryClearActionBtn";
+      btn.style.cssText =
+        "padding:7px 14px;border-radius:999px;border:1px solid rgba(185,28,28,0.7);background:#991b1b;color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;";
+      btn.addEventListener("click", function () {
+        if (!window.confirm("Clear all stock history records?")) return;
+        const scrollTop = window.scrollY;
+        markHistoryCleared();
+        clearHistoryRowsNow();
+        fetch("/api/admin/clear-stock-history", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ clear_stock_history: true })
+        }).catch(function () {});
+        window.scrollTo({ top: scrollTop, behavior: "instant" });
+      });
+      wrap.appendChild(btn);
+    }
+
+    btn.textContent = getClearHistoryButtonText(lang);
+
+    if (isHistoryCleared()) {
+      clearHistoryRowsNow();
+    }
+  }
+
+  let translatingStock = false;
+  function translateStockPage() {
+    if (translatingStock) return;
+    const lang = currentLang();
+    if (!lang || !STOCK_MAP[lang]) return;
+    translatingStock = true;
+    try {
+      const pairs = STOCK_MAP[lang];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node || !node.parentElement) return NodeFilter.FILTER_REJECT;
+          const tag = node.parentElement.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
+          const t = (node.nodeValue || "").trim();
+          if (!t || t.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      nodes.forEach((tn) => {
+        let s = tn.nodeValue || "";
+        for (const [src, dst] of pairs) {
+          if (s.includes(src)) {
+            s = s.split(src).join(dst);
+          }
+        }
+        if (s !== tn.nodeValue) tn.nodeValue = s;
+      });
+    } finally {
+      translatingStock = false;
+    }
+  }
+
+  function syncAllStock() {
+    ensureStockHistoryClearButton();
+    translateStockPage();
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(syncAllStock, 40);
+      setTimeout(syncAllStock, 220);
+      setTimeout(syncAllStock, 650);
+    }
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(syncAllStock, 80);
+    setTimeout(syncAllStock, 350);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      syncAllStock();
+      setTimeout(syncAllStock, 250);
+      setTimeout(syncAllStock, 800);
+    });
+  } else {
+    syncAllStock();
+    setTimeout(syncAllStock, 250);
+    setTimeout(syncAllStock, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
