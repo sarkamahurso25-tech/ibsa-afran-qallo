@@ -4283,6 +4283,10 @@
 </script>
 
 
+
+
+
+
 <style id="ibsaGlobalLangLockStyle">
   #ibsaGlobalLangBar {
     display: inline-flex;
@@ -4310,31 +4314,66 @@
 </style>
 <script id="ibsaGlobalLangLockScript">
 (function () {
-  if (window.__ibsaGlobalLangLockBound) return;
-  window.__ibsaGlobalLangLockBound = true;
+  if (window.__ibsaLiveLangSwitchBound) return;
+  window.__ibsaLiveLangSwitchBound = true;
 
   const LANG_KEY = "ibsa_chosen_lang_only";
-  const COVER_MAP = {
-    OM: {
-      heading: "IBSA AFRAN QALLO — Sirna Bulchiinsa Gurgurtaa, Kuusaa & Gabaasaa",
-      sub: "Afaan Oromoo filatameera — Fuula Cover irraa hanga dhumaa hojiirra oola.",
-      enterBtn: "Gara Sirnaatti Seeni"
-    },
+
+  const DICT = {
     AM: {
-      heading: "ኢብሳ አፍራን ቀሎ — የሽያጭ፣ ክምችት እና ሪፖርት አስተዳደር ስርዓት",
-      sub: "አማርኛ ተመርጧል — ከሽፋን ገጽ እስከ መጨረሻው ይተገበራል።",
-      enterBtn: "ወደ ስርዓቱ ይግቡ"
+      "Dashboard": "ዳሽቦርድ",
+      "Items": "እቃዎች",
+      "Stock": "ክምችት",
+      "Sale": "ሽያጭ",
+      "Sales": "ሽያጭ",
+      "Credits": "ብድር እና ክፍያ",
+      "Chat": "ውይይት",
+      "Reports": "ሪፖርት",
+      "Report": "ሪፖርት",
+      "Admin": "አስተዳዳሪ",
+      "Guyyaa": "ቀን",
+      "Gabaasa": "ሪፖርት",
+      "Haasaa": "ውይይት",
+      "Bulchiinsa": "አስተዳዳሪ",
+      "Meeshaalee": "እቃዎች",
+      "Kuusaa": "ክምችት",
+      "Gurgurtaa": "ሽያጭ",
+      "Ergi": "ላክ",
+      "Suuraa": "ፎቶ"
     },
     SO: {
-      heading: "IBSA AFRAN QALLO — Nidaamka Maaraynta Iibka, Kaydka & Warbixinta",
-      sub: "Af-Soomaali ayaa la doortay — Laga bilaabo bogga Cover ilaa dhammaadka wuu shaqaynayaa.",
-      enterBtn: "Gal Nidaamka"
+      "Dashboard": "Dashboard",
+      "Items": "Alaabta",
+      "Stock": "Kaydka",
+      "Sale": "Iibka",
+      "Sales": "Iibka",
+      "Credits": "Amaahda",
+      "Chat": "Sheeko",
+      "Reports": "Warbixin",
+      "Report": "Warbixin",
+      "Admin": "Maamule",
+      "Guyyaa": "Maalin",
+      "Gabaasa": "Warbixin",
+      "Haasaa": "Sheeko",
+      "Bulchiinsa": "Maamule",
+      "Meeshaalee": "Alaabta",
+      "Kuusaa": "Kaydka",
+      "Gurgurtaa": "Iibka",
+      "Ergi": "Dir",
+      "Suuraa": "Sawir"
     },
     EN: {
-      heading: "IBSA AFRAN QALLO — Sales, Stock & Reporting Management System",
-      sub: "English selected — Applied consistently from Cover to all modules.",
-      enterBtn: "Enter System"
-    }
+      "Guyyaa": "Day",
+      "Gabaasa": "Report",
+      "Haasaa": "Chat",
+      "Bulchiinsa": "Admin",
+      "Meeshaalee": "Items",
+      "Kuusaa": "Stock",
+      "Gurgurtaa": "Sales",
+      "Ergi": "Send",
+      "Suuraa": "Photo"
+    },
+    OM: {}
   };
 
   function normLang(raw) {
@@ -4355,9 +4394,28 @@
     return "OM";
   }
 
-  function setActiveLang(code, updateUrl) {
+  function applyDomLanguage(code) {
     const clean = normLang(code);
     try { localStorage.setItem(LANG_KEY, clean); } catch (e) {}
+
+    const map = DICT[clean] || {};
+    const keys = Object.keys(map);
+    if (keys.length > 0) {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent) continue;
+        const tag = parent.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE") continue;
+        let txt = node.nodeValue || "";
+        const trimmed = txt.trim();
+        if (!trimmed) continue;
+        if (map[trimmed]) {
+          node.nodeValue = txt.replace(trimmed, map[trimmed]);
+        }
+      }
+    }
 
     document.querySelectorAll("select").forEach((sel) => {
       const opts = Array.from(sel.options || []);
@@ -4367,24 +4425,6 @@
       }
     });
 
-    if (updateUrl && window.history && window.history.replaceState) {
-      try {
-        const u = new URL(window.location.href);
-        if (u.searchParams.get("lang") !== clean) {
-          u.searchParams.set("lang", clean);
-          window.history.replaceState({}, "", u.toString());
-        }
-      } catch (e) {}
-    }
-
-    // Apply cover text if on cover / landing view
-    const cfg = COVER_MAP[clean] || COVER_MAP.OM;
-    const h1 = document.querySelector("h1");
-    if (h1 && (window.location.pathname === "/" || window.location.pathname === "")) {
-      if (!h1.dataset.origCoverText) h1.dataset.origCoverText = h1.textContent || "";
-      h1.textContent = cfg.heading;
-    }
-
     let bar = document.getElementById("ibsaGlobalLangBar");
     if (!bar) {
       const target = document.querySelector("header, nav, main, .container") || document.body;
@@ -4392,7 +4432,7 @@
         bar = document.createElement("div");
         bar.id = "ibsaGlobalLangBar";
         bar.innerHTML = `
-          <span>Afaan / Language:</span>
+          <span>Language:</span>
           <select id="ibsaGlobalLangSelect">
             <option value="OM">Afaan Oromoo (OM)</option>
             <option value="AM">አማርኛ (AM)</option>
@@ -4404,8 +4444,15 @@
         const gs = document.getElementById("ibsaGlobalLangSelect");
         if (gs) {
           gs.addEventListener("change", function () {
-            setActiveLang(gs.value, true);
-            document.dispatchEvent(new Event("change", { bubbles: true }));
+            const chosen = normLang(gs.value);
+            try { localStorage.setItem(LANG_KEY, chosen); } catch (e) {}
+            try {
+              const u = new URL(window.location.href);
+              u.searchParams.set("lang", chosen);
+              window.location.assign(u.toString());
+            } catch (err) {
+              applyDomLanguage(chosen);
+            }
           });
         }
       }
@@ -4418,12 +4465,21 @@
   document.addEventListener("change", function (e) {
     const el = e.target;
     if (!el || el.tagName !== "SELECT") return;
-    if (el.id === "ibsaGlobalLangSelect" || el.id === "ibsaCoverLangSel" || (el.name || "").toLowerCase().includes("lang")) {
-      setActiveLang(el.value, true);
+    if (el.id === "ibsaCoverLangSel" || (el.name || "").toLowerCase().includes("lang")) {
+      const chosen = normLang(el.value);
+      try { localStorage.setItem(LANG_KEY, chosen); } catch (err) {}
+      try {
+        const u = new URL(window.location.href);
+        if (u.searchParams.get("lang") !== chosen) {
+          u.searchParams.set("lang", chosen);
+          window.location.assign(u.toString());
+          return;
+        }
+      } catch (err) {}
+      applyDomLanguage(chosen);
     }
   }, true);
 
-  // Preserve ?lang=... on internal navigation links
   document.addEventListener("click", function (e) {
     const a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
     if (!a) return;
@@ -4441,12 +4497,12 @@
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
-      setActiveLang(getActiveLang(), false);
-      setTimeout(function () { setActiveLang(getActiveLang(), false); }, 200);
+      applyDomLanguage(getActiveLang());
+      setTimeout(function () { applyDomLanguage(getActiveLang()); }, 250);
     });
   } else {
-    setActiveLang(getActiveLang(), false);
-    setTimeout(function () { setActiveLang(getActiveLang(), false); }, 200);
+    applyDomLanguage(getActiveLang());
+    setTimeout(function () { applyDomLanguage(getActiveLang()); }, 250);
   }
 })();
 </script>
