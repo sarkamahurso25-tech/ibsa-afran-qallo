@@ -4294,63 +4294,91 @@
 
 
 
+
+
+
 <script id="ibsaGlobalLangLockScript">
 (function () {
-  if (window.__ibsaPureLangEngineBound) return;
-  window.__ibsaPureLangEngineBound = true;
+  if (window.__ibsaFullLangCleanBound) return;
+  window.__ibsaFullLangCleanBound = true;
 
   const LANG_KEY = "ibsa_chosen_lang_only";
+  const SEED_CLEANED_KEY = "ibsa_seed_1500_purged_v1";
 
-  // Canonical concept table across OM, AM, SO, EN (no cross-translation bugs)
+  // Remove accidental seed entries like Siminto (Dangote) / 1500.0 from localStorage once
+  try {
+    if (!localStorage.getItem(SEED_CLEANED_KEY)) {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        const val = localStorage.getItem(k) || "";
+        if (val.toLowerCase().includes("siminto") && val.includes("1500")) {
+          localStorage.removeItem(k);
+        }
+      }
+      localStorage.setItem(SEED_CLEANED_KEY, "1");
+    }
+  } catch (e) {}
+
+  // Ordered longest-first so shorter tokens do not partially clobber longer phrases
   const CONCEPTS = [
-    ["መግቢያ እና ምዝገባ", "Seensa & Galmee", "Hordhac & Diiwaangelin", "Login & Registration"],
-    ["Seensa & Galmee", "Seensa & Galmee", "Hordhac & Diiwaangelin", "Login & Registration"],
-    ["ካሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ", "Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Meel kasta aad joogto alaab dalbo & Sheekayso", "Order items from anywhere & Chat"],
-    ["Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Meel kasta aad joogto alaab dalbo & Sheekayso", "Order items from anywhere & Chat"],
-    ["ይግቡ", "Seeni", "Gal", "Login"],
-    ["Seeni", "Seeni", "Gal", "Login"],
-    ["መደብር", "Dukkana", "Dukaan", "Shop"],
-    ["Dukkana", "Dukkana", "Dukaan", "Shop"],
-    ["GPS: ግልጽ", "GPS: Ifa", "GPS: Cad", "GPS: Active"],
-    ["GPS: Ifa", "GPS: Ifa", "GPS: Cad", "GPS: Active"],
-    ["GPS ክፈት", "GPS Bani", "Fur GPS", "Open GPS"],
-    ["GPS Bani", "GPS Bani", "Fur GPS", "Open GPS"],
-    ["ሂሳብ", "Herrega", "Xisaab", "Account"],
-    ["Herrega", "Herrega", "Xisaab", "Account"],
-    ["የተጠቃሚ ስም", "Maqaa Fayyadamaa", "Magaca Isticmaalaha", "Username"],
-    ["Maqaa Fayyadamaa", "Maqaa Fayyadamaa", "Magaca Isticmaalaha", "Username"],
-    ["የይለፍ ቃል", "Jecha Darbii", "Furaha Sirta", "Password"],
-    ["Jecha Darbii", "Jecha Darbii", "Furaha Sirta", "Password"],
-    ["ደንበኛ", "Maamilaa", "Macmiil", "Customer"],
-    ["Maamilaa", "Maamilaa", "Macmiil", "Customer"],
-    ["Maamila", "Maamila", "Macmiil", "Customer"],
+    ["የደንበኛ ትዕዛዝ", "Ajaja Maamilaa", "Dalabka Macmiilka", "Customer Order"],
+    ["የደንበኛ ፊት ማዕከል", "Fuula Maamilaa", "Xarunta Macmiilka", "Customer Center"],
+    ["የተመዘገቡ ትዕዛዞች", "Ajajoota Galmaa'an", "Dalabyada La Diiwaangeliyay", "Recorded Orders"],
+    ["የመድረሻ ቦታ", "Iddoo Geessisuu", "Goobta Gaynta", "Delivery Location"],
+    ["የመሸጫ ዋጋ", "Gatii Gurgurtaa", "Qiimaha Iibka", "Selling Price"],
+    ["የእቃ ስም", "Maqaa Meeshaa", "Magaca Alaabta", "Item Name"],
+    ["ጠቅላላ ደንበኛ", "Maamilaa Waliigalaa", "Macmiilka Guud", "General Customer"],
+    ["ማስታወሻ", "Yaadannoo", "Xusuusin", "Note"],
+    ["ብዛት", "Baay'ina", "Tirada", "Quantity"],
     ["ስልክ", "Bilbila", "Telefoon", "Phone"],
-    ["Bilbila", "Bilbila", "Telefoon", "Phone"],
-    ["አድራሻ / ቦታ", "Iddoo Geessisuu", "Goobta Gaynta", "Delivery Location"],
-    ["Iddoo Geessisuu", "Iddoo Geessisuu", "Goobta Gaynta", "Delivery Location"],
-    ["ዳሽቦርድ", "Dashboard", "Dashboard", "Dashboard"],
-    ["Dashboard", "Dashboard", "Dashboard", "Dashboard"],
+    ["ደንበኛ", "Maamilaa", "Macmiil", "Customer"],
+    ["መግቢያ እና ምዝገባ", "Seensa & Galmee", "Hordhac & Diiwaangelin", "Login & Registration"],
+    ["ካሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ", "Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Meel kasta aad joogto alaab dalbo & Sheekayso", "Order items from anywhere & Chat"],
+    ["ባለሙያው GPS ክፈት ሲል ቦታው እዚህ ተመዝግቦ በGoogle Earth ይታያል።", "Hojjetaan yeroo GPS Bani cuqaasu iddoon isaa asitti galmaa'ee Google Earth irratti mul'ata.", "Marka shaqaaluhu riixo Fur GPS halkan ayaa lagu kaydiyaa waxaana lagaa arkaa Google Earth.", "When staff clicks Open GPS, location is recorded here and shown on Google Earth."],
     ["እቃዎች", "Meeshaalee", "Alaabta", "Items"],
-    ["Meeshaalee", "Meeshaalee", "Alaabta", "Items"],
     ["ክምችት", "Kuusaa", "Kaydka", "Stock"],
-    ["Kuusaa", "Kuusaa", "Kaydka", "Stock"],
     ["ሽያጭ", "Gurgurtaa", "Iibka", "Sales"],
-    ["Gurgurtaa", "Gurgurtaa", "Iibka", "Sales"],
+    ["ብድር እና ክፍያ", "Liqii & Deebii", "Amaahda & Bixinta", "Credits & Repayment"],
     ["ብድር", "Liqii", "Amaahda", "Credits"],
-    ["Liqii", "Liqii", "Amaahda", "Credits"],
     ["ውይይት", "Haasaa", "Sheeko", "Chat"],
-    ["Haasaa", "Haasaa", "Sheeko", "Chat"],
     ["ሪፖርት", "Gabaasa", "Warbixin", "Report"],
-    ["Gabaasa", "Gabaasa", "Warbixin", "Report"],
     ["አስተዳዳሪ", "Bulchiinsa", "Maamule", "Admin"],
-    ["Bulchiinsa", "Bulchiinsa", "Maamule", "Admin"],
+    ["ዳሽቦርድ", "Dashboard", "Dashboard", "Dashboard"],
+    ["መደብር", "Dukkana", "Dukaan", "Shop"],
     ["ቀን", "Guyyaa", "Maalin", "Day"],
-    ["Guyyaa", "Guyyaa", "Maalin", "Day"],
+    ["ሰዓት", "Sa'aatii", "Saacad", "Time"],
+    ["ርዕስ", "Mata-duree", "Cinwaan", "Title"],
+    ["ዝርዝር", "Ibsa", "Faahfaahin", "Details"],
+    ["ገቢ", "Galii", "Dakhli", "Income"],
+    ["ወጪ", "Baasii", "Kharash", "Expense"],
+    ["ትርፍ", "Bu'aa", "Faa'iido", "Profit"],
+    ["አጠቃላይ ትርፍ", "Bu'aa Waliigalaa", "Faa'iidada Guud", "Total Profit"],
+    ["አጠቃላይ ወጪ", "Baasii Waliigalaa", "Kharashka Guud", "Total Expense"],
+    ["አጠቃላይ ገቢ", "Galii Waliigalaa", "Dakhliga Guud", "Total Income"],
+    ["ይግቡ", "Seeni", "Gal", "Login"],
+    ["ውጣ", "Ba'i", "Bax", "Logout"],
+    ["አስቀምጥ", "Ol Kaayi", "Kaydi", "Save"],
+    ["የአዝራር ቀለም", "Halluu Button", "Midabka Badhanka", "Button Color"],
+    ["የጽሁፍ ቀለም", "Halluu Barreeffamaa", "Midabka Qoraalka", "Text Color"],
+    ["GPS: ግልጽ", "GPS: Ifa", "GPS: Cad", "GPS: Active"],
+    ["GPS ክፈት", "GPS Bani", "Fur GPS", "Open GPS"],
+    ["ካርታ", "Maappii", "Khariidad", "Map"],
+    ["ሂሳብ", "Herrega", "Xisaab", "Account"],
+    ["የተጠቃሚ ስም", "Maqaa Fayyadamaa", "Magaca Isticmaalaha", "Username"],
+    ["የይለፍ ቃል", "Jecha Darbii", "Furaha Sirta", "Password"],
     ["ላክ", "Ergi", "Dir", "Send"],
-    ["Ergi", "Ergi", "Dir", "Send"],
     ["ፎቶ", "Suuraa", "Sawir", "Photo"],
-    ["Suuraa", "Suuraa", "Sawir", "Photo"]
+    ["ፎቶ አንሳ", "Suuraa Kaasi", "Sawir Qaad", "Take Photo"],
+    ["ከፋይል ጫን", "Faayilii Fe'i", "Kasoo Rar Fayl", "Upload File"]
   ];
+
+  // Sort longest variant first so shorter phrases never replace substrings first
+  CONCEPTS.sort((a, b) => {
+    const maxA = Math.max(...a.map((x) => (x || "").length));
+    const maxB = Math.max(...b.map((x) => (x || "").length));
+    return maxB - maxA;
+  });
 
   const LANG_IDX = { AM: 0, OM: 1, SO: 2, EN: 3 };
 
@@ -4372,12 +4400,10 @@
     return "OM";
   }
 
-  // Single-pass token/phrase replacement so translated strings are never re-matched
   function translateOnce(inputStr, targetCode) {
     const targetIdx = LANG_IDX[normLang(targetCode)];
     if (targetIdx == null || !inputStr) return inputStr;
-
-    let result = inputStr;
+    let out = inputStr;
     for (let i = 0; i < CONCEPTS.length; i++) {
       const row = CONCEPTS[i];
       const desired = row[targetIdx];
@@ -4385,20 +4411,30 @@
         if (j === targetIdx) continue;
         const variant = row[j];
         if (!variant || variant === desired) continue;
-        if (result.includes(variant)) {
-          result = result.split(variant).join(desired);
+        if (out.includes(variant)) {
+          out = out.split(variant).join(desired);
         }
       }
     }
-    return result;
+    return out;
   }
 
-  function applyPureLanguage(code) {
+  function purgeSeedRowsFromDom() {
+    document.querySelectorAll("div, li, article, tr").forEach((el) => {
+      if (el.id === "ibsaUnifiedChatCard" || el.closest("#ibsaUnifiedChatCard")) return;
+      const txt = (el.innerText || "").trim();
+      if (!txt || txt.length > 400) return;
+      if (txt.includes("Siminto (Dangote)") && txt.includes("1500.0")) {
+        el.remove();
+      }
+    });
+  }
+
+  function applyFullLanguage(code) {
     const clean = normLang(code);
     try { localStorage.setItem(LANG_KEY, clean); } catch (e) {}
 
-    const dupBar = document.getElementById("ibsaGlobalLangBar");
-    if (dupBar) dupBar.remove();
+    purgeSeedRowsFromDom();
 
     if (document.body) {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
@@ -4459,7 +4495,7 @@
           return;
         }
       } catch (err) {}
-      applyPureLanguage(chosen);
+      applyFullLanguage(chosen);
     }
   }, true);
 
@@ -4480,12 +4516,12 @@
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
-      applyPureLanguage(getActiveLang());
-      setTimeout(function () { applyPureLanguage(getActiveLang()); }, 200);
+      applyFullLanguage(getActiveLang());
+      setTimeout(function () { applyFullLanguage(getActiveLang()); }, 250);
     });
   } else {
-    applyPureLanguage(getActiveLang());
-    setTimeout(function () { applyPureLanguage(getActiveLang()); }, 200);
+    applyFullLanguage(getActiveLang());
+    setTimeout(function () { applyFullLanguage(getActiveLang()); }, 250);
   }
 })();
 </script>
