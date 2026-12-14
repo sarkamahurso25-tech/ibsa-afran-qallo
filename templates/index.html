@@ -5408,5 +5408,242 @@
 })();
 </script>
 
+
+<style id="ibsaSalesCashOutStyle">
+  #ibsaCashOutBox {
+    max-width: 780px;
+    margin: 12px auto 16px auto;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+  }
+  #ibsaCashOutTitle {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #1b365d;
+    margin-bottom: 8px;
+  }
+  .ibsa-cashout-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  #ibsaCashOutAmount,
+  #ibsaCashOutReason {
+    padding: 8px 10px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+    font-size: 13px;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+  #ibsaCashOutAmount {
+    width: 150px;
+  }
+  #ibsaCashOutReason {
+    flex: 1 1 200px;
+  }
+  #ibsaCashOutBtn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background: #b45309;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  #ibsaCashOutBtn:hover {
+    background: #92400e;
+  }
+  #ibsaCashOutMsg {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 16px;
+  }
+</style>
+
+<script id="ibsaSalesCashOutScript">
+(function () {
+  if (window.__ibsaSalesCashOutBound) return;
+  window.__ibsaSalesCashOutBound = true;
+
+  const LANG_KEY = "ibsa_selected_lang_v1";
+  const CO_LABELS = {
+    OM: {
+      heading: "Maallaqa Baasuu (Cash Out)",
+      amtPh: "Hanga (ETB)",
+      rsnPh: "Sababa baasii / yaadannoo",
+      btn: "Cash Out Galchi",
+      badAmt: "Maaloo hanga maallaqaa 0 ol ta'e galchi.",
+      saved: "Cash Out milkaa'inaan galmaa'eera.",
+      err: "Cash Out galchuu irratti rakkoon uumameera."
+    },
+    AM: {
+      heading: "ገንዘብ ማውጣት (Cash Out)",
+      amtPh: "መጠን (ETB)",
+      rsnPh: "የወጪ ምክንያት / ማስታወሻ",
+      btn: "Cash Out መዝግብ",
+      badAmt: "እባክዎ ከ0 በላይ የሆነ መጠን ያስገቡ።",
+      saved: "Cash Out በተሳካ ሁኔታ ተመዝግቧል።",
+      err: "Cash Out በመመዝገብ ላይ ችግር ተፈጥሯል።"
+    },
+    SO: {
+      heading: "Bixinta Lacagta (Cash Out)",
+      amtPh: "Qaddarka (ETB)",
+      rsnPh: "Sababta bixinta / qoraal",
+      btn: "Keydi Cash Out",
+      badAmt: "Fadlan geli qaddar ka weyn 0.",
+      saved: "Cash Out si guul leh ayaa loo keydiyay.",
+      err: "Cilad ayaa dhacday markii la keydinayay Cash Out."
+    },
+    EN: {
+      heading: "Cash Out",
+      amtPh: "Amount (ETB)",
+      rsnPh: "Reason / note",
+      btn: "Record Cash Out",
+      badAmt: "Please enter an amount greater than 0.",
+      saved: "Cash Out recorded successfully.",
+      err: "Failed to record Cash Out."
+    }
+  };
+
+  function isSalesRoute() {
+    const p = (window.location.pathname || "").toLowerCase().replace(/\/+$/, "");
+    return p.endsWith("/sales");
+  }
+
+  function getLang() {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q && CO_LABELS[q.toUpperCase()]) return q.toUpperCase();
+    const st = localStorage.getItem(LANG_KEY);
+    if (st && CO_LABELS[st.toUpperCase()]) return st.toUpperCase();
+    return "OM";
+  }
+
+  function refreshSummaryCards() {
+    fetch("/api/summary/cash-remaining-stock")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d) return;
+        const cEl = document.getElementById("ibsaDashCashVal");
+        const kEl = document.getElementById("ibsaDashLeftStockVal");
+        const netCash = d.net_cash !== undefined ? d.net_cash : (d.cash_remaining ?? 0);
+        if (cEl) cEl.textContent = `${Number(netCash || 0).toFixed(2)} ETB`;
+        if (kEl && Array.isArray(d.remaining_items)) {
+          const sum = d.remaining_items.reduce((a, it) => a + (Number(it && (it.qty ?? it.quantity ?? it.stock ?? 0)) || 0), 0);
+          if (sum > 0) kEl.textContent = `${sum}`;
+        }
+      })
+      .catch(() => {});
+  }
+
+  function mountCashOut() {
+    const existing = document.getElementById("ibsaCashOutBox");
+    if (!isSalesRoute()) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    const lang = getLang();
+    const t = CO_LABELS[lang] || CO_LABELS.OM;
+
+    let box = existing;
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "ibsaCashOutBox";
+      box.innerHTML = `
+        <div id="ibsaCashOutTitle"></div>
+        <div class="ibsa-cashout-row">
+          <input id="ibsaCashOutAmount" type="number" step="0.01" min="0.01" />
+          <input id="ibsaCashOutReason" type="text" />
+          <button id="ibsaCashOutBtn" type="button"></button>
+        </div>
+        <div id="ibsaCashOutMsg"></div>
+      `;
+
+      const strip = document.getElementById("ibsaDashThreeStrip");
+      if (strip && strip.parentNode) {
+        strip.parentNode.insertBefore(box, strip.nextSibling);
+      } else {
+        const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
+        host.prepend(box);
+      }
+
+      document.getElementById("ibsaCashOutBtn").addEventListener("click", function () {
+        const curLang = getLang();
+        const ct = CO_LABELS[curLang] || CO_LABELS.OM;
+        const amtInput = document.getElementById("ibsaCashOutAmount");
+        const rsnInput = document.getElementById("ibsaCashOutReason");
+        const msgEl = document.getElementById("ibsaCashOutMsg");
+
+        const amount = parseFloat(amtInput ? amtInput.value : "");
+        const reason = rsnInput ? rsnInput.value.trim() : "";
+
+        if (!amount || isNaN(amount) || amount <= 0) {
+          if (msgEl) {
+            msgEl.style.color = "#b91c1c";
+            msgEl.textContent = ct.badAmt;
+          }
+          return;
+        }
+
+        fetch("/api/cash-out", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount: amount, reason: reason })
+        })
+          .then((r) => r.json().then((data) => ({ ok: r.ok && data && data.ok !== false, data })))
+          .then(({ ok, data }) => {
+            if (!ok) {
+              if (msgEl) {
+                msgEl.style.color = "#b91c1c";
+                msgEl.textContent = (data && data.error) || ct.err;
+              }
+              return;
+            }
+            if (amtInput) amtInput.value = "";
+            if (rsnInput) rsnInput.value = "";
+            if (msgEl) {
+              msgEl.style.color = "#15803d";
+              msgEl.textContent = ct.saved;
+            }
+            const cEl = document.getElementById("ibsaDashCashVal");
+            if (cEl && data && data.net_cash !== undefined) {
+              cEl.textContent = `${Number(data.net_cash).toFixed(2)} ETB`;
+            } else {
+              refreshSummaryCards();
+            }
+          })
+          .catch(() => {
+            if (msgEl) {
+              msgEl.style.color = "#b91c1c";
+              msgEl.textContent = ct.err;
+            }
+          });
+      });
+    }
+
+    const titleEl = document.getElementById("ibsaCashOutTitle");
+    const amtEl = document.getElementById("ibsaCashOutAmount");
+    const rsnEl = document.getElementById("ibsaCashOutReason");
+    const btnEl = document.getElementById("ibsaCashOutBtn");
+    if (titleEl) titleEl.textContent = t.heading;
+    if (amtEl) amtEl.placeholder = t.amtPh;
+    if (rsnEl) rsnEl.placeholder = t.rsnPh;
+    if (btnEl) btnEl.textContent = t.btn;
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountCashOut);
+  } else {
+    mountCashOut();
+  }
+})();
+</script>
+
 </body>
 </html>
