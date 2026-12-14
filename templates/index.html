@@ -2220,105 +2220,8 @@
 
 
 
-<style id="coverOnlyModeStyle">
-  body.cover-only-active > *:not(#coverOnlyStage),
-  body.cover-only-active .gps-bar,
-  body.cover-only-active .bottom-bar,
-  body.cover-only-active [class*="gps-bar"],
-  body.cover-only-active [id*="gpsBar"] {
-    display: none !important;
-  }
-  #coverOnlyStage {
-    min-height: 100vh;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    box-sizing: border-box;
-  }
-  #coverOnlyStage .cover-card-box {
-    width: 100%;
-    max-width: 520px;
-  }
-</style>
-<script id="coverOnlyModeScript">
-(function () {
-  function findCoverElement() {
-    const all = Array.from(document.querySelectorAll("section, div, article, main"));
-    for (const el of all) {
-      if (el.id === "coverOnlyStage") continue;
-      const txt = (el.innerText || "").toUpperCase();
-      const hasSeeni = Array.from(el.querySelectorAll("button, a")).some((b) =>
-        /seeni|enter|open|start/i.test((b.textContent || "").trim())
-      );
-      if (
-        txt.includes("IBSA AFRAN QALLO") &&
-        hasSeeni &&
-        !el.querySelector("table") &&
-        !el.querySelector('input[type="password"]') &&
-        el.innerText.length < 450
-      ) {
-        return el;
-      }
-    }
-    return null;
-  }
 
-  function enterCoverOnly() {
-    const coverEl = findCoverElement();
-    if (!coverEl) return;
 
-    let stage = document.getElementById("coverOnlyStage");
-    if (!stage) {
-      stage = document.createElement("div");
-      stage.id = "coverOnlyStage";
-      document.body.prepend(stage);
-    }
-
-    const box = document.createElement("div");
-    box.className = "cover-card-box";
-    box.appendChild(coverEl);
-
-    // Move cover image if it sits right above/inside the hero block
-    const prev = box.firstElementChild && box.firstElementChild.previousElementSibling;
-    if (prev && prev.querySelector && prev.querySelector("img") && !prev.querySelector("table")) {
-      box.prepend(prev);
-    }
-
-    stage.innerHTML = "";
-    stage.appendChild(box);
-    document.body.classList.add("cover-only-active");
-    window.scrollTo(0, 0);
-
-    box.querySelectorAll("button, a").forEach((btn) => {
-      const t = (btn.textContent || "").trim().toLowerCase();
-      if (t.includes("seeni") || t.includes("enter") || t.includes("open") || t.includes("start")) {
-        btn.addEventListener(
-          "click",
-          function () {
-            document.body.classList.remove("cover-only-active");
-            if (stage && stage.parentElement) {
-              while (box.firstChild) {
-                stage.parentElement.insertBefore(box.firstChild, stage);
-              }
-              stage.remove();
-            }
-          },
-          { once: true }
-        );
-      }
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", enterCoverOnly);
-  } else {
-    enterCoverOnly();
-  }
-})();
-</script>
 
 
 <script id="passwordShowHideToggle">
@@ -2400,6 +2303,136 @@
     }
   });
   obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+
+<style id="coverOnlyModeStyle">
+  body.cover-only-active > *:not(#coverOnlyStage),
+  body.cover-only-active .gps-bar,
+  body.cover-only-active .bottom-bar,
+  body.cover-only-active [class*="gps-bar"],
+  body.cover-only-active [id*="gpsBar"] {
+    display: none !important;
+  }
+  body.cover-only-active {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100vw !important;
+    min-height: 100vh !important;
+    overflow-x: hidden !important;
+  }
+  #coverOnlyStage {
+    width: 100vw !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box !important;
+  }
+  #coverOnlyStage .cover-card-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 100vh !important;
+    margin: 0 !important;
+    padding: 14px !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+  }
+  #coverOnlyStage .cover-card-box > * {
+    max-width: 100% !important;
+    width: 100% !important;
+    border-radius: 0 !important;
+  }
+  #coverOnlyStage img {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 54vh !important;
+    min-height: 280px !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+    display: block !important;
+  }
+</style>
+<script id="coverOnlyModeScript">
+(function () {
+  function findCoverElement() {
+    const all = Array.from(document.querySelectorAll("section, div, article, main"));
+    for (const el of all) {
+      if (el.id === "coverOnlyStage") continue;
+      const txt = (el.innerText || "").toUpperCase();
+      const hasSeeni = Array.from(el.querySelectorAll("button, a")).some((b) =>
+        /seeni|enter|open|start/i.test((b.textContent || "").trim())
+      );
+      if (
+        txt.includes("IBSA AFRAN QALLO") &&
+        hasSeeni &&
+        !el.querySelector("table") &&
+        !el.querySelector('input[type="password"]') &&
+        el.innerText.length < 450
+      ) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function enterCoverOnly() {
+    const coverEl = findCoverElement();
+    if (!coverEl) return;
+
+    let stage = document.getElementById("coverOnlyStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "coverOnlyStage";
+      document.body.prepend(stage);
+    }
+
+    const box = document.createElement("div");
+    box.className = "cover-card-box";
+    box.appendChild(coverEl);
+
+    const prev = box.firstElementChild && box.firstElementChild.previousElementSibling;
+    if (prev && prev.querySelector && prev.querySelector("img") && !prev.querySelector("table")) {
+      box.prepend(prev);
+    }
+
+    stage.innerHTML = "";
+    stage.appendChild(box);
+    document.body.classList.add("cover-only-active");
+    window.scrollTo(0, 0);
+
+    box.querySelectorAll("button, a").forEach((btn) => {
+      const t = (btn.textContent || "").trim().toLowerCase();
+      if (t.includes("seeni") || t.includes("enter") || t.includes("open") || t.includes("start")) {
+        btn.addEventListener(
+          "click",
+          function () {
+            document.body.classList.remove("cover-only-active");
+            if (stage && stage.parentElement) {
+              while (box.firstChild) {
+                stage.parentElement.insertBefore(box.firstChild, stage);
+              }
+              stage.remove();
+            }
+          },
+          { once: true }
+        );
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enterCoverOnly);
+  } else {
+    enterCoverOnly();
+  }
 })();
 </script>
 
