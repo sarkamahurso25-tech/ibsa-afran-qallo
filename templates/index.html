@@ -5836,5 +5836,68 @@
 })();
 </script>
 
+
+<script id="dashboardTopCleanFixScript">
+(function () {
+  if (window.__ibsaDashboardTopCleanBound) return;
+  window.__ibsaDashboardTopCleanBound = true;
+
+  function isDashboardView() {
+    const p = (window.location.pathname || "").toLowerCase();
+    if (p.includes("dashboard")) return true;
+    const bodyTxt = (document.body && document.body.innerText) || "";
+    const hasDashTabs =
+      (bodyTxt.includes("Button Color") || bodyTxt.includes("Halluu Button") || bodyTxt.includes("የቁልፍ ቀለም")) &&
+      (bodyTxt.includes("Text Color") || bodyTxt.includes("Halluu Barreeffamaa") || bodyTxt.includes("የጽሑፍ ቀለም")) &&
+      (bodyTxt.includes("Backup/Restore") || bodyTxt.includes("Stock Eegumsaa") || bodyTxt.includes("ምትኬ/መልስ"));
+    const isItemsPage =
+      p.includes("/items") ||
+      (bodyTxt.includes("Selling Price") || bodyTxt.includes("Gatii Gurgurtaa")) &&
+      (bodyTxt.includes("Quantity") || bodyTxt.includes("Baay'ina"));
+    return hasDashTabs && !isItemsPage;
+  }
+
+  function cleanDashboardTop() {
+    const imgBox = document.getElementById("ibsaItemImageBox");
+    if (imgBox) {
+      if (isDashboardView()) {
+        imgBox.style.setProperty("display", "none", "important");
+      } else {
+        imgBox.style.removeProperty("display");
+      }
+    }
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const raw = node.nodeValue || "";
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      const m = trimmed.match(/^(.+?)\s*\(\1\)$/i);
+      if (m) {
+        node.nodeValue = raw.replace(trimmed, m[1].trim());
+      }
+    }
+  }
+
+  document.addEventListener("click", function () {
+    setTimeout(cleanDashboardTop, 60);
+    setTimeout(cleanDashboardTop, 300);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      cleanDashboardTop();
+      setTimeout(cleanDashboardTop, 220);
+      setTimeout(cleanDashboardTop, 700);
+    });
+  } else {
+    cleanDashboardTop();
+    setTimeout(cleanDashboardTop, 220);
+    setTimeout(cleanDashboardTop, 700);
+  }
+})();
+</script>
+
 </body>
 </html>
