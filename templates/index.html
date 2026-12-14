@@ -4940,5 +4940,178 @@
 })();
 </script>
 
+
+<script id="itemsFormCleanLangScript">
+(function () {
+  if (window.__ibsaItemsFormLangBound) return;
+  window.__ibsaItemsFormLangBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  const MAP_BY_LANG = {
+    EN: [
+      ["Meeshaa fi Gatii Loginchuu", "Add Item & Price"],
+      ["Meeshaa fi Gatii Galchuu", "Add Item & Price"],
+      ["Koodii", "Code"],
+      ["Gosa", "Category"],
+      ["Meeshaalee", "Items"],
+      ["Safartuu", "Unit"],
+      ["Price Bittuu", "Cost Price"],
+      ["Gatii Bittii", "Cost Price"],
+      ["Price Sales", "Selling Price"],
+      ["Gatii Gurgurtaa", "Selling Price"],
+      ["Baay'ina", "Quantity"],
+      ["Maqaa Meeshaa", "Item Name"],
+      ["Ol Kaayi", "Save"],
+      ["Haqi", "Delete"]
+    ],
+    OM: [
+      ["Add Item & Price", "Meeshaa fi Gatii Galchuu"],
+      ["Meeshaa fi Gatii Loginchuu", "Meeshaa fi Gatii Galchuu"],
+      ["Code", "Koodii"],
+      ["Category", "Gosa"],
+      ["Unit", "Safartuu"],
+      ["Cost Price", "Gatii Bittii"],
+      ["Price Bittuu", "Gatii Bittii"],
+      ["Selling Price", "Gatii Gurgurtaa"],
+      ["Price Sales", "Gatii Gurgurtaa"],
+      ["Quantity", "Baay'ina"],
+      ["Item Name", "Maqaa Meeshaa"],
+      ["Save", "Ol Kaayi"]
+    ],
+    AM: [
+      ["Meeshaa fi Gatii Loginchuu", "እቃ እና ዋጋ ያስገቡ"],
+      ["Add Item & Price", "እቃ እና ዋጋ ያስገቡ"],
+      ["Koodii", "ኮድ"],
+      ["Code", "ኮድ"],
+      ["Gosa", "ምድብ"],
+      ["Category", "ምድብ"],
+      ["Meeshaalee", "እቃዎች"],
+      ["Items", "እቃዎች"],
+      ["Safartuu", "መለኪያ"],
+      ["Unit", "መለኪያ"],
+      ["Price Bittuu", "የግዢ ዋጋ"],
+      ["Cost Price", "የግዢ ዋጋ"],
+      ["Price Sales", "የሽያጭ ዋጋ"],
+      ["Selling Price", "የሽያጭ ዋጋ"],
+      ["Quantity", "ብዛት"],
+      ["Item Name", "የእቃ ስም"],
+      ["Save", "አስቀምጥ"]
+    ],
+    SO: [
+      ["Meeshaa fi Gatii Loginchuu", "Ku Dar Alaab & Qiimo"],
+      ["Add Item & Price", "Ku Dar Alaab & Qiimo"],
+      ["Koodii", "Koodhka"],
+      ["Code", "Koodhka"],
+      ["Gosa", "Qaybta"],
+      ["Category", "Qaybta"],
+      ["Meeshaalee", "Alaabta"],
+      ["Items", "Alaabta"],
+      ["Safartuu", "Halbeegga"],
+      ["Unit", "Halbeegga"],
+      ["Price Bittuu", "Qiimaha Iibsashada"],
+      ["Cost Price", "Qiimaha Iibsashada"],
+      ["Price Sales", "Qiimaha Iibinta"],
+      ["Selling Price", "Qiimaha Iibinta"],
+      ["Quantity", "Tirada"],
+      ["Item Name", "Magaca Alaabta"],
+      ["Save", "Kaydi"]
+    ]
+  };
+
+  function resolveLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const raw = (sel && sel.value ? sel.value : "") || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  let busy = false;
+  function cleanItemsAndForms() {
+    if (busy) return;
+    const lang = resolveLang();
+    if (!lang || !MAP_BY_LANG[lang]) return;
+    busy = true;
+    try {
+      const pairs = MAP_BY_LANG[lang];
+
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node || !node.parentElement) return NodeFilter.FILTER_REJECT;
+          const tag = node.parentElement.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
+          const t = (node.nodeValue || "").trim();
+          if (!t || t.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      nodes.forEach((tn) => {
+        let s = tn.nodeValue || "";
+        for (const [src, dst] of pairs) {
+          if (s.includes(src)) {
+            s = s.split(src).join(dst);
+          }
+        }
+        if (s !== tn.nodeValue) tn.nodeValue = s;
+      });
+
+      // Also translate prefilled category/unit input values if they match a known category/unit label
+      document.querySelectorAll('input[type="text"], input:not([type])').forEach((inp) => {
+        if (inp.type === "password" || inp.type === "number" || inp.type === "hidden") return;
+        const cur = (inp.value || "").trim();
+        if (!cur) return;
+        for (const [src, dst] of pairs) {
+          if (cur === src) {
+            inp.value = dst;
+            break;
+          }
+        }
+      });
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(cleanItemsAndForms, 40);
+      setTimeout(cleanItemsAndForms, 220);
+      setTimeout(cleanItemsAndForms, 650);
+    }
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(cleanItemsAndForms, 80);
+    setTimeout(cleanItemsAndForms, 350);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      cleanItemsAndForms();
+      setTimeout(cleanItemsAndForms, 250);
+      setTimeout(cleanItemsAndForms, 800);
+    });
+  } else {
+    cleanItemsAndForms();
+    setTimeout(cleanItemsAndForms, 250);
+    setTimeout(cleanItemsAndForms, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
