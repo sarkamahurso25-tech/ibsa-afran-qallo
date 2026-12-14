@@ -2561,5 +2561,179 @@
 })();
 </script>
 
+
+<style id="coverLangThemeStyle">
+  #coverTopControls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    z-index: 20;
+  }
+  .cover-ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cover-lang-select,
+  .cover-theme-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 55, 0.65);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.2;
+    transition: transform 0.18s ease, background 0.2s ease, color 0.2s ease;
+  }
+  .cover-lang-select:hover,
+  .cover-theme-btn:hover {
+    transform: translateY(-1px);
+  }
+  body.cover-theme-light #coverOnlyStage,
+  body.cover-theme-light #coverOnlyStage .cover-card-box {
+    background: #f8f5ec !important;
+    color: #1a1814 !important;
+  }
+  body.cover-theme-light .cover-lang-select,
+  body.cover-theme-light .cover-theme-btn {
+    background: #ffffff !important;
+    color: #1a1814 !important;
+  }
+  body.cover-theme-dark #coverOnlyStage,
+  body.cover-theme-dark #coverOnlyStage .cover-card-box {
+    background: #12100c !important;
+    color: #f6efe0 !important;
+  }
+  body.cover-theme-dark .cover-lang-select,
+  body.cover-theme-dark .cover-theme-btn {
+    background: #231e14 !important;
+    color: #f6efe0 !important;
+  }
+</style>
+<script id="coverLangThemeScript">
+(function () {
+  const THEME_KEY = "ibsa_cover_theme_mode";
+
+  function applyThemeMode(mode) {
+    const isDark = mode === "dark";
+    document.body.classList.toggle("cover-theme-dark", isDark);
+    document.body.classList.toggle("cover-theme-light", !isDark);
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    try {
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+    } catch (e) {}
+
+    const btn = document.getElementById("coverThemeToggleBtn");
+    if (btn) {
+      btn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+    }
+  }
+
+  function buildCoverControls(box) {
+    if (!box || document.getElementById("coverTopControls")) return;
+
+    const bar = document.createElement("div");
+    bar.id = "coverTopControls";
+
+    const leftGroup = document.createElement("div");
+    leftGroup.className = "cover-ctrl-group";
+
+    // Reuse existing language <select> if present, otherwise create one
+    const existingSelect = document.querySelector("select");
+    const langSel = document.createElement("select");
+    langSel.id = "coverLangSelect";
+    langSel.className = "cover-lang-select";
+    langSel.setAttribute("aria-label", "Language selector");
+
+    const defaultLangs = [
+      { value: "OM", label: "OM (Afaan Oromoo)" },
+      { value: "AM", label: "AM (አማርኛ)" },
+      { value: "SO", label: "SO (Soomaali)" },
+      { value: "EN", label: "EN (English)" }
+    ];
+
+    if (existingSelect && existingSelect.options.length > 0) {
+      Array.from(existingSelect.options).forEach((opt) => {
+        const o = document.createElement("option");
+        o.value = opt.value;
+        o.textContent = opt.textContent;
+        if (opt.selected) o.selected = true;
+        langSel.appendChild(o);
+      });
+      langSel.addEventListener("change", function () {
+        existingSelect.value = langSel.value;
+        existingSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        if (existingSelect.form) {
+          existingSelect.form.submit();
+        }
+      });
+    } else {
+      defaultLangs.forEach((item) => {
+        const o = document.createElement("option");
+        o.value = item.value;
+        o.textContent = item.label;
+        langSel.appendChild(o);
+      });
+      langSel.addEventListener("change", function () {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", langSel.value);
+        window.location.href = url.toString();
+      });
+    }
+
+    leftGroup.appendChild(langSel);
+
+    const rightGroup = document.createElement("div");
+    rightGroup.className = "cover-ctrl-group";
+
+    const themeBtn = document.createElement("button");
+    themeBtn.type = "button";
+    themeBtn.id = "coverThemeToggleBtn";
+    themeBtn.className = "cover-theme-btn";
+    themeBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const currentlyDark = document.body.classList.contains("cover-theme-dark");
+      applyThemeMode(currentlyDark ? "light" : "dark");
+    });
+
+    rightGroup.appendChild(themeBtn);
+    bar.appendChild(leftGroup);
+    bar.appendChild(rightGroup);
+    box.prepend(bar);
+
+    let savedTheme = "light";
+    try {
+      savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    } catch (e) {}
+    applyThemeMode(savedTheme);
+  }
+
+  function initCoverLangAndTheme() {
+    const stage = document.getElementById("coverOnlyStage");
+    const box = stage ? stage.querySelector(".cover-card-box") : null;
+    if (box) {
+      buildCoverControls(box);
+      return;
+    }
+    setTimeout(function () {
+      const s2 = document.getElementById("coverOnlyStage");
+      const b2 = s2 ? s2.querySelector(".cover-card-box") : null;
+      if (b2) buildCoverControls(b2);
+    }, 140);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initCoverLangAndTheme);
+  } else {
+    initCoverLangAndTheme();
+  }
+})();
+</script>
+
 </body>
 </html>
