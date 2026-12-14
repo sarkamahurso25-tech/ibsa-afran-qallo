@@ -6331,5 +6331,109 @@
 })();
 </script>
 
+
+<script id="loanSubjectLangSyncScript">
+(function () {
+  if (window.__ibsaLoanSubjectLangBound) return;
+  window.__ibsaLoanSubjectLangBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  const SUBJECT_LABELS = {
+    EN: { money: "Money", items: "Items" },
+    OM: { money: "Maallaqa", items: "Meeshaalee" },
+    AM: { money: "ገንዘብ", items: "እቃዎች" },
+    SO: { money: "Lacag", items: "Alaabta" }
+  };
+
+  const ALL_MONEY_VARIANTS = ["maallaqa", "money", "ገንዘብ", "lacag"];
+  const ALL_ITEMS_VARIANTS = ["meeshaalee", "meeshaa", "items", "item", "እቃዎች", "እቃ", "alaabta", "alaab"];
+
+  function getSelectedLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "EN";
+    } catch (e) {
+      return "EN";
+    }
+  }
+
+  function mapToken(txt, lang) {
+    const pair = SUBJECT_LABELS[lang] || SUBJECT_LABELS.EN;
+    const low = (txt || "").trim().toLowerCase();
+    if (ALL_MONEY_VARIANTS.includes(low)) return pair.money;
+    if (ALL_ITEMS_VARIANTS.includes(low)) return pair.items;
+    return null;
+  }
+
+  function syncSubjectOptions() {
+    const lang = getSelectedLang();
+    const pair = SUBJECT_LABELS[lang] || SUBJECT_LABELS.EN;
+
+    // 1. Update all <option> elements across <select> dropdowns
+    document.querySelectorAll("select option").forEach((opt) => {
+      const mapped = mapToken(opt.textContent || "", lang);
+      if (mapped && opt.textContent !== mapped) {
+        opt.textContent = mapped;
+      }
+      const valLow = (opt.value || "").trim().toLowerCase();
+      if (ALL_MONEY_VARIANTS.includes(valLow)) {
+        opt.dataset.ibsaKind = "money";
+      } else if (ALL_ITEMS_VARIANTS.includes(valLow)) {
+        opt.dataset.ibsaKind = "items";
+      }
+    });
+
+    // 2. Also update any visible custom/overlay list items if present
+    document.querySelectorAll("div, li, span, button").forEach((el) => {
+      if (el.children.length > 0) return;
+      const t = (el.textContent || "").trim();
+      if (!t || t.length > 25) return;
+      const mapped = mapToken(t, lang);
+      if (mapped && t !== mapped) {
+        el.textContent = mapped;
+      }
+    });
+
+    return pair;
+  }
+
+  document.addEventListener("pointerdown", function () {
+    setTimeout(syncSubjectOptions, 10);
+    setTimeout(syncSubjectOptions, 80);
+  });
+
+  document.addEventListener("change", function (e) {
+    setTimeout(syncSubjectOptions, 20);
+    setTimeout(syncSubjectOptions, 180);
+    setTimeout(syncSubjectOptions, 500);
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(syncSubjectOptions, 40);
+    setTimeout(syncSubjectOptions, 250);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      syncSubjectOptions();
+      setTimeout(syncSubjectOptions, 200);
+      setTimeout(syncSubjectOptions, 700);
+    });
+  } else {
+    syncSubjectOptions();
+    setTimeout(syncSubjectOptions, 200);
+    setTimeout(syncSubjectOptions, 700);
+  }
+})();
+</script>
+
 </body>
 </html>
