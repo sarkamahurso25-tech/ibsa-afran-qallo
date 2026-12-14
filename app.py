@@ -1320,6 +1320,65 @@ def upload_cover():
     return redirect(request.referrer or "/")
 
 
+
+def _delete_stock_history_entry(idx_raw, item_id_raw=""):
+    if "db" not in globals() or not isinstance(db, dict):
+        return False
+    hist = None
+    for key in ("stock_history", "history", "stock_logs", "movements"):
+        if isinstance(db.get(key), list):
+            hist = db[key]
+            break
+    if hist is None:
+        return False
+
+    removed = False
+    if item_id_raw:
+        new_hist = [
+            row for row in hist
+            if not (isinstance(row, dict) and str(row.get("id", "")) == str(item_id_raw))
+        ]
+        if len(new_hist) != len(hist):
+            hist[:] = new_hist
+            removed = True
+
+    if not removed and idx_raw is not None and str(idx_raw).isdigit():
+        idx = int(idx_raw)
+        if 0 <= idx < len(hist):
+            hist.pop(idx)
+            removed = True
+
+    if removed and "save_db" in globals() and callable(save_db):
+        try:
+            save_db(db)
+        except Exception:
+            pass
+    return removed
+
+
+@app.route("/delete_stock_history", methods=["POST"])
+def delete_stock_history():
+    data = request.get_json(silent=True) if request.is_json else {}
+    idx_raw = (data.get("index") if isinstance(data, dict) else None) or request.form.get("index")
+    item_id_raw = (data.get("id") if isinstance(data, dict) else "") or request.form.get("id") or ""
+    ok = _delete_stock_history_entry(idx_raw, item_id_raw)
+    if request.is_json or request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return jsonify({"ok": ok})
+    return redirect(request.referrer or "/")
+
+
+@app.before_request
+def intercept_stock_history_delete():
+    if request.method == "POST" and (
+        request.form.get("delete_stock_history_index") is not None
+        or request.form.get("delete_stock_history_id") is not None
+    ):
+        idx_raw = request.form.get("delete_stock_history_index")
+        item_id_raw = request.form.get("delete_stock_history_id") or ""
+        _delete_stock_history_entry(idx_raw, item_id_raw)
+        return redirect(request.referrer or "/")
+
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)

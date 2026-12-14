@@ -2088,5 +2088,94 @@
 })();
 </script>
 
+
+<script id="stockHistoryDeleteActive">
+(function () {
+  function isStockHistorySection(el) {
+    let cur = el;
+    for (let i = 0; i < 8 && cur; i++) {
+      const txt = (cur.innerText || cur.textContent || "").toLowerCase();
+      if (txt.includes("stock history") || txt.includes("seennaa kuusaa") || txt.includes("kuusaa")) {
+        return cur;
+      }
+      cur = cur.parentElement;
+    }
+    return null;
+  }
+
+  function wireStockHistoryDeletes() {
+    const candidates = Array.from(document.querySelectorAll("button, a, input[type='button'], input[type='submit']"));
+    candidates.forEach((btn) => {
+      const label = ((btn.textContent || btn.value || "") + " " + (btn.title || "") + " " + (btn.getAttribute("aria-label") || "")).trim().toLowerCase();
+      const isDel =
+        label === "delete" ||
+        label === "haqi" ||
+        label === "ሰርዝ" ||
+        label.includes("delete") ||
+        label.includes("haqi") ||
+        label.includes("remove") ||
+        label.includes("trash");
+      if (!isDel) return;
+
+      const sec = isStockHistorySection(btn);
+      const row = btn.closest("tr, li, .row, .history-row, .item-row, .card > div");
+      if (!sec && !row) return;
+
+      // Avoid double-binding
+      if (btn.dataset.stockDelBound === "1") return;
+      btn.dataset.stockDelBound = "1";
+
+      btn.addEventListener("click", function (ev) {
+        // If button already has a working non-empty submit action inside a form, let form submit while saving scroll
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+        sessionStorage.setItem("ibsa_keep_scroll_y", String(scrollY));
+
+        const parentContainer = row ? row.parentElement : sec;
+        let idx = -1;
+        if (row && parentContainer) {
+          const siblings = Array.from(parentContainer.children).filter((c) => c !== row.previousElementSibling || true);
+          idx = siblings.indexOf(row);
+        }
+        const itemId = (row && (row.dataset.id || btn.dataset.id)) || "";
+
+        if (!btn.closest("form")) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          fetch("/delete_stock_history", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Requested-With": "XMLHttpRequest"
+            },
+            body: JSON.stringify({ index: idx, id: itemId })
+          })
+            .then((r) => r.json())
+            .then(() => {
+              if (row && row.parentElement) {
+                row.remove();
+              } else {
+                location.reload();
+              }
+              window.scrollTo(0, scrollY);
+            })
+            .catch(() => {
+              if (row && row.parentElement) {
+                row.remove();
+              }
+              window.scrollTo(0, scrollY);
+            });
+        }
+      }, true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", wireStockHistoryDeletes);
+  } else {
+    wireStockHistoryDeletes();
+  }
+})();
+</script>
+
 </body>
 </html>
