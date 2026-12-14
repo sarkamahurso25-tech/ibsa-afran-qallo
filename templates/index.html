@@ -6760,217 +6760,7 @@
 </script>
 
 
-<script id="renderSavedItemsAndStockScript">
-(function () {
-  if (window.__ibsaSavedItemsStockBound) return;
-  window.__ibsaSavedItemsStockBound = true;
 
-  const SAVED_ITEMS_KEY = "ibsa_persisted_items_v1";
-  const SAVED_STOCK_KEY = "ibsa_persisted_stock_v1";
-  const IMG_DRAFT_KEY = "ibsa_draft_item_image_v1";
-
-  function loadList(key) {
-    try {
-      const raw = localStorage.getItem(key);
-      const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveList(key, arr) {
-    try {
-      localStorage.setItem(key, JSON.stringify(arr));
-    } catch (e) {}
-  }
-
-  function extractFormItemData(formEl) {
-    const scope = formEl || document;
-    const allInputs = Array.from(scope.querySelectorAll("input"));
-
-    let codeVal = "";
-    let nameVal = "";
-    let catVal = "Items";
-    let unitVal = "Pcs";
-    let costVal = "0";
-    let sellVal = "0";
-    let qtyVal = "0";
-    let imgVal = "";
-
-    const hiddenImg = document.getElementById("ibsaItemImageUrl");
-    if (hiddenImg && hiddenImg.value) imgVal = hiddenImg.value;
-    if (!imgVal) {
-      try {
-        imgVal = localStorage.getItem(IMG_DRAFT_KEY) || "";
-      } catch (e) {}
-    }
-
-    allInputs.forEach((inp) => {
-      if (inp.type === "file" || inp.type === "hidden" || inp.type === "button" || inp.type === "submit") return;
-      const lblEl = inp.previousElementSibling;
-      const lbl = ((lblEl && lblEl.innerText) || inp.getAttribute("aria-label") || inp.name || inp.placeholder || "").toLowerCase();
-      const val = (inp.value || "").trim();
-
-      if (lbl.includes("code") || lbl.includes("koodii") || lbl.includes("ኮድ")) {
-        if (val) codeVal = val;
-      } else if (lbl.includes("item name") || lbl.includes("maqaa meeshaa") || lbl.includes("የእቃ ስም") || lbl.includes("magaca")) {
-        if (val) nameVal = val;
-      } else if (lbl.includes("category") || lbl.includes("gosa") || lbl.includes("ምድብ") || lbl.includes("qaybta")) {
-        if (val) catVal = val;
-      } else if (lbl.includes("unit") || lbl.includes("safartuu") || lbl.includes("መለኪያ") || lbl.includes("halbeegga")) {
-        if (val) unitVal = val;
-      } else if (lbl.includes("cost") || lbl.includes("bittuu") || lbl.includes("bittii") || lbl.includes("ግዢ") || lbl.includes("iibsashada")) {
-        if (val !== "") costVal = val;
-      } else if (lbl.includes("selling") || lbl.includes("sales") || lbl.includes("gurgurtaa") || lbl.includes("ሽያጭ") || lbl.includes("iibinta")) {
-        if (val !== "") sellVal = val;
-      } else if (lbl.includes("quantity") || lbl.includes("baay") || lbl.includes("ብዛት") || lbl.includes("tirada")) {
-        if (val !== "") qtyVal = val;
-      }
-    });
-
-    if (!codeVal) codeVal = "IAQ-NEW";
-    if (!nameVal) {
-      const textInp = allInputs.find((i) => i.type === "text" && (i.value || "").trim() && !(i.value || "").trim().toUpperCase().startsWith("IAQ-"));
-      if (textInp) nameVal = (textInp.value || "").trim();
-    }
-
-    const now = new Date();
-    const pad = (n) => String(n).padStart(2, "0");
-    const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-
-    return {
-      code: codeVal,
-      name: nameVal || codeVal,
-      category: catVal,
-      unit: unitVal,
-      cost_price: Number(costVal || 0).toFixed(1),
-      selling_price: Number(sellVal || 0).toFixed(1),
-      quantity: Number(qtyVal || 0).toFixed(1),
-      image_url: imgVal,
-      time: stamp
-    };
-  }
-
-  function findItemsTable() {
-    const tables = Array.from(document.querySelectorAll("table"));
-    return tables.find((t) => {
-      const txt = (t.innerText || "").toLowerCase();
-      return (txt.includes("code") || txt.includes("koodii")) && (txt.includes("selling") || txt.includes("price") || txt.includes("quantity"));
-    }) || null;
-  }
-
-  function findStockHistoryTable() {
-    const tables = Array.from(document.querySelectorAll("table"));
-    return tables.find((t) => {
-      const txt = (t.innerText || "").toLowerCase();
-      return txt.includes("initial") || txt.includes("remaining") || txt.includes("meeshaa hafe") || txt.includes("seenaa");
-    }) || null;
-  }
-
-  function renderPersistedRows() {
-    const items = loadList(SAVED_ITEMS_KEY);
-    const stockRows = loadList(SAVED_STOCK_KEY);
-
-    const itemsTbl = findItemsTable();
-    if (itemsTbl && items.length) {
-      let tbody = itemsTbl.querySelector("tbody");
-      if (!tbody) {
-        tbody = document.createElement("tbody");
-        itemsTbl.appendChild(tbody);
-      }
-      items.forEach((it) => {
-        const marker = `data-ibsa-item-${it.code}-${it.name}`;
-        if (tbody.querySelector(`[data-ibsa-row-key="${encodeURIComponent(it.code + "|" + it.name + "|" + it.time)}"]`)) return;
-        const tr = document.createElement("tr");
-        tr.setAttribute("data-ibsa-row-key", encodeURIComponent(it.code + "|" + it.name + "|" + it.time));
-
-        const thumbHtml = it.image_url
-          ? `<img src="${it.image_url}" alt="${it.name}" style="width:36px;height:36px;object-fit:cover;border-radius:6px;margin-right:6px;vertical-align:middle;" />`
-          : "";
-
-        tr.innerHTML = `
-          <td>${it.code}</td>
-          <td>${thumbHtml}${it.name}</td>
-          <td>${it.unit}</td>
-          <td>${it.cost_price}</td>
-          <td>${it.selling_price}</td>
-          <td>${it.quantity}</td>
-        `;
-        tbody.insertBefore(tr, tbody.firstChild);
-      });
-    }
-
-    const stockTbl = findStockHistoryTable();
-    if (stockTbl && stockRows.length) {
-      let stbody = stockTbl.querySelector("tbody");
-      if (!stbody) {
-        stbody = document.createElement("tbody");
-        stockTbl.appendChild(stbody);
-      }
-      stockRows.forEach((sr) => {
-        const key = encodeURIComponent(sr.code + "|" + sr.name + "|" + sr.time);
-        if (stbody.querySelector(`[data-ibsa-stock-key="${key}"]`)) return;
-        const tr = document.createElement("tr");
-        tr.setAttribute("data-ibsa-stock-key", key);
-        tr.innerHTML = `
-          <td>${sr.time}</td>
-          <td>${sr.code}</td>
-          <td>${sr.name}</td>
-          <td>ADD ITEM</td>
-          <td>+${sr.quantity}</td>
-          <td>${sr.quantity}</td>
-        `;
-        stbody.insertBefore(tr, stbody.firstChild);
-      });
-    }
-  }
-
-  document.addEventListener("click", function (e) {
-    const btn = e.target && e.target.closest ? e.target.closest("button, input[type='submit']") : null;
-    if (!btn) return;
-    const txt = ((btn.textContent || btn.value || "")).trim().toLowerCase();
-    const isSaveAction = txt === "save" || txt === "ol kaayi" || txt === "አስቀምጥ" || txt === "kaydi";
-    if (!isSaveAction) return;
-
-    const formEl = btn.closest("form") || btn.closest("div, section");
-    const hasItemFields = formEl && /item name|selling price|quantity|baay'ina|meeshaa/i.test(formEl.innerText || "");
-    if (!hasItemFields) return;
-
-    const itemObj = extractFormItemData(formEl);
-    if (!itemObj.name) return;
-
-    const curItems = loadList(SAVED_ITEMS_KEY);
-    curItems.unshift(itemObj);
-    saveList(SAVED_ITEMS_KEY, curItems.slice(0, 100));
-
-    const curStock = loadList(SAVED_STOCK_KEY);
-    curStock.unshift(itemObj);
-    saveList(SAVED_STOCK_KEY, curStock.slice(0, 100));
-
-    fetch("/api/items/create", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(itemObj)
-    }).catch(function () {});
-
-    setTimeout(renderPersistedRows, 60);
-    setTimeout(renderPersistedRows, 300);
-  });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      renderPersistedRows();
-      setTimeout(renderPersistedRows, 250);
-      setTimeout(renderPersistedRows, 800);
-    });
-  } else {
-    renderPersistedRows();
-    setTimeout(renderPersistedRows, 250);
-    setTimeout(renderPersistedRows, 800);
-  }
-})();
-</script>
 
 
 <style id="cashBookRemainingStockStyle">
@@ -7236,6 +7026,336 @@
   } else {
     renderCashAndRemainingPanel();
     setTimeout(renderCashAndRemainingPanel, 300);
+  }
+})();
+</script>
+
+
+<script id="itemImagePersistedRenderScript">
+(function () {
+  if (window.__ibsaItemImgPersistBound) return;
+  window.__ibsaItemImgPersistBound = true;
+
+  const SAVED_ITEMS_KEY = "ibsa_persisted_items_v2";
+  const SAVED_STOCK_KEY = "ibsa_persisted_stock_v2";
+  const DRAFT_IMG_KEY = "ibsa_draft_item_image_v2";
+
+  let latestSelectedImage = "";
+  try {
+    latestSelectedImage = localStorage.getItem(DRAFT_IMG_KEY) || "";
+  } catch (e) {}
+
+  function compressFileToDataUrl(file, maxDim, quality, cb) {
+    if (!file) return cb("");
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const rawUrl = ev && ev.target && ev.target.result ? String(ev.target.result) : "";
+      if (!rawUrl || !rawUrl.startsWith("data:image/")) {
+        return cb(rawUrl);
+      }
+      const img = new Image();
+      img.onload = function () {
+        let w = img.width || 120;
+        let h = img.height || 120;
+        const limit = maxDim || 180;
+        if (w > limit || h > limit) {
+          if (w >= h) {
+            h = Math.round((h * limit) / w);
+            w = limit;
+          } else {
+            w = Math.round((w * limit) / h);
+            h = limit;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, w);
+        canvas.height = Math.max(1, h);
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return cb(rawUrl);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        try {
+          const out = canvas.toDataURL("image/jpeg", quality || 0.65);
+          cb(out || rawUrl);
+        } catch (err) {
+          cb(rawUrl);
+        }
+      };
+      img.onerror = function () {
+        cb(rawUrl);
+      };
+      img.src = rawUrl;
+    };
+    reader.onerror = function () {
+      cb("");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function bindImageInputs() {
+    document.querySelectorAll('input[type="file"]').forEach((inp) => {
+      if (inp.dataset.ibsaImgBound) return;
+      inp.dataset.ibsaImgBound = "1";
+      inp.addEventListener("change", function () {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        compressFileToDataUrl(f, 180, 0.65, function (compressed) {
+          if (!compressed) return;
+          latestSelectedImage = compressed;
+          try {
+            localStorage.setItem(DRAFT_IMG_KEY, compressed);
+          } catch (e) {}
+
+          const box = document.getElementById("ibsaItemImageBox");
+          if (box) {
+            let prev = box.querySelector("#ibsaItemImagePreview");
+            if (!prev) {
+              prev = document.createElement("img");
+              prev.id = "ibsaItemImagePreview";
+              prev.style.cssText = "max-width:110px;max-height:110px;margin-top:8px;border-radius:8px;object-fit:cover;";
+              box.appendChild(prev);
+            }
+            prev.src = compressed;
+            prev.style.display = "block";
+          }
+
+          const hiddenUrl = document.getElementById("ibsaItemImageUrl");
+          const fd = new FormData();
+          fd.append("image", f);
+          fetch("/api/items/upload-image", { method: "POST", body: fd })
+            .then((r) => r.json())
+            .then((d) => {
+              if (d && d.ok && d.url) {
+                if (hiddenUrl) hiddenUrl.value = d.url;
+                latestSelectedImage = d.url;
+                try {
+                  localStorage.setItem(DRAFT_IMG_KEY, d.url);
+                } catch (e) {}
+              }
+            })
+            .catch(function () {});
+        });
+      });
+    });
+  }
+
+  function loadStore(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveStore(key, list) {
+    try {
+      localStorage.setItem(key, JSON.stringify(list.slice(0, 60)));
+    } catch (e) {
+      // If still over quota, strip base64 image on oldest entries and retry
+      try {
+        const trimmed = list.slice(0, 20).map((item, idx) =>
+          idx === 0 ? item : Object.assign({}, item, { image_url: "" })
+        );
+        localStorage.setItem(key, JSON.stringify(trimmed));
+      } catch (e2) {}
+    }
+  }
+
+  function collectNewItem(btn) {
+    const scope = (btn && (btn.closest("form") || btn.closest(".card") || btn.closest("div, section"))) || document;
+    const inputs = Array.from(scope.querySelectorAll("input"));
+
+    let codeVal = "";
+    let nameVal = "";
+    let unitVal = "Pcs";
+    let costVal = "0.0";
+    let sellVal = "0.0";
+    let qtyVal = "0.0";
+
+    inputs.forEach((inp) => {
+      if (["file", "hidden", "button", "submit"].includes(inp.type)) return;
+      const prevTxt = inp.previousElementSibling ? (inp.previousElementSibling.innerText || "") : "";
+      const meta = (prevTxt + " " + (inp.placeholder || "") + " " + (inp.name || "") + " " + (inp.id || "")).toLowerCase();
+      const val = (inp.value || "").trim();
+
+      if (meta.includes("code") || meta.includes("koodii") || meta.includes("ኮድ")) {
+        if (val) codeVal = val;
+      } else if (meta.includes("item name") || meta.includes("maqaa meeshaa") || meta.includes("የእቃ ስም") || meta.includes("magaca")) {
+        if (val) nameVal = val;
+      } else if (meta.includes("unit") || meta.includes("safartuu") || meta.includes("መለኪያ") || meta.includes("halbeegga")) {
+        if (val) unitVal = val;
+      } else if (meta.includes("cost") || meta.includes("bittuu") || meta.includes("bittii") || meta.includes("ግዢ") || meta.includes("iibsashada")) {
+        if (val !== "") costVal = Number(val || 0).toFixed(1);
+      } else if (meta.includes("selling") || meta.includes("sales") || meta.includes("gurgurtaa") || meta.includes("ሽያጭ") || meta.includes("iibinta")) {
+        if (val !== "") sellVal = Number(val || 0).toFixed(1);
+      } else if (meta.includes("quantity") || meta.includes("baay") || meta.includes("ብዛት") || meta.includes("tirada")) {
+        if (val !== "") qtyVal = Number(val || 0).toFixed(1);
+      }
+    });
+
+    if (!nameVal) {
+      const candidate = inputs.find((i) => {
+        if (i.type !== "text" && i.type !== "") return false;
+        const v = (i.value || "").trim();
+        if (!v || /^iaq-/i.test(v) || /^(pcs|kg|ltr|box|items|meeshaalee)$/i.test(v)) return false;
+        return true;
+      });
+      if (candidate) nameVal = (candidate.value || "").trim();
+    }
+
+    if (!nameVal) return null;
+
+    const hiddenUrl = document.getElementById("ibsaItemImageUrl");
+    let imgSrc = (hiddenUrl && hiddenUrl.value) || latestSelectedImage || "";
+    if (!imgSrc) {
+      try {
+        imgSrc = localStorage.getItem(DRAFT_IMG_KEY) || "";
+      } catch (e) {}
+    }
+
+    const now = new Date();
+    const pad = (x) => String(x).padStart(2, "0");
+    const ts = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+    return {
+      code: codeVal || "IAQ-NEW",
+      name: nameVal,
+      unit: unitVal || "Pcs",
+      cost_price: costVal,
+      selling_price: sellVal,
+      quantity: qtyVal,
+      image_url: imgSrc,
+      time: ts
+    };
+  }
+
+  function findItemsTable() {
+    const tables = Array.from(document.querySelectorAll("table"));
+    return tables.find((t) => {
+      const txt = (t.innerText || "").toLowerCase();
+      const hasCode = txt.includes("code") || txt.includes("koodii") || txt.includes("ኮድ");
+      const hasPriceOrQty = txt.includes("selling") || txt.includes("price") || txt.includes("quantity") || txt.includes("baay");
+      const isHistory = txt.includes("initial") || txt.includes("remaining") || txt.includes("meeshaa hafe");
+      return hasCode && hasPriceOrQty && !isHistory;
+    }) || null;
+  }
+
+  function findStockTable() {
+    const tables = Array.from(document.querySelectorAll("table"));
+    return tables.find((t) => {
+      const txt = (t.innerText || "").toLowerCase();
+      return txt.includes("initial") || txt.includes("remaining") || txt.includes("meeshaa hafe") || txt.includes("seenaa");
+    }) || null;
+  }
+
+  function buildImgTag(item) {
+    if (!item || !item.image_url) return "";
+    const safeAlt = String(item.name || "Item").replace(/"/g, "&quot;");
+    return `<img src="${item.image_url}" alt="${safeAlt}" style="width:38px;height:38px;object-fit:cover;border-radius:7px;border:1px solid rgba(0,0,0,0.15);margin-right:7px;vertical-align:middle;display:inline-block;" />`;
+  }
+
+  function renderItemsAndStockWithImages() {
+    bindImageInputs();
+    const items = loadStore(SAVED_ITEMS_KEY);
+    const stock = loadStore(SAVED_STOCK_KEY);
+
+    const itemsTbl = findItemsTable();
+    if (itemsTbl && items.length) {
+      let tbody = itemsTbl.querySelector("tbody");
+      if (!tbody) {
+        tbody = document.createElement("tbody");
+        itemsTbl.appendChild(tbody);
+      }
+      items.slice().reverse().forEach((it) => {
+        const key = encodeURIComponent(`item|${it.code}|${it.name}|${it.time}`);
+        if (tbody.querySelector(`tr[data-ibsa-k="${key}"]`)) return;
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-ibsa-k", key);
+        tr.innerHTML = `
+          <td>${it.code}</td>
+          <td>${buildImgTag(it)}<span>${it.name}</span></td>
+          <td>${it.unit}</td>
+          <td>${it.cost_price}</td>
+          <td>${it.selling_price}</td>
+          <td>${it.quantity}</td>
+        `;
+        tbody.insertBefore(tr, tbody.firstChild);
+      });
+    }
+
+    const stockTbl = findStockTable();
+    if (stockTbl && stock.length) {
+      let stbody = stockTbl.querySelector("tbody");
+      if (!stbody) {
+        stbody = document.createElement("tbody");
+        stockTbl.appendChild(stbody);
+      }
+      stock.slice().reverse().forEach((sr) => {
+        const key = encodeURIComponent(`stock|${sr.code}|${sr.name}|${sr.time}`);
+        if (stbody.querySelector(`tr[data-ibsa-k="${key}"]`)) return;
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-ibsa-k", key);
+        tr.innerHTML = `
+          <td>${sr.time}</td>
+          <td>${sr.code}</td>
+          <td>${buildImgTag(sr)}<span>${sr.name}</span></td>
+          <td>ADD ITEM</td>
+          <td>+${sr.quantity}</td>
+          <td>${sr.quantity}</td>
+        `;
+        stbody.insertBefore(tr, stbody.firstChild);
+      });
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, input[type='submit']") : null;
+    if (btn) {
+      const lbl = ((btn.textContent || btn.value || "")).trim().toLowerCase();
+      if (lbl === "save" || lbl === "ol kaayi" || lbl === "አስቀምጥ" || lbl === "kaydi") {
+        const item = collectNewItem(btn);
+        if (item) {
+          const curItems = loadStore(SAVED_ITEMS_KEY);
+          curItems.unshift(item);
+          saveStore(SAVED_ITEMS_KEY, curItems);
+
+          const curStock = loadStore(SAVED_STOCK_KEY);
+          curStock.unshift(item);
+          saveStore(SAVED_STOCK_KEY, curStock);
+
+          fetch("/api/items/create", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(item)
+          }).catch(function () {});
+
+          setTimeout(renderItemsAndStockWithImages, 80);
+          setTimeout(renderItemsAndStockWithImages, 350);
+        }
+      }
+    }
+    setTimeout(renderItemsAndStockWithImages, 120);
+    setTimeout(renderItemsAndStockWithImages, 450);
+  }, true);
+
+  window.addEventListener("hashchange", function () {
+    setTimeout(renderItemsAndStockWithImages, 80);
+  });
+  window.addEventListener("popstate", function () {
+    setTimeout(renderItemsAndStockWithImages, 80);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      renderItemsAndStockWithImages();
+      setTimeout(renderItemsAndStockWithImages, 250);
+      setTimeout(renderItemsAndStockWithImages, 800);
+    });
+  } else {
+    renderItemsAndStockWithImages();
+    setTimeout(renderItemsAndStockWithImages, 250);
+    setTimeout(renderItemsAndStockWithImages, 800);
   }
 })();
 </script>
