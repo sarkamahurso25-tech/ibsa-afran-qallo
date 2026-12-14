@@ -4098,5 +4098,137 @@
 })();
 </script>
 
+
+<script id="amharicExactCleanScript">
+(function () {
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  const EXTRA_MAP = {
+    AM: [
+      ["Seensa & Galmee (Bulchaa / Gurguraa)", "መግቢያ እና ምዝገባ (አስተዳዳሪ / ሻጭ)"],
+      ["Login & Access (Admin / Seller)", "መግቢያ እና ፈቃድ (አስተዳዳሪ / ሻጭ)"],
+      ["Seensa Maamilaa (Ajajachuu & Haasaa)", "የደንበኛ መግቢያ (ትዕዛዝ እና ውይይት)"],
+      ["Customer Login (Order & Chat)", "የደንበኛ መግቢያ (ትዕዛዝ እና ውይይት)"],
+      ["Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "ካሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ"],
+      ["Order items from your location & Chat", "ካሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ"],
+      ["ቦታ Geessisuu", "የማድረሻ ቦታ"],
+      ["Iddoo Geessituu", "የማድረሻ ቦታ"],
+      ["Delivery Location", "የማድረሻ ቦታ"],
+      ["Dukkana", "ሱቅ"],
+      ["Store", "ሱቅ"],
+      ["Geessisuu", "ማድረሻ"]
+    ],
+    OM: [
+      ["መግቢያ እና ምዝገባ (አስተዳዳሪ / ሻጭ)", "Seensa & Galmee (Bulchaa / Gurguraa)"],
+      ["የደንበኛ መግቢያ (ትዕዛዝ እና ውይይት)", "Seensa Maamilaa (Ajajachuu & Haasaa)"],
+      ["ካሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ", "Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa"],
+      ["የማድረሻ ቦታ", "Iddoo Geessituu"],
+      ["ሱቅ", "Dukkana"]
+    ],
+    SO: [
+      ["Seensa & Galmee (Bulchaa / Gurguraa)", "Gelitaan & Diiwaangelin (Maamule / Iibiye)"],
+      ["መግቢያ እና ምዝገባ (አስተዳዳሪ / ሻጭ)", "Gelitaan & Diiwaangelin (Maamule / Iibiye)"],
+      ["Seensa Maamilaa (Ajajachuu & Haasaa)", "Gelitaanka Macaamiisha (Dalab & Sheeko)"],
+      ["የደንበኛ መግቢያ (ትዕዛዝ እና ውይይት)", "Gelitaanka Macaamiisha (Dalab & Sheeko)"],
+      ["Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Meesha aad joogto ka dalbo alaabta & Sheekayso"],
+      ["የማድረሻ ቦታ", "Goobta Gaarsiinta"],
+      ["Dukkana", "Dukaan"],
+      ["ሱቅ", "Dukaan"]
+    ],
+    EN: [
+      ["Seensa & Galmee (Bulchaa / Gurguraa)", "Login & Access (Admin / Seller)"],
+      ["መግቢያ እና ምዝገባ (አስተዳዳሪ / ሻጭ)", "Login & Access (Admin / Seller)"],
+      ["Seensa Maamilaa (Ajajachuu & Haasaa)", "Customer Login (Order & Chat)"],
+      ["የደንበኛ መግቢያ (ትዕዛዝ እና ውይይት)", "Customer Login (Order & Chat)"],
+      ["Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", "Order items from your location & Chat"],
+      ["የማድረሻ ቦታ", "Delivery Location"],
+      ["Dukkana", "Store"],
+      ["ሱቅ", "Store"]
+    ]
+  };
+
+  function currentLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const rawSel = sel && sel.value ? sel.value : "";
+      const rawSt = localStorage.getItem(LANG_KEY) || "";
+      const v = (rawSel || rawSt).trim().toUpperCase();
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      return "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  let busy = false;
+  function cleanLanguageText() {
+    if (busy) return;
+    const lang = currentLang();
+    if (!lang || !EXTRA_MAP[lang]) return;
+    busy = true;
+    try {
+      const pairs = EXTRA_MAP[lang];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node || !node.parentElement) return NodeFilter.FILTER_REJECT;
+          const tag = node.parentElement.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
+          const val = (node.nodeValue || "").trim();
+          if (!val || val.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const list = [];
+      let n;
+      while ((n = walker.nextNode())) list.push(n);
+
+      list.forEach((txtNode) => {
+        let s = txtNode.nodeValue || "";
+        const normS = s.replace(/\s+/g, " ").trim();
+        for (const [src, dst] of pairs) {
+          if (normS === src) {
+            s = s.replace(s.trim(), dst);
+            break;
+          }
+          if (s.includes(src)) {
+            s = s.split(src).join(dst);
+          }
+        }
+        if (s !== txtNode.nodeValue) {
+          txtNode.nodeValue = s;
+        }
+      });
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(cleanLanguageText, 50);
+      setTimeout(cleanLanguageText, 240);
+      setTimeout(cleanLanguageText, 700);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      cleanLanguageText();
+      setTimeout(cleanLanguageText, 260);
+      setTimeout(cleanLanguageText, 850);
+    });
+  } else {
+    cleanLanguageText();
+    setTimeout(cleanLanguageText, 260);
+    setTimeout(cleanLanguageText, 850);
+  }
+})();
+</script>
+
 </body>
 </html>
