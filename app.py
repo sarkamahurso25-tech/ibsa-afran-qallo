@@ -5,7 +5,7 @@ import json
 import uuid
 from datetime import datetime
 from functools import wraps
-from flask import (
+from flask import redirect, (
     Flask, render_template, request, redirect, url_for,
     session, Response, send_from_directory, jsonify
 )
@@ -1297,18 +1297,26 @@ def backup_download():
     )
 
 
+
+
 @app.route("/upload_cover", methods=["POST"])
 def upload_cover():
     f = request.files.get("cover_file")
-    url = save_cover_upload_file(f)
-    if not url:
-        return jsonify({"ok": False, "error": "No file"}), 400
+    url = save_cover_upload_file(f) if "save_cover_upload_file" in globals() else None
+    form_url = (request.form.get("cover_url") or "").strip()
+    final_url = url or form_url
+    if not final_url:
+        return jsonify({"ok": False, "error": "No cover file or URL"}), 400
     try:
         if "db" in globals() and isinstance(db, dict):
-            db.setdefault("config", {})["cover_url"] = url
+            db.setdefault("config", {})["cover_url"] = final_url
+            if "save_db" in globals() and callable(save_db):
+                save_db(db)
     except Exception:
         pass
-    return jsonify({"ok": True, "cover_url": url})
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest" or "application/json" in (request.headers.get("Accept") or ""):
+        return jsonify({"ok": True, "cover_url": final_url})
+    return redirect(request.referrer or "/")
 
 
 if __name__ == "__main__":

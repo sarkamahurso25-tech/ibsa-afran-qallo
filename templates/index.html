@@ -1534,7 +1534,7 @@
           </div>
         </div>
         <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-              <form method="post" enctype="multipart/form-data" id="coverUploadForm" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+              <form action="/upload_cover" method="post" enctype="multipart/form-data" id="coverUploadForm" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
           <label>
             {% if cur_lang == 'AM' %}የሽፋን ምስል ምረጥና ሊንክ ፍጠር (Choose Cover Image & Auto Link)
             {% elif cur_lang == 'SO' %}Dooro Sawirka Daboolka & Link Samee
