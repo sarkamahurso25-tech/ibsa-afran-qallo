@@ -5339,5 +5339,361 @@
 })();
 </script>
 
+
+<style id="ibsaSingleCoverStyle">
+  .ibsa-admin-seller-box {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 12px;
+    background: #fffdf7;
+    border: 2px solid #d69e2e;
+    color: #1b365d;
+  }
+  .ibsa-admin-seller-box h3 {
+    margin: 0 0 10px 0;
+    font-size: 16px;
+    color: #1b365d;
+  }
+  .ibsa-seller-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .ibsa-seller-grid input,
+  .ibsa-seller-grid select {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    background: #ffffff;
+    color: #1b365d;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+  .ibsa-seller-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 12px;
+    background: #ffffff;
+  }
+  .ibsa-seller-table th,
+  .ibsa-seller-table td {
+    border: 1px solid #e2e8f0;
+    padding: 6px 8px;
+    text-align: left;
+  }
+  .ibsa-seller-table th {
+    background: #edf2f7;
+    color: #1b365d;
+    font-weight: 700;
+  }
+  .ibsa-log-list {
+    margin-top: 10px;
+    max-height: 180px;
+    overflow-y: auto;
+    font-size: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .ibsa-log-item {
+    padding: 4px 0;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  .ibsa-log-item:last-child {
+    border-bottom: none;
+  }
+</style>
+<script id="ibsaSingleCoverAndAdminSellerScript">
+(function () {
+  if (window.__ibsaSingleCoverAndAdminSellerBound) return;
+  window.__ibsaSingleCoverAndAdminSellerBound = true;
+
+  const SELLERS_KEY = "ibsa_managed_sellers_v1";
+  const ACTIVITY_KEY = "ibsa_seller_activity_log_v1";
+  const ACTIVE_USER_KEY = "ibsa_current_session_user_v1";
+
+  function readJson(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeJson(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  function recordSellerActivity(actor, role, actionText) {
+    const logs = readJson(ACTIVITY_KEY, []);
+    const now = new Date().toISOString().replace("T", " ").slice(0, 19);
+    logs.unshift({
+      time: now,
+      actor: actor || getCurrentUser().name || "admin",
+      role: role || getCurrentUser().role || "Admin",
+      action: actionText
+    });
+    writeJson(ACTIVITY_KEY, logs.slice(0, 120));
+    renderSellerActivityLog();
+  }
+
+  function getCurrentUser() {
+    const cur = readJson(ACTIVE_USER_KEY, null);
+    if (cur && cur.name) return cur;
+    return { name: "admin", role: "Admin" };
+  }
+
+  function setCurrentUser(name, role) {
+    writeJson(ACTIVE_USER_KEY, { name: name || "admin", role: role || "Admin" });
+  }
+
+  // 1. Ensure only a single cover/login card is visible on cover/login views
+  function enforceSingleCoverCard() {
+    const pathNow = (window.location.pathname || "").toLowerCase();
+    const isCoverRoute = pathNow === "/" || pathNow.includes("login") || pathNow.includes("cover");
+    if (!isCoverRoute) return;
+
+    const cards = Array.from(document.querySelectorAll(".card, .cover-card, .login-card, section"));
+    const coverLike = cards.filter((c) => {
+      const txt = (c.innerText || "").toLowerCase();
+      return (txt.includes("seensa") || txt.includes("login") || txt.includes("ይግቡ") || txt.includes("cover"))
+        && c.querySelector("input");
+    });
+
+    if (coverLike.length > 1) {
+      coverLike.slice(1).forEach((extra) => {
+        extra.style.display = "none";
+      });
+    }
+  }
+
+  // 2. Track login & actions to monitor sellers
+  document.addEventListener("submit", function (e) {
+    const form = e.target;
+    if (!form || form.tagName !== "FORM") return;
+    const userInp = form.querySelector('input[type="text"], input[name*="user"], input[name*="name"]');
+    const entered = userInp && userInp.value ? userInp.value.trim() : "";
+    if (entered) {
+      const sellers = readJson(SELLERS_KEY, []);
+      const found = sellers.find((s) => s.username.toLowerCase() === entered.toLowerCase() || s.name.toLowerCase() === entered.toLowerCase());
+      if (found) {
+        if (found.status === "Suspended") {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          alert("Herrega keessan Admin-n dhaabameera (Suspended).");
+          return;
+        }
+        setCurrentUser(found.name, found.role);
+        recordSellerActivity(found.name, found.role, "Logged into system");
+      } else if (entered.toLowerCase() === "admin") {
+        setCurrentUser("admin", "Admin");
+        recordSellerActivity("admin", "Admin", "Logged into system");
+      } else {
+        setCurrentUser(entered, "Seller");
+        recordSellerActivity(entered, "Seller", "Logged into system");
+      }
+    }
+  }, true);
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a.btn, input[type='submit']") : null;
+    if (!btn) return;
+    if (btn.closest(".ibsa-admin-seller-box")) return;
+    const label = ((btn.textContent || btn.value || "").trim()).slice(0, 60);
+    if (!label) return;
+    const u = getCurrentUser();
+    recordSellerActivity(u.name, u.role, "Action: " + label);
+  }, true);
+
+  // 3. Render Admin Seller Registration, Role Assignment & Activity Monitoring Console
+  function renderSellersTable() {
+    const tbody = document.getElementById("ibsaSellersTbody");
+    if (!tbody) return;
+    const sellers = readJson(SELLERS_KEY, []);
+    tbody.innerHTML = "";
+
+    sellers.forEach((s, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${s.name} (${s.username})</td>
+        <td>
+          <select data-role-idx="${idx}" class="ibsa-role-sel">
+            <option value="Seller" ${s.role === "Seller" ? "selected" : ""}>Seller</option>
+            <option value="Manager" ${s.role === "Manager" ? "selected" : ""}>Manager</option>
+            <option value="Admin" ${s.role === "Admin" ? "selected" : ""}>Admin</option>
+          </select>
+        </td>
+        <td>${s.status || "Active"}</td>
+        <td>
+          <button type="button" class="ibsa-act-btn ibsa-act-edit" data-toggle-idx="${idx}">
+            ${s.status === "Suspended" ? "Activate" : "Suspend"}
+          </button>
+          <button type="button" class="ibsa-act-btn ibsa-act-del" data-del-seller-idx="${idx}">
+            Delete
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll(".ibsa-role-sel").forEach((sel) => {
+      sel.addEventListener("change", function () {
+        const i = Number(sel.getAttribute("data-role-idx"));
+        const list = readJson(SELLERS_KEY, []);
+        if (list[i]) {
+          list[i].role = sel.value;
+          writeJson(SELLERS_KEY, list);
+          recordSellerActivity("admin", "Admin", `Updated role for ${list[i].username} -> ${sel.value}`);
+        }
+      });
+    });
+
+    tbody.querySelectorAll("[data-toggle-idx]").forEach((b) => {
+      b.addEventListener("click", function () {
+        const i = Number(b.getAttribute("data-toggle-idx"));
+        const list = readJson(SELLERS_KEY, []);
+        if (list[i]) {
+          list[i].status = list[i].status === "Suspended" ? "Active" : "Suspended";
+          writeJson(SELLERS_KEY, list);
+          recordSellerActivity("admin", "Admin", `Set ${list[i].username} status -> ${list[i].status}`);
+          renderSellersTable();
+        }
+      });
+    });
+
+    tbody.querySelectorAll("[data-del-seller-idx]").forEach((b) => {
+      b.addEventListener("click", function () {
+        const i = Number(b.getAttribute("data-del-seller-idx"));
+        const list = readJson(SELLERS_KEY, []);
+        const removed = list[i];
+        if (removed) {
+          list.splice(i, 1);
+          writeJson(SELLERS_KEY, list);
+          recordSellerActivity("admin", "Admin", `Deleted seller ${removed.username}`);
+          renderSellersTable();
+        }
+      });
+    });
+  }
+
+  function renderSellerActivityLog() {
+    const box = document.getElementById("ibsaSellerActivityList");
+    if (!box) return;
+    const logs = readJson(ACTIVITY_KEY, []);
+    if (!logs.length) {
+      box.innerHTML = '<div class="ibsa-log-item">Hojii galmaa'e hin jiru.</div>';
+      return;
+    }
+    box.innerHTML = logs.slice(0, 35).map((item) =>
+      `<div class="ibsa-log-item"><strong>[${item.time}]</strong> ${item.actor} (${item.role}) — ${item.action}</div>`
+    ).join("");
+  }
+
+  function mountAdminSellerPanel() {
+    if (document.getElementById("ibsaAdminSellerPanel")) {
+      renderSellersTable();
+      renderSellerActivityLog();
+      return;
+    }
+
+    const panel = document.createElement("div");
+    panel.id = "ibsaAdminSellerPanel";
+    panel.className = "ibsa-admin-seller-box";
+    panel.innerHTML = `
+      <h3>Admin: Seller Registration, Role & Work Control</h3>
+      <div class="ibsa-seller-grid">
+        <input type="text" id="ibsaSellerFullName" placeholder="Maqaa Guutuu / Full Name" />
+        <input type="text" id="ibsaSellerUsername" placeholder="Username (e.g. seller2)" />
+        <input type="password" id="ibsaSellerPass" placeholder="Password / PIN" />
+        <select id="ibsaSellerRole">
+          <option value="Seller">Seller</option>
+          <option value="Manager">Manager</option>
+          <option value="Admin">Admin</option>
+        </select>
+      </div>
+      <button type="button" id="ibsaAddSellerBtn" class="ibsa-act-btn ibsa-act-edit" style="padding:7px 14px; font-size:12px;">
+        + Register Seller
+      </button>
+
+      <table class="ibsa-seller-table">
+        <thead>
+          <tr>
+            <th>Seller</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Control</th>
+          </tr>
+        </thead>
+        <tbody id="ibsaSellersTbody"></tbody>
+      </table>
+
+      <h4 style="margin:12px 0 6px 0; font-size:13px;">Seller Work & Activity Monitor</h4>
+      <div id="ibsaSellerActivityList" class="ibsa-log-list"></div>
+    `;
+
+    // Place on admin / dashboard / settings areas or append cleanly at bottom of main content
+    const targetContainer = document.querySelector("main, .container, .dashboard-wrap") || document.body;
+    targetContainer.appendChild(panel);
+
+    const addBtn = document.getElementById("ibsaAddSellerBtn");
+    if (addBtn) {
+      addBtn.addEventListener("click", function () {
+        const nameEl = document.getElementById("ibsaSellerFullName");
+        const userEl = document.getElementById("ibsaSellerUsername");
+        const roleEl = document.getElementById("ibsaSellerRole");
+
+        const fullName = (nameEl && nameEl.value ? nameEl.value : "").trim();
+        const username = (userEl && userEl.value ? userEl.value : "").trim();
+        const role = (roleEl && roleEl.value ? roleEl.value : "Seller").trim();
+
+        if (!username && !fullName) {
+          alert("Maqaa ykn username galchi.");
+          return;
+        }
+
+        const list = readJson(SELLERS_KEY, []);
+        list.push({
+          name: fullName || username,
+          username: username || fullName.toLowerCase().replace(/\s+/g, "_"),
+          role: role,
+          status: "Active"
+        });
+        writeJson(SELLERS_KEY, list);
+        recordSellerActivity("admin", "Admin", `Registered ${username || fullName} with role ${role}`);
+
+        if (nameEl) nameEl.value = "";
+        if (userEl) userEl.value = "";
+        renderSellersTable();
+      });
+    }
+
+    renderSellersTable();
+    renderSellerActivityLog();
+  }
+
+  function initAll() {
+    enforceSingleCoverCard();
+    mountAdminSellerPanel();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      initAll();
+      setTimeout(initAll, 250);
+    });
+  } else {
+    initAll();
+    setTimeout(initAll, 250);
+  }
+})();
+</script>
+
 </body>
 </html>
