@@ -3375,6 +3375,10 @@
 
 
 
+
+
+
+
 <style id="sellerChatUnifiedReportStyle">
   #ibsaUnifiedChatCard {
     margin: 12px 0;
@@ -3487,7 +3491,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 4px;
+    margin-top: 6px;
   }
   .ibsa-uc-act {
     padding: 4px 9px;
@@ -3551,8 +3555,8 @@
 </style>
 <script id="sellerChatUnifiedReportScript">
 (function () {
-  if (window.__ibsaSingleChatUnifiedBound) return;
-  window.__ibsaSingleChatUnifiedBound = true;
+  if (window.__ibsaCleanDedupChatBound) return;
+  window.__ibsaCleanDedupChatBound = true;
 
   const LANG_KEY = "ibsa_chosen_lang_only";
   const CHAT_TARGET_KEY = "ibsa_chat_recipient_v1";
@@ -3771,45 +3775,68 @@
     a.remove();
   }
 
-  // Attach Edit & Delete actions onto existing server-rendered chat message bubbles too
-  function enhanceExistingChatBubbles(t) {
+  // Deduplicate existing server chat bubbles so each bubble has ONE clean Edit + Delete bar
+  function deduplicateExistingChatBubbles(t) {
     document.querySelectorAll("div, li, article").forEach((el) => {
       if (el.closest("#ibsaUnifiedChatCard")) return;
-      if (el.dataset.ibsaExistingChatEnhanced) return;
       const txt = (el.innerText || "").trim();
       if (!txt || txt.length > 500) return;
       const hasTimestamp = /\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}/.test(txt);
-      const hasSendForm = Boolean(el.querySelector("input, textarea, form, button"));
-      if (!hasTimestamp || hasSendForm) return;
+      const hasComposer = Boolean(el.querySelector("input, textarea, form"));
+      if (!hasTimestamp || hasComposer) return;
 
-      el.dataset.ibsaExistingChatEnhanced = "1";
-      const bar = document.createElement("div");
-      bar.className = "ibsa-uc-actions";
+      // Remove any extra action bars or duplicate Edit/Delete buttons inside this bubble
+      const bars = Array.from(el.querySelectorAll(".ibsa-uc-actions"));
+      if (bars.length > 1) {
+        bars.slice(1).forEach((b) => b.remove());
+      }
 
-      const eBtn = document.createElement("button");
-      eBtn.type = "button";
-      eBtn.className = "ibsa-uc-act";
-      eBtn.textContent = t.edit;
-      eBtn.addEventListener("click", function () {
-        const firstP = el.querySelector("p, div:last-child") || el;
-        const curText = (firstP.textContent || "").trim();
-        const nextText = window.prompt(t.edit, curText);
-        if (nextText !== null && nextText.trim() !== "") {
-          firstP.textContent = nextText.trim();
+      const allBtns = Array.from(el.querySelectorAll("button"));
+      let seenEdit = false;
+      let seenDel = false;
+      allBtns.forEach((btn) => {
+        const btxt = (btn.textContent || "").trim().toLowerCase();
+        if (btxt === "edit") {
+          if (seenEdit) btn.remove();
+          else seenEdit = true;
+        } else if (btxt === "delete" || btxt === "haqi") {
+          if (seenDel) btn.remove();
+          else seenDel = true;
         }
       });
 
-      const dBtn = document.createElement("button");
-      dBtn.type = "button";
-      dBtn.className = "ibsa-uc-act del";
-      dBtn.textContent = t.del;
-      dBtn.addEventListener("click", function () {
-        el.remove();
-      });
+      if (!el.dataset.ibsaChatActionsReady && !seenEdit && !seenDel) {
+        el.dataset.ibsaChatActionsReady = "1";
+        const bar = document.createElement("div");
+        bar.className = "ibsa-uc-actions";
 
-      bar.appendChild(eBtn);
-      bar.appendChild(dBtn);
-      el.appendChild(bar);
+        const eBtn = document.createElement("button");
+        eBtn.type = "button";
+        eBtn.className = "ibsa-uc-act";
+        eBtn.textContent = t.edit;
+        eBtn.addEventListener("click", function () {
+          const textNode = Array.from(el.childNodes).find(
+            (nd) => nd.nodeType === 3 && (nd.textContent || "").trim().length > 0
+          ) || el.querySelector("p, span:last-child");
+          const currentVal = textNode ? (textNode.textContent || "").trim() : "";
+          const updatedVal = window.prompt(t.edit, currentVal);
+          if (updatedVal !== null && updatedVal.trim() !== "" && textNode) {
+            textNode.textContent = updatedVal.trim();
+          }
+        });
+
+        const dBtn = document.createElement("button");
+        dBtn.type = "button";
+        dBtn.className = "ibsa-uc-act del";
+        dBtn.textContent = t.del;
+        dBtn.addEventListener("click", function () {
+          el.remove();
+        });
+
+        bar.appendChild(eBtn);
+        bar.appendChild(dBtn);
+        el.appendChild(bar);
+      }
     });
   }
 
@@ -3836,7 +3863,7 @@
       if (!anchor) return;
 
       if (current === "chat") {
-        // Keep only ONE single message input box on Chat page (hide duplicate template composer if any)
+        // Keep only ONE single message input box on Chat page
         const msgInputs = Array.from(document.querySelectorAll('input[type="text"], textarea')).filter(
           (inp) => !inp.closest("#ibsaUnifiedChatCard")
         );
@@ -3847,7 +3874,7 @@
           });
         }
 
-        enhanceExistingChatBubbles(t);
+        deduplicateExistingChatBubbles(t);
 
         let savedRecipient = "root";
         try { savedRecipient = localStorage.getItem(CHAT_TARGET_KEY) || "root"; } catch (e) {}
