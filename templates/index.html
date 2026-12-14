@@ -3804,5 +3804,170 @@
 })();
 </script>
 
+
+<script id="amharicClearSyncScript">
+(function () {
+  const CLEARED_KEY = "ibsa_dashboard_numbers_cleared_v1";
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  function isCleared() {
+    try {
+      return localStorage.getItem(CLEARED_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setCleared() {
+    try {
+      localStorage.setItem(CLEARED_KEY, "1");
+    } catch (e) {}
+  }
+
+  function getLang() {
+    try {
+      return (localStorage.getItem(LANG_KEY) || "").trim().toUpperCase();
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function formatClearBtnLabel() {
+    const lang = getLang();
+    if (lang === "AM") return "🧹 ቁጥሮችን አጽዳ";
+    if (lang === "SO") return "🧹 Nadiifi Tirooyinka";
+    if (lang === "EN") return "🧹 Clear Numbers";
+    return "🧹 Clear Lakkoofsota";
+  }
+
+  function zeroAllSummaryCardsAllLangs() {
+    const cards = Array.from(document.querySelectorAll("div, section, article, .card"));
+    cards.forEach((box) => {
+      if (box.children.length > 6) return;
+      const raw = (box.innerText || "").trim();
+      if (!raw) return;
+      const low = raw.toLowerCase();
+
+      const isItems =
+        low.startsWith("items") ||
+        low.startsWith("meeshaalee") ||
+        raw.includes("እቃዎች") ||
+        low.startsWith("alaabta");
+      const isStock =
+        low.startsWith("stock") ||
+        low.startsWith("kuusaa") ||
+        raw.includes("ክምችት") ||
+        low.startsWith("kaydka");
+      const isValue =
+        low.includes("total value") ||
+        low.includes("gatii waliigalaa") ||
+        raw.includes("ጠቅላላ ዋጋ") ||
+        low.includes("qiimaha guud");
+      const isProfit =
+        low.includes("total profit") ||
+        low.includes("bu'aa waliigalaa") ||
+        raw.includes("ጠቅላላ ትርፍ") ||
+        low.includes("faa'iidada guud");
+
+      if (!isItems && !isStock && !isValue && !isProfit) return;
+      if (!/[0-9０-９]/.test(raw) && !raw.includes("ETB") && !raw.includes("ብር")) return;
+
+      const leafNodes = Array.from(box.querySelectorAll("*")).filter(
+        (n) => n.children.length === 0 && (/[0-9０-９]/.test((n.textContent || "").trim()) || /etb|ብር/i.test((n.textContent || "").trim()))
+      );
+
+      if (leafNodes.length > 0) {
+        const valEl = leafNodes[leafNodes.length - 1];
+        const curTxt = (valEl.textContent || "").trim();
+        if (/etb/i.test(curTxt)) {
+          valEl.textContent = "0.0 ETB";
+        } else if (curTxt.includes("ብር")) {
+          valEl.textContent = "0.0 ብር";
+        } else if (curTxt.includes(".")) {
+          valEl.textContent = "0.0";
+        } else {
+          valEl.textContent = "0";
+        }
+      }
+    });
+  }
+
+  function ensureClearButtonExists() {
+    let wrap = document.getElementById("ibsaClearSummaryWrap");
+    let btn = document.getElementById("ibsaClearSummaryBtn");
+
+    if (!btn) {
+      const allDivs = Array.from(document.querySelectorAll("div, section"));
+      const targetCard = allDivs.find((el) => {
+        const t = (el.innerText || "").toLowerCase();
+        const raw = el.innerText || "";
+        return (
+          (t.includes("total value") || t.includes("gatii waliigalaa") || raw.includes("ጠቅላላ ዋጋ") || t.includes("qiimaha guud")) &&
+          /[0-9]/.test(t) &&
+          raw.length < 110
+        );
+      });
+      if (targetCard && targetCard.parentElement) {
+        if (!wrap) {
+          wrap = document.createElement("div");
+          wrap.id = "ibsaClearSummaryWrap";
+          wrap.style.cssText = "display:flex;justify-content:flex-end;margin:6px 0 10px 0;";
+          targetCard.parentElement.insertBefore(wrap, targetCard);
+        }
+        btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "ibsaClearSummaryBtn";
+        btn.style.cssText =
+          "padding:7px 14px;border-radius:999px;border:1px solid rgba(185,28,28,0.65);background:#991b1b;color:#ffffff;font-size:13px;font-weight:700;cursor:pointer;";
+        btn.addEventListener("click", function () {
+          if (!window.confirm("Lakkoofsota Items, Stock, Total Value fi Total Profit hunda clear gochuu ni mirkaneessituu?")) {
+            return;
+          }
+          setCleared();
+          fetch("/api/admin/delete-selected", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ids: [], clear_all: true })
+          }).catch(function () {});
+          zeroAllSummaryCardsAllLangs();
+        });
+        wrap.appendChild(btn);
+      }
+    }
+
+    if (btn) {
+      btn.textContent = formatClearBtnLabel();
+    }
+  }
+
+  function runSync() {
+    ensureClearButtonExists();
+    if (isCleared()) {
+      zeroAllSummaryCardsAllLangs();
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(runSync, 60);
+      setTimeout(runSync, 260);
+      setTimeout(runSync, 750);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      runSync();
+      setTimeout(runSync, 300);
+      setTimeout(runSync, 900);
+    });
+  } else {
+    runSync();
+    setTimeout(runSync, 300);
+    setTimeout(runSync, 900);
+  }
+})();
+</script>
+
 </body>
 </html>
