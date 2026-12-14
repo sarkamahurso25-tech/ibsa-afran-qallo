@@ -2002,6 +2002,105 @@ def serve_customer_photo(filename):
         abort(404)
     return send_from_directory(cust_dir, safe_name)
 
+
+@app.route("/api/chat/messages", methods=["GET", "POST"])
+def api_chat_messages():
+    try:
+        import os, json, re, base64
+        from datetime import datetime
+        from flask import request, jsonify
+
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+        os.makedirs(data_dir, exist_ok=True)
+        chat_json = os.path.join(data_dir, "chat_messages_v2.json")
+        media_dir = os.path.join(data_dir, "chat_photos")
+        os.makedirs(media_dir, exist_ok=True)
+
+        msgs = []
+        if os.path.exists(chat_json):
+            try:
+                with open(chat_json, "r", encoding="utf-8") as cf:
+                    loaded = json.load(cf)
+                    if isinstance(loaded, list):
+                        msgs = loaded
+            except Exception:
+                msgs = []
+
+        if request.method == "POST":
+            body = request.get_json(silent=True) or {}
+            action = str(body.get("action") or "create").strip().lower()
+            msg_id = str(body.get("id") or "").strip()
+
+            if action == "edit" and msg_id:
+                new_txt = str(body.get("text") or "").strip()
+                for m in msgs:
+                    if str(m.get("id")) == msg_id:
+                        m["text"] = new_txt
+                        m["edited"] = True
+                        m["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            elif action == "delete" and msg_id:
+                msgs = [m for m in msgs if str(m.get("id")) != msg_id]
+            elif action == "save" and msg_id:
+                for m in msgs:
+                    if str(m.get("id")) == msg_id:
+                        m["saved"] = not bool(m.get("saved"))
+            elif action == "delete_image" and msg_id:
+                for m in msgs:
+                    if str(m.get("id")) == msg_id:
+                        m["image_url"] = ""
+            else:
+                txt_val = str(body.get("text") or "").strip()
+                to_val = str(body.get("to") or "root").strip()
+                raw_img = str(body.get("image_url") or "").strip()
+                img_out = ""
+                if raw_img.startswith("data:image/"):
+                    mt = re.match(r"^data:image/(png|jpe?g|webp|gif);base64,(.+)$", raw_img, re.DOTALL | re.IGNORECASE)
+                    if mt:
+                        ext = "jpg" if mt.group(1).lower() in ("jpg", "jpeg") else mt.group(1).lower()
+                        fname = f"chat_{int(datetime.utcnow().timestamp() * 1000)}.{ext}"
+                        fpath = os.path.join(media_dir, fname)
+                        try:
+                            with open(fpath, "wb") as out_f:
+                                out_f.write(base64.b64decode(mt.group(2)))
+                            img_out = f"/chat-photo/{fname}"
+                        except Exception:
+                            img_out = raw_img[:180000]
+                elif raw_img:
+                    img_out = raw_img
+
+                if txt_val or img_out:
+                    new_rec = {
+                        "id": f"MSG-{int(datetime.utcnow().timestamp() * 1000)}",
+                        "to": to_val,
+                        "text": txt_val,
+                        "image_url": img_out,
+                        "saved": bool(body.get("saved")),
+                        "edited": False,
+                        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    }
+                    msgs.insert(0, new_rec)
+                    msgs = msgs[:150]
+
+            with open(chat_json, "w", encoding="utf-8") as cf:
+                json.dump(msgs, cf, ensure_ascii=False, indent=2)
+
+        return jsonify({"ok": True, "messages": msgs})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
+
+@app.route("/chat-photo/<path:filename>")
+def serve_chat_photo(filename):
+    import os
+    from flask import send_from_directory, abort
+    data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+    media_dir = os.path.join(data_dir, "chat_photos")
+    safe_name = os.path.basename(filename)
+    full_path = os.path.join(media_dir, safe_name)
+    if not os.path.isfile(full_path):
+        abort(404)
+    return send_from_directory(media_dir, safe_name)
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)

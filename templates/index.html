@@ -3744,5 +3744,535 @@
 })();
 </script>
 
+
+<style id="chatMsgActionsAndImgStyle">
+  #ibsaChatRichBox {
+    margin: 12px 0;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1.5px solid #b7791f;
+    background: #fffdf7;
+    color: #1a202c;
+  }
+  .ibsa-cr-title {
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #1b365d;
+  }
+  .ibsa-cr-composer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .ibsa-cr-composer input[type="text"] {
+    flex: 1 1 180px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    font-size: 12.5px;
+    background: #ffffff;
+  }
+  .ibsa-cr-send {
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: none;
+    background: #1b365d;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ibsa-cr-mini-btn {
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #1b365d;
+    background: #ffffff;
+    color: #1b365d;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ibsa-cr-msg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ibsa-cr-msg-item {
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f7fafc;
+  }
+  .ibsa-cr-msg-item.saved-msg {
+    background: #fffff0;
+    border-color: #d69e2e;
+  }
+  .ibsa-cr-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #4a5568;
+    margin-bottom: 4px;
+  }
+  .ibsa-cr-text {
+    font-size: 13px;
+    color: #1a202c;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+  .ibsa-cr-img-wrap {
+    margin: 6px 0;
+  }
+  .ibsa-cr-img {
+    max-width: 170px;
+    max-height: 150px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    display: block;
+    margin-bottom: 5px;
+  }
+  .ibsa-cr-img-btns {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .ibsa-img-tiny-btn {
+    padding: 3px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid #2d3748;
+    background: #ffffff;
+    color: #1a202c;
+  }
+  .ibsa-img-tiny-btn.del {
+    border-color: #c53030;
+    color: #c53030;
+    background: #fff5f5;
+  }
+  .ibsa-cr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .ibsa-act-btn {
+    padding: 4px 9px;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 7px;
+    border: 1px solid #cbd5e0;
+    background: #ffffff;
+    color: #1b365d;
+    cursor: pointer;
+  }
+  .ibsa-act-btn.save-on {
+    background: #fefcbf;
+    border-color: #b7791f;
+    color: #744210;
+  }
+  .ibsa-act-btn.del-btn {
+    border-color: #feb2b2;
+    color: #c53030;
+    background: #fff5f5;
+  }
+</style>
+<script id="chatMsgActionsAndImgScript">
+(function () {
+  if (window.__ibsaChatMsgActionsAndImgBound) return;
+  window.__ibsaChatMsgActionsAndImgBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const CHAT_STORE_KEY = "ibsa_chat_rich_messages_v2";
+  const CHAT_TARGET_KEY = "ibsa_chat_recipient_v1";
+
+  let draftChatImg = "";
+  let editingId = "";
+  let activeSec = "";
+
+  const T = {
+    OM: {
+      title: "Haasaa (Chat) — Edit, Delete, Save & Suuraa",
+      ph: "Ergaa barreessi...",
+      send: "Ergi",
+      attachImg: "Suuraa Filadhu",
+      edit: "Edit",
+      del: "Delete",
+      save: "Save",
+      saved: "Saved",
+      download: "Download",
+      delImg: "Delete",
+      editPrompt: "Ergaa haaraa barreessi:",
+      empty: "Ergaan chat yeroo ammaa hin jiru."
+    },
+    AM: {
+      title: "ውይይት (Chat) — Edit, Delete, Save እና ፎቶ",
+      ph: "መልዕክት ይጻፉ...",
+      send: "ላክ",
+      attachImg: "ፎቶ ምረጥ",
+      edit: "Edit",
+      del: "Delete",
+      save: "Save",
+      saved: "Saved",
+      download: "Download",
+      delImg: "Delete",
+      editPrompt: "አዲሱን መልዕክት ያስገቡ፡",
+      empty: "የውይይት መልዕክት የለም።"
+    },
+    SO: {
+      title: "Sheeko (Chat) — Edit, Delete, Save & Sawir",
+      ph: "Qor fariin...",
+      send: "Dir",
+      attachImg: "Dooro Sawir",
+      edit: "Edit",
+      del: "Delete",
+      save: "Save",
+      saved: "Saved",
+      download: "Download",
+      delImg: "Delete",
+      editPrompt: "Qor fariinta cusub:",
+      empty: "Ma jiraan fariimo sheeko hadda."
+    },
+    EN: {
+      title: "Chat — Edit, Delete, Save & Image Actions",
+      ph: "Type a message...",
+      send: "Send",
+      attachImg: "Attach Photo",
+      edit: "Edit",
+      del: "Delete",
+      save: "Save",
+      saved: "Saved",
+      download: "Download",
+      delImg: "Delete",
+      editPrompt: "Edit message text:",
+      empty: "No chat messages yet."
+    }
+  };
+
+  function lang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "OM";
+    } catch (e) {
+      return "OM";
+    }
+  }
+
+  function isChatView() {
+    if (activeSec === "chat") return true;
+    if (activeSec && activeSec !== "chat") return false;
+    const p = (window.location.pathname || "").toLowerCase();
+    return p.includes("/chat");
+  }
+
+  function readMsgs() {
+    try {
+      const r = localStorage.getItem(CHAT_STORE_KEY);
+      const a = r ? JSON.parse(r) : [];
+      return Array.isArray(a) ? a : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeMsgs(a) {
+    try {
+      localStorage.setItem(CHAT_STORE_KEY, JSON.stringify(a.slice(0, 120)));
+    } catch (e) {}
+  }
+
+  function shrinkImg(dataUrl, cb) {
+    const img = new Image();
+    img.onload = function () {
+      let w = img.width || 160;
+      let h = img.height || 160;
+      const cap = 220;
+      if (w > cap || h > cap) {
+        if (w >= h) { h = Math.round((h * cap) / w); w = cap; }
+        else { w = Math.round((w * cap) / h); h = cap; }
+      }
+      const cv = document.createElement("canvas");
+      cv.width = Math.max(1, w);
+      cv.height = Math.max(1, h);
+      const cx = cv.getContext("2d");
+      if (cx) {
+        cx.drawImage(img, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL("image/jpeg", 0.68) || dataUrl);
+        return;
+      }
+      cb(dataUrl);
+    };
+    img.onerror = function () { cb(dataUrl); };
+    img.src = dataUrl;
+  }
+
+  function syncChatAction(payload) {
+    fetch("/api/chat/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).catch(function () {});
+  }
+
+  function triggerImageDownload(src, fileName) {
+    if (!src) return;
+    const link = document.createElement("a");
+    link.href = src;
+    link.download = fileName || "ibsa-chat-photo.jpg";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  let busy = false;
+  function renderChatBox() {
+    if (busy) return;
+    busy = true;
+    try {
+      const old = document.getElementById("ibsaChatRichBox");
+      if (old) old.remove();
+
+      if (!isChatView()) return;
+
+      const t = T[lang()] || T.OM;
+      const msgs = readMsgs();
+      let recipient = "root";
+      try { recipient = localStorage.getItem(CHAT_TARGET_KEY) || "root"; } catch (e) {}
+
+      const anchor = document.querySelector("main") || document.querySelector(".container") || document.body;
+      if (!anchor) return;
+
+      const box = document.createElement("div");
+      box.id = "ibsaChatRichBox";
+
+      const listHtml = msgs.length
+        ? msgs
+            .map((m) => {
+              const savedCls = m.saved ? "saved-msg" : "";
+              const saveBtnCls = m.saved ? "ibsa-act-btn save-on" : "ibsa-act-btn";
+              const saveBtnTxt = m.saved ? `${t.save} (${t.saved})` : t.save;
+              const imgHtml = m.image_url
+                ? `
+                  <div class="ibsa-cr-img-wrap">
+                    <img src="${m.image_url}" alt="chat-img" class="ibsa-cr-img" />
+                    <div class="ibsa-cr-img-btns">
+                      <button type="button" class="ibsa-img-tiny-btn dl-img" data-id="${m.id}" data-src="${m.image_url}">${t.download}</button>
+                      <button type="button" class="ibsa-img-tiny-btn del del-img" data-id="${m.id}">${t.delImg}</button>
+                    </div>
+                  </div>`
+                : "";
+
+              const bodyContent =
+                editingId === m.id
+                  ? `<div style="display:flex;gap:6px;margin:6px 0;">
+                       <input type="text" class="ibsa-inline-edit-inp" data-id="${m.id}" value="${String(m.text || "").replace(/"/g, "&quot;")}" style="flex:1;padding:5px 8px;border-radius:6px;border:1px solid #1b365d;" />
+                       <button type="button" class="ibsa-cr-send commit-edit" data-id="${m.id}">${t.save}</button>
+                     </div>`
+                  : `<div class="ibsa-cr-text">${m.text || ""}</div>`;
+
+              return `
+                <div class="ibsa-cr-msg-item ${savedCls}" data-msg-id="${m.id}">
+                  <div class="ibsa-cr-meta">
+                    <span><b>${m.to || recipient}</b>${m.edited ? " • edited" : ""}</span>
+                    <span>${m.created_at || ""}</span>
+                  </div>
+                  ${bodyContent}
+                  ${imgHtml}
+                  <div class="ibsa-cr-actions">
+                    <button type="button" class="ibsa-act-btn edit-msg" data-id="${m.id}">${t.edit}</button>
+                    <button type="button" class="ibsa-act-btn del-btn del-msg" data-id="${m.id}">${t.del}</button>
+                    <button type="button" class="${saveBtnCls} save-msg" data-id="${m.id}">${saveBtnTxt}</button>
+                  </div>
+                </div>`;
+            })
+            .join("")
+        : `<div style="font-size:12.5px;color:#4a5568;">${t.empty}</div>`;
+
+      box.innerHTML = `
+        <h3 class="ibsa-cr-title">${t.title}</h3>
+        <div class="ibsa-cr-composer">
+          <input type="text" id="ibsaChatRichInput" placeholder="${t.ph}" />
+          <input type="file" id="ibsaChatRichFile" accept="image/*" style="display:none;" />
+          <button type="button" id="ibsaChatPickImgBtn" class="ibsa-cr-mini-btn">${t.attachImg}</button>
+          <button type="button" id="ibsaChatRichSendBtn" class="ibsa-cr-send">${t.send}</button>
+        </div>
+        <div class="ibsa-cr-msg-list">${listHtml}</div>
+      `;
+
+      anchor.appendChild(box);
+
+      const pickBtn = document.getElementById("ibsaChatPickImgBtn");
+      const fileInp = document.getElementById("ibsaChatRichFile");
+      const sendBtn = document.getElementById("ibsaChatRichSendBtn");
+      const msgInp = document.getElementById("ibsaChatRichInput");
+
+      if (pickBtn && fileInp) {
+        pickBtn.addEventListener("click", function () { fileInp.click(); });
+        fileInp.addEventListener("change", function () {
+          const f = fileInp.files && fileInp.files[0];
+          if (!f) return;
+          const fr = new FileReader();
+          fr.onload = function (ev) {
+            const raw = ev && ev.target && ev.target.result ? String(ev.target.result) : "";
+            if (!raw.startsWith("data:image/")) return;
+            shrinkImg(raw, function (compressed) {
+              draftChatImg = compressed;
+            });
+          };
+          fr.readAsDataURL(f);
+        });
+      }
+
+      if (sendBtn && msgInp) {
+        sendBtn.addEventListener("click", function () {
+          const txtVal = (msgInp.value || "").trim();
+          if (!txtVal && !draftChatImg) return;
+          let targetNow = "root";
+          try { targetNow = localStorage.getItem(CHAT_TARGET_KEY) || "root"; } catch (e) {}
+
+          const d = new Date();
+          const p2 = (n) => String(n).padStart(2, "0");
+          const ts = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+
+          const item = {
+            id: "MSG-" + Date.now(),
+            to: targetNow,
+            text: txtVal,
+            image_url: draftChatImg || "",
+            saved: false,
+            edited: false,
+            created_at: ts
+          };
+
+          const cur = readMsgs();
+          cur.unshift(item);
+          writeMsgs(cur);
+          draftChatImg = "";
+          msgInp.value = "";
+
+          syncChatAction(Object.assign({ action: "create" }, item));
+          renderChatBox();
+        });
+      }
+
+      box.querySelectorAll(".edit-msg").forEach((b) => {
+        b.addEventListener("click", function () {
+          editingId = b.getAttribute("data-id") || "";
+          renderChatBox();
+        });
+      });
+
+      box.querySelectorAll(".commit-edit").forEach((b) => {
+        b.addEventListener("click", function () {
+          const mid = b.getAttribute("data-id") || "";
+          const editInp = box.querySelector(`.ibsa-inline-edit-inp[data-id="${mid}"]`);
+          const newVal = editInp ? (editInp.value || "").trim() : "";
+          const cur = readMsgs().map((m) =>
+            String(m.id) === mid ? Object.assign({}, m, { text: newVal, edited: true }) : m
+          );
+          writeMsgs(cur);
+          editingId = "";
+          syncChatAction({ action: "edit", id: mid, text: newVal });
+          renderChatBox();
+        });
+      });
+
+      box.querySelectorAll(".del-msg").forEach((b) => {
+        b.addEventListener("click", function () {
+          const mid = b.getAttribute("data-id") || "";
+          const cur = readMsgs().filter((m) => String(m.id) !== mid);
+          writeMsgs(cur);
+          syncChatAction({ action: "delete", id: mid });
+          renderChatBox();
+        });
+      });
+
+      box.querySelectorAll(".save-msg").forEach((b) => {
+        b.addEventListener("click", function () {
+          const mid = b.getAttribute("data-id") || "";
+          const cur = readMsgs().map((m) =>
+            String(m.id) === mid ? Object.assign({}, m, { saved: !m.saved }) : m
+          );
+          writeMsgs(cur);
+          syncChatAction({ action: "save", id: mid });
+          renderChatBox();
+        });
+      });
+
+      box.querySelectorAll(".dl-img").forEach((b) => {
+        b.addEventListener("click", function () {
+          const src = b.getAttribute("data-src") || "";
+          const mid = b.getAttribute("data-id") || "photo";
+          triggerImageDownload(src, `${mid}.jpg`);
+        });
+      });
+
+      box.querySelectorAll(".del-img").forEach((b) => {
+        b.addEventListener("click", function () {
+          const mid = b.getAttribute("data-id") || "";
+          const cur = readMsgs().map((m) =>
+            String(m.id) === mid ? Object.assign({}, m, { image_url: "" }) : m
+          );
+          writeMsgs(cur);
+          syncChatAction({ action: "delete_image", id: mid });
+          renderChatBox();
+        });
+      });
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
+    if (btn) {
+      const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
+      if (tx.includes("chat") || tx.includes("haasaa") || tx.includes("ውይይት") || tx.includes("sheeko")) {
+        activeSec = "chat";
+      } else if (
+        tx.startsWith("dashboard") ||
+        tx.includes("ዳሽቦርድ") ||
+        tx.includes("report") ||
+        tx.includes("gabaasa") ||
+        tx.includes("admin") ||
+        tx.includes("bulchiinsa") ||
+        tx.includes("stock") ||
+        tx.includes("kuusaa")
+      ) {
+        activeSec = "other";
+      }
+    }
+    setTimeout(renderChatBox, 80);
+    setTimeout(renderChatBox, 300);
+  }, true);
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(renderChatBox, 60);
+      setTimeout(renderChatBox, 250);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      renderChatBox();
+      setTimeout(renderChatBox, 250);
+    });
+  } else {
+    renderChatBox();
+    setTimeout(renderChatBox, 250);
+  }
+})();
+</script>
+
 </body>
 </html>
