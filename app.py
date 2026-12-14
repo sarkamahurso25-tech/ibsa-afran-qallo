@@ -2101,6 +2101,63 @@ def serve_chat_photo(filename):
         abort(404)
     return send_from_directory(media_dir, safe_name)
 
+
+@app.route("/api/credits/ledger", methods=["GET", "POST"])
+def api_credits_ledger():
+    try:
+        import os, json
+        from datetime import datetime
+        from flask import request, jsonify
+
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+        os.makedirs(data_dir, exist_ok=True)
+        ledger_path = os.path.join(data_dir, "credits_ledger.json")
+
+        entries = []
+        if os.path.exists(ledger_path):
+            try:
+                with open(ledger_path, "r", encoding="utf-8") as lf:
+                    loaded = json.load(lf)
+                    if isinstance(loaded, list):
+                        entries = loaded
+            except Exception:
+                entries = []
+
+        if request.method == "POST":
+            body = request.get_json(silent=True) or {}
+            tx_type = str(body.get("transaction_type") or body.get("type") or "credit_given").strip().lower()
+            if tx_type not in ("credit_given", "credit_repaid"):
+                tx_type = "credit_given"
+            record = {
+                "id": body.get("id") or f"CR-{int(datetime.utcnow().timestamp() * 1000)}",
+                "customer": str(body.get("customer") or body.get("name") or "-").strip(),
+                "item": str(body.get("item") or "-").strip(),
+                "amount": float(body.get("amount") or 0.0),
+                "transaction_type": tx_type,
+                "note": str(body.get("note") or "").strip(),
+                "created_at": body.get("created_at") or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            }
+            entries.insert(0, record)
+            entries = entries[:200]
+            with open(ledger_path, "w", encoding="utf-8") as lf:
+                json.dump(entries, lf, ensure_ascii=False, indent=2)
+
+        given_sum = sum(float(x.get("amount") or 0.0) for x in entries if x.get("transaction_type") == "credit_given")
+        repaid_sum = sum(float(x.get("amount") or 0.0) for x in entries if x.get("transaction_type") == "credit_repaid")
+        balance_sum = max(0.0, given_sum - repaid_sum)
+
+        return jsonify({
+            "ok": True,
+            "entries": entries,
+            "summary": {
+                "credit_given": round(given_sum, 2),
+                "credit_repaid": round(repaid_sum, 2),
+                "balance": round(balance_sum, 2)
+            }
+        }), 200
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 200
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)
