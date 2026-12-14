@@ -2440,18 +2440,30 @@
 
 
 
-<style id="coverOnlyModeStyle">
-  body.cover-only-active {
+
+
+
+
+
+
+
+
+
+
+
+
+<style id="permanentCover15sStyle">
+  body.ibsa-cover-alone {
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     min-height: 100vh !important;
     overflow-x: hidden !important;
   }
-  body.cover-only-active > *:not(#coverOnlyStage) {
+  body.ibsa-cover-alone > *:not(#ibsaCoverStage) {
     display: none !important;
   }
-  #coverOnlyStage {
+  #ibsaCoverStage {
     width: 100% !important;
     min-height: 100vh !important;
     margin: 0 !important;
@@ -2459,14 +2471,15 @@
     box-sizing: border-box !important;
     display: flex !important;
     flex-direction: column !important;
-    transition: transform 0.35s ease, opacity 0.35s ease !important;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease !important;
+    will-change: transform, opacity !important;
   }
-  #coverOnlyStage.cover-exit-motion {
-    transform: translateX(-28px) !important;
+  #ibsaCoverStage.ibsa-cover-motion-out {
+    transform: translateX(-42px) scale(0.98) !important;
     opacity: 0 !important;
     pointer-events: none !important;
   }
-  #coverOnlyStage .cover-card-box {
+  #ibsaCoverStage .ibsa-cover-box {
     width: 100% !important;
     max-width: 100% !important;
     flex: 1 1 auto !important;
@@ -2478,12 +2491,12 @@
     flex-direction: column !important;
     gap: 10px !important;
   }
-  #coverOnlyStage .cover-card-box > * {
+  #ibsaCoverStage .ibsa-cover-box > * {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
     max-width: 100% !important;
   }
-  #coverOnlyStage img {
+  #ibsaCoverStage img {
     width: 100% !important;
     max-width: 100% !important;
     height: 55vh !important;
@@ -2492,7 +2505,7 @@
     border-radius: 12px !important;
     display: block !important;
   }
-  #coverTopControls {
+  #ibsaCoverControls {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
@@ -2500,322 +2513,42 @@
     width: 100% !important;
     box-sizing: border-box !important;
   }
-  .cover-ctrl-group {
+  .ibsa-ctrl-row {
     display: flex !important;
     align-items: center !important;
     gap: 8px !important;
   }
-  .cover-lang-select,
-  .cover-theme-btn {
+  .ibsa-lang-sel,
+  .ibsa-theme-btn {
     padding: 6px 12px !important;
     border-radius: 999px !important;
-    border: 1px solid rgba(212, 175, 55, 0.7) !important;
+    border: 1px solid rgba(212, 175, 55, 0.75) !important;
     font-size: 13px !important;
     font-weight: 700 !important;
     cursor: pointer !important;
     line-height: 1.2 !important;
   }
-  body.cover-theme-light #coverOnlyStage,
-  body.cover-theme-light #coverOnlyStage .cover-card-box {
+  body.ibsa-theme-light #ibsaCoverStage,
+  body.ibsa-theme-light #ibsaCoverStage .ibsa-cover-box {
     background: #f8f5ec !important;
     color: #1a1814 !important;
   }
-  body.cover-theme-light .cover-lang-select,
-  body.cover-theme-light .cover-theme-btn {
+  body.ibsa-theme-light .ibsa-lang-sel,
+  body.ibsa-theme-light .ibsa-theme-btn {
     background: #ffffff !important;
     color: #1a1814 !important;
   }
-  body.cover-theme-dark #coverOnlyStage,
-  body.cover-theme-dark #coverOnlyStage .cover-card-box {
+  body.ibsa-theme-dark #ibsaCoverStage,
+  body.ibsa-theme-dark #ibsaCoverStage .ibsa-cover-box {
     background: #12100c !important;
     color: #f6efe0 !important;
   }
-  body.cover-theme-dark .cover-lang-select,
-  body.cover-theme-dark .cover-theme-btn {
+  body.ibsa-theme-dark .ibsa-lang-sel,
+  body.ibsa-theme-dark .ibsa-theme-btn {
     background: #231e14 !important;
     color: #f6efe0 !important;
   }
-  body.in-separate-login-view .standalone-login-screen {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    min-height: 100vh !important;
-    width: 100% !important;
-    padding: 18px !important;
-    box-sizing: border-box !important;
-    animation: separateLoginEnter 0.35s ease both !important;
-  }
-  body.in-separate-login-view .standalone-login-screen > * {
-    width: 100% !important;
-    max-width: 440px !important;
-  }
-  @keyframes separateLoginEnter {
-    from {
-      opacity: 0;
-      transform: translateY(14px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-</style>
-<script id="coverOnlyModeScript">
-(function () {
-  const THEME_KEY = "ibsa_cover_theme_mode";
-  const COVER_MS = 15000;
-  let timerId = null;
-  let doneTransition = false;
-  let savedNodes = [];
-  let savedParent = null;
-  let savedAnchor = null;
-
-  function applyThemeMode(mode) {
-    const isDark = mode === "dark";
-    document.body.classList.toggle("cover-theme-dark", isDark);
-    document.body.classList.toggle("cover-theme-light", !isDark);
-    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-    try {
-      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
-    } catch (e) {}
-    const btn = document.getElementById("coverThemeToggleBtn");
-    if (btn) btn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
-  }
-
-  function findCoverElement() {
-    const all = Array.from(document.querySelectorAll("section, div, article, main"));
-    for (const el of all) {
-      if (el.id === "coverOnlyStage") continue;
-      const txt = (el.innerText || "").toUpperCase();
-      const hasSeeni = Array.from(el.querySelectorAll("button, a")).some((b) =>
-        /seeni|enter|open|start/i.test((b.textContent || "").trim())
-      );
-      if (
-        txt.includes("IBSA AFRAN QALLO") &&
-        hasSeeni &&
-        !el.querySelector("table") &&
-        !el.querySelector('input[type="password"]') &&
-        el.innerText.length < 520
-      ) {
-        return el;
-      }
-    }
-    return null;
-  }
-
-  function buildCoverControls(box) {
-    if (!box || document.getElementById("coverTopControls")) return;
-    const bar = document.createElement("div");
-    bar.id = "coverTopControls";
-
-    const leftGroup = document.createElement("div");
-    leftGroup.className = "cover-ctrl-group";
-
-    const existingSelect = document.querySelector("select");
-    const langSel = document.createElement("select");
-    langSel.id = "coverLangSelect";
-    langSel.className = "cover-lang-select";
-    langSel.setAttribute("aria-label", "Language selector");
-
-    const defaultLangs = [
-      { value: "OM", label: "OM" },
-      { value: "AM", label: "AM" },
-      { value: "SO", label: "SO" },
-      { value: "EN", label: "EN" }
-    ];
-
-    if (existingSelect && existingSelect.options.length > 0) {
-      Array.from(existingSelect.options).forEach((opt) => {
-        const o = document.createElement("option");
-        o.value = opt.value;
-        o.textContent = opt.textContent;
-        if (opt.selected) o.selected = true;
-        langSel.appendChild(o);
-      });
-      langSel.addEventListener("change", function () {
-        existingSelect.value = langSel.value;
-        existingSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        if (existingSelect.form) existingSelect.form.submit();
-      });
-    } else {
-      defaultLangs.forEach((item) => {
-        const o = document.createElement("option");
-        o.value = item.value;
-        o.textContent = item.label;
-        langSel.appendChild(o);
-      });
-      langSel.addEventListener("change", function () {
-        const url = new URL(window.location.href);
-        url.searchParams.set("lang", langSel.value);
-        window.location.href = url.toString();
-      });
-    }
-
-    leftGroup.appendChild(langSel);
-
-    const rightGroup = document.createElement("div");
-    rightGroup.className = "cover-ctrl-group";
-
-    const themeBtn = document.createElement("button");
-    themeBtn.type = "button";
-    themeBtn.id = "coverThemeToggleBtn";
-    themeBtn.className = "cover-theme-btn";
-    themeBtn.addEventListener("click", function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const currentlyDark = document.body.classList.contains("cover-theme-dark");
-      applyThemeMode(currentlyDark ? "light" : "dark");
-    });
-
-    rightGroup.appendChild(themeBtn);
-    bar.appendChild(leftGroup);
-    bar.appendChild(rightGroup);
-    box.prepend(bar);
-
-    let savedTheme = "light";
-    try {
-      savedTheme = localStorage.getItem(THEME_KEY) || "light";
-    } catch (e) {}
-    applyThemeMode(savedTheme);
-  }
-
-  function locateCompleteLoginForm() {
-    const pw = document.querySelector('input[type="password"]');
-    if (!pw) return null;
-    // Prefer a form or card that contains both password input and a submit/login button or multiple inputs
-    let cur = pw.parentElement;
-    let best = pw.closest("form") || pw.closest(".card, .login-box, .auth-box, section");
-    while (cur && cur !== document.body) {
-      const inputs = cur.querySelectorAll("input, button");
-      if (inputs.length >= 2 && cur.innerText.trim().length > 0 && cur.innerText.length < 1500) {
-        best = cur;
-        if (cur.tagName === "FORM") break;
-      }
-      cur = cur.parentElement;
-    }
-    return best || pw.parentElement;
-  }
-
-  function showSeparateLoginScreen() {
-    if (doneTransition) return;
-    doneTransition = true;
-    if (timerId) {
-      clearTimeout(timerId);
-      timerId = null;
-    }
-
-    const stage = document.getElementById("coverOnlyStage");
-    if (stage) {
-      stage.classList.add("cover-exit-motion");
-    }
-
-    setTimeout(function () {
-      if (savedParent && savedNodes.length > 0) {
-        savedNodes.forEach((node) => {
-          savedParent.insertBefore(node, savedAnchor || null);
-        });
-      }
-      if (stage && stage.parentElement) {
-        stage.remove();
-      }
-      document.body.classList.remove("cover-only-active");
-      document.body.classList.add("in-separate-login-view");
-
-      // Show all body children first, then hide non-login sections cleanly
-      Array.from(document.body.children).forEach((ch) => {
-        if (ch.tagName !== "SCRIPT" && ch.tagName !== "STYLE") {
-          ch.style.display = "";
-        }
-      });
-
-      const loginBox = locateCompleteLoginForm();
-      if (loginBox) {
-        let cur = loginBox;
-        while (cur && cur !== document.body) {
-          const parent = cur.parentElement;
-          if (parent) {
-            Array.from(parent.children).forEach((sib) => {
-              if (sib !== cur && sib.tagName !== "SCRIPT" && sib.tagName !== "STYLE") {
-                sib.style.display = "none";
-              }
-            });
-          }
-          cur.style.display = "";
-          cur.style.visibility = "visible";
-          cur = parent;
-        }
-        // Make sure all descendants inside loginBox remain visible
-        loginBox.querySelectorAll("*").forEach((desc) => {
-          if (desc.style.display === "none") {
-            desc.style.display = "";
-          }
-        });
-        loginBox.classList.add("standalone-login-screen");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        const firstInput = loginBox.querySelector('input[type="text"], input[type="email"], input[type="password"]');
-        if (firstInput) {
-          setTimeout(() => firstInput.focus({ preventScroll: true }), 150);
-        }
-      }
-    }, 320);
-  }
-
-  function initCoverScreen() {
-    const coverEl = findCoverElement();
-    if (!coverEl) return;
-
-    savedParent = coverEl.parentElement;
-    savedAnchor = coverEl.nextSibling;
-    savedNodes = [coverEl];
-
-    const prev = coverEl.previousElementSibling;
-    if (prev && prev.querySelector && prev.querySelector("img") && !prev.querySelector("table")) {
-      savedNodes.unshift(prev);
-    }
-
-    let stage = document.getElementById("coverOnlyStage");
-    if (!stage) {
-      stage = document.createElement("div");
-      stage.id = "coverOnlyStage";
-      document.body.prepend(stage);
-    }
-
-    const box = document.createElement("div");
-    box.className = "cover-card-box";
-    savedNodes.forEach((n) => box.appendChild(n));
-    buildCoverControls(box);
-
-    stage.innerHTML = "";
-    stage.appendChild(box);
-    document.body.classList.add("cover-only-active");
-    window.scrollTo(0, 0);
-
-    box.querySelectorAll("button, a").forEach((btn) => {
-      if (btn.id === "coverThemeToggleBtn") return;
-      const t = (btn.textContent || "").trim().toLowerCase();
-      if (t.includes("seeni") || t.includes("enter") || t.includes("login") || t.includes("open")) {
-        btn.addEventListener("click", function (e) {
-          e.preventDefault();
-          showSeparateLoginScreen();
-        });
-      }
-    });
-
-    timerId = setTimeout(showSeparateLoginScreen, COVER_MS);
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initCoverScreen);
-  } else {
-    initCoverScreen();
-  }
-})();
-</script>
-
-
-<style id="loginAndCustomerRestoredStyle">
-  body.in-separate-login-view .restored-auth-bundle {
+  body.ibsa-login-stage .ibsa-login-bundle {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
@@ -2826,181 +2559,310 @@
     margin: 18px auto !important;
     padding: 0 12px 28px 12px !important;
     box-sizing: border-box !important;
-    animation: restoredAuthEnter 0.35s ease both !important;
+    animation: ibsaLoginMotionIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) both !important;
   }
-  body.in-separate-login-view .restored-auth-bundle > * {
+  body.ibsa-login-stage .ibsa-login-bundle > * {
     display: block !important;
     visibility: visible !important;
     width: 100% !important;
     max-width: 100% !important;
+    box-sizing: border-box !important;
   }
-  @keyframes restoredAuthEnter {
+  @keyframes ibsaLoginMotionIn {
     from {
       opacity: 0;
-      transform: translateY(12px);
+      transform: translateY(24px) scale(0.985);
     }
     to {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(0) scale(1);
     }
   }
 </style>
-<script id="loginAndCustomerRestoredScript">
+<script id="permanentCover15sScript">
 (function () {
-  function findAuthCards() {
-    const cards = [];
-    const all = Array.from(document.querySelectorAll("form, .card, section, div"));
-    for (const el of all) {
-      if (el.id === "coverOnlyStage" || el.classList.contains("restored-auth-bundle")) continue;
+  if (window.__ibsaCover15sInitialized) return;
+  window.__ibsaCover15sInitialized = true;
+
+  const COVER_DURATION_MS = 15000;
+  const THEME_KEY = "ibsa_cover_theme_mode";
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  let timerHandle = null;
+  let hasTransitioned = false;
+  let movedNodes = [];
+  let originParent = null;
+  let originNextSibling = null;
+
+  function applyTheme(mode) {
+    const dark = mode === "dark";
+    document.body.classList.toggle("ibsa-theme-dark", dark);
+    document.body.classList.toggle("ibsa-theme-light", !dark);
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    try {
+      localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+    } catch (e) {}
+    const btn = document.getElementById("ibsaCoverThemeBtn");
+    if (btn) btn.textContent = dark ? "☀️ Light" : "🌙 Dark";
+  }
+
+  function applyLangAcrossPage(val) {
+    if (!val) return;
+    try {
+      localStorage.setItem(LANG_KEY, val);
+      document.documentElement.setAttribute("data-chosen-lang", val);
+      document.querySelectorAll("select").forEach((sel) => {
+        if (!sel || !sel.options) return;
+        const opt = Array.from(sel.options).find(
+          (o) =>
+            (o.value || "").toLowerCase() === val.toLowerCase() ||
+            (o.textContent || "").toLowerCase().includes(val.toLowerCase())
+        );
+        if (opt && sel.value !== opt.value) sel.value = opt.value;
+      });
+    } catch (e) {}
+  }
+
+  function findCoverCard() {
+    const candidates = Array.from(document.querySelectorAll("section, div, article, main"));
+    for (const el of candidates) {
+      if (el.id === "ibsaCoverStage" || el.classList.contains("ibsa-cover-box")) continue;
+      const txt = (el.innerText || "").toUpperCase();
+      const hasEnterBtn = Array.from(el.querySelectorAll("button, a")).some((b) =>
+        /seeni|enter|open|start/i.test((b.textContent || "").trim())
+      );
+      if (
+        txt.includes("IBSA AFRAN QALLO") &&
+        hasEnterBtn &&
+        !el.querySelector("table") &&
+        !el.querySelector('input[type="password"]') &&
+        el.innerText.length < 550
+      ) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function addCoverControls(box) {
+    if (!box || document.getElementById("ibsaCoverControls")) return;
+    const bar = document.createElement("div");
+    bar.id = "ibsaCoverControls";
+
+    const left = document.createElement("div");
+    left.className = "ibsa-ctrl-row";
+
+    const sel = document.createElement("select");
+    sel.id = "ibsaCoverLangSel";
+    sel.className = "ibsa-lang-sel";
+    sel.setAttribute("aria-label", "Language selector");
+
+    let savedLang = "";
+    try {
+      savedLang = localStorage.getItem(LANG_KEY) || "";
+    } catch (e) {}
+
+    if (!savedLang) {
+      const ph = document.createElement("option");
+      ph.value = "";
+      ph.textContent = "Afaan / Lang";
+      ph.disabled = true;
+      ph.selected = true;
+      sel.appendChild(ph);
+    }
+
+    const existingSel = document.querySelector("select");
+    if (existingSel && existingSel.options.length > 0) {
+      Array.from(existingSel.options).forEach((o) => {
+        const opt = document.createElement("option");
+        opt.value = o.value;
+        opt.textContent = o.textContent;
+        if (savedLang && o.value.toLowerCase() === savedLang.toLowerCase()) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", function () {
+        if (!sel.value) return;
+        applyLangAcrossPage(sel.value);
+        existingSel.value = sel.value;
+        existingSel.dispatchEvent(new Event("change", { bubbles: true }));
+        if (existingSel.form) existingSel.form.submit();
+      });
+    } else {
+      ["OM", "AM", "SO", "EN"].forEach((code) => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = code;
+        if (savedLang && code.toLowerCase() === savedLang.toLowerCase()) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", function () {
+        if (!sel.value) return;
+        applyLangAcrossPage(sel.value);
+      });
+    }
+
+    left.appendChild(sel);
+
+    const right = document.createElement("div");
+    right.className = "ibsa-ctrl-row";
+
+    const themeBtn = document.createElement("button");
+    themeBtn.type = "button";
+    themeBtn.id = "ibsaCoverThemeBtn";
+    themeBtn.className = "ibsa-theme-btn";
+    themeBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const isDark = document.body.classList.contains("ibsa-theme-dark");
+      applyTheme(isDark ? "light" : "dark");
+    });
+
+    right.appendChild(themeBtn);
+    bar.appendChild(left);
+    bar.appendChild(right);
+    box.prepend(bar);
+
+    let savedTheme = "light";
+    try {
+      savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    } catch (e) {}
+    applyTheme(savedTheme);
+    if (savedLang) applyLangAcrossPage(savedLang);
+  }
+
+  function findLoginAndCustomerCards() {
+    const found = [];
+    const els = Array.from(document.querySelectorAll("form, .card, section, div"));
+    for (const el of els) {
+      if (el.id === "ibsaCoverStage" || el.classList.contains("ibsa-login-bundle")) continue;
       const txt = (el.innerText || "").toLowerCase();
       const hasPw = !!el.querySelector('input[type="password"]');
-      const isCustomerBox =
+      const isCust =
         txt.includes("customer") &&
         (txt.includes("phone") || txt.includes("location") || txt.includes("order") || txt.includes("chat"));
-
-      if ((hasPw || isCustomerBox) && el.innerText.trim().length > 10 && el.innerText.length < 1800) {
-        // Avoid adding a parent container if it already wraps two matching cards
-        const nestedMatch = cards.filter((c) => el.contains(c));
-        if (nestedMatch.length > 0) continue;
-        const alreadyInside = cards.some((c) => c.contains(el));
-        if (!alreadyInside) {
-          cards.push(el);
-        }
+      if ((hasPw || isCust) && el.innerText.trim().length > 10 && el.innerText.length < 1800) {
+        if (found.some((f) => el.contains(f))) continue;
+        if (!found.some((f) => f.contains(el))) found.push(el);
       }
     }
-    return cards;
+    return found;
   }
 
-  function restoreLoginAndCustomerTogether() {
-    const stage = document.getElementById("coverOnlyStage");
-    if (stage && stage.parentElement) {
-      stage.remove();
-    }
-    document.body.classList.remove("cover-only-active");
-    document.body.classList.add("in-separate-login-view");
-
-    // Reset display on body children first
-    Array.from(document.body.children).forEach((ch) => {
-      if (ch.tagName !== "SCRIPT" && ch.tagName !== "STYLE") {
-        ch.style.display = "";
-      }
-    });
-
-    const cards = findAuthCards();
-    if (cards.length === 0) return;
-
-    let bundle = document.querySelector(".restored-auth-bundle");
-    if (!bundle) {
-      bundle = document.createElement("div");
-      bundle.className = "restored-auth-bundle";
-      document.body.prepend(bundle);
+  function transitionCoverToLoginWithMotion() {
+    if (hasTransitioned) return;
+    hasTransitioned = true;
+    if (timerHandle) {
+      clearTimeout(timerHandle);
+      timerHandle = null;
     }
 
-    cards.forEach((card) => {
-      // Ensure card and all its children are visible
-      let cur = card;
-      while (cur && cur !== document.body) {
-        if (cur.style && cur.style.display === "none") {
-          cur.style.display = "";
-        }
-        cur = cur.parentElement;
+    const stage = document.getElementById("ibsaCoverStage");
+    if (stage) {
+      stage.classList.add("ibsa-cover-motion-out");
+    }
+
+    setTimeout(function () {
+      if (originParent && movedNodes.length > 0) {
+        movedNodes.forEach((n) => originParent.insertBefore(n, originNextSibling || null));
       }
-      card.querySelectorAll("*").forEach((desc) => {
-        if (desc.style && desc.style.display === "none") {
-          desc.style.display = "";
+      if (stage && stage.parentElement) stage.remove();
+
+      document.body.classList.remove("ibsa-cover-alone");
+      document.body.classList.add("ibsa-login-stage");
+
+      Array.from(document.body.children).forEach((ch) => {
+        if (ch.tagName !== "SCRIPT" && ch.tagName !== "STYLE") {
+          ch.style.display = "";
         }
       });
-      bundle.appendChild(card);
-    });
 
-    // Hide unrelated sections outside the auth bundle
-    Array.from(document.body.children).forEach((ch) => {
-      if (ch !== bundle && ch.tagName !== "SCRIPT" && ch.tagName !== "STYLE") {
-        ch.style.display = "none";
+      const authCards = findLoginAndCustomerCards();
+      if (authCards.length > 0) {
+        let bundle = document.querySelector(".ibsa-login-bundle");
+        if (!bundle) {
+          bundle = document.createElement("div");
+          bundle.className = "ibsa-login-bundle";
+          document.body.prepend(bundle);
+        }
+        authCards.forEach((card) => {
+          let cur = card;
+          while (cur && cur !== document.body) {
+            if (cur.style && cur.style.display === "none") cur.style.display = "";
+            cur = cur.parentElement;
+          }
+          card.querySelectorAll("*").forEach((d) => {
+            if (d.style && d.style.display === "none") d.style.display = "";
+          });
+          bundle.appendChild(card);
+        });
+
+        Array.from(document.body.children).forEach((ch) => {
+          if (ch !== bundle && ch.tagName !== "SCRIPT" && ch.tagName !== "STYLE") {
+            ch.style.display = "none";
+          }
+        });
       }
-    });
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      const savedLang = (function () {
+        try {
+          return localStorage.getItem(LANG_KEY) || "";
+        } catch (e) {
+          return "";
+        }
+      })();
+      if (savedLang) applyLangAcrossPage(savedLang);
+    }, 620);
   }
 
-  // Listen for transition after cover (15s or Seeni click) and ensure both Login & Customer appear
-  function hookAuthBundleAfterCover() {
-    const stage = document.getElementById("coverOnlyStage");
-    if (!stage) return;
+  function startPermanentCover15s() {
+    const coverCard = findCoverCard();
+    if (!coverCard) return;
 
-    stage.querySelectorAll("button, a").forEach((btn) => {
-      if (btn.id === "coverThemeToggleBtn") return;
-      const t = (btn.textContent || "").trim().toLowerCase();
-      if (t.includes("seeni") || t.includes("enter") || t.includes("login") || t.includes("open")) {
-        btn.addEventListener("click", function () {
-          setTimeout(restoreLoginAndCustomerTogether, 360);
+    originParent = coverCard.parentElement;
+    originNextSibling = coverCard.nextSibling;
+    movedNodes = [coverCard];
+
+    const prev = coverCard.previousElementSibling;
+    if (prev && prev.querySelector && prev.querySelector("img") && !prev.querySelector("table")) {
+      movedNodes.unshift(prev);
+    }
+
+    let stage = document.getElementById("ibsaCoverStage");
+    if (!stage) {
+      stage = document.createElement("div");
+      stage.id = "ibsaCoverStage";
+      document.body.prepend(stage);
+    }
+
+    const box = document.createElement("div");
+    box.className = "ibsa-cover-box";
+    movedNodes.forEach((n) => box.appendChild(n));
+    addCoverControls(box);
+
+    stage.innerHTML = "";
+    stage.appendChild(box);
+    document.body.classList.add("ibsa-cover-alone");
+    window.scrollTo(0, 0);
+
+    box.querySelectorAll("button, a").forEach((btn) => {
+      if (btn.id === "ibsaCoverThemeBtn") return;
+      const lbl = (btn.textContent || "").trim().toLowerCase();
+      if (lbl.includes("seeni") || lbl.includes("enter") || lbl.includes("open") || lbl.includes("login")) {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          transitionCoverToLoginWithMotion();
         });
       }
     });
 
-    setTimeout(function () {
-      if (document.getElementById("coverOnlyStage")) {
-        restoreLoginAndCustomerTogether();
-      }
-    }, 15450);
+    timerHandle = setTimeout(transitionCoverToLoginWithMotion, COVER_DURATION_MS);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () {
-      setTimeout(hookAuthBundleAfterCover, 160);
-    });
+    document.addEventListener("DOMContentLoaded", startPermanentCover15s);
   } else {
-    setTimeout(hookAuthBundleAfterCover, 160);
-  }
-})();
-</script>
-
-
-<style id="stableCardOnLangChangeStyle">
-  #coverOnlyStage .cover-card-box,
-  body.in-separate-login-view .restored-auth-bundle > * {
-    box-sizing: border-box !important;
-    width: 100% !important;
-    max-width: 100% !important;
-  }
-  body.in-separate-login-view .restored-auth-bundle > * {
-    max-width: 460px !important;
-    padding: 18px !important;
-    border-radius: 14px !important;
-  }
-  #coverOnlyStage button,
-  #coverOnlyStage .cover-lang-select,
-  #coverOnlyStage .cover-theme-btn,
-  body.in-separate-login-view button {
-    max-width: 100% !important;
-    box-sizing: border-box !important;
-  }
-</style>
-<script id="stableCardOnLangChangeScript">
-(function () {
-  function lockCardGeometry() {
-    const coverBox = document.querySelector("#coverOnlyStage .cover-card-box");
-    if (coverBox) {
-      coverBox.style.boxSizing = "border-box";
-    }
-    document.querySelectorAll("body.in-separate-login-view .restored-auth-bundle > *").forEach((card) => {
-      card.style.boxSizing = "border-box";
-      card.style.width = "100%";
-      card.style.maxWidth = "460px";
-    });
-  }
-
-  document.addEventListener("change", function (e) {
-    if (e.target && e.target.tagName === "SELECT") {
-      setTimeout(lockCardGeometry, 50);
-      setTimeout(lockCardGeometry, 220);
-    }
-  });
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", lockCardGeometry);
-  } else {
-    lockCardGeometry();
+    startPermanentCover15s();
   }
 })();
 </script>
