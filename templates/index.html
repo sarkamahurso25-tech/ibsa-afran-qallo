@@ -4526,5 +4526,220 @@
 })();
 </script>
 
+
+<style id="ibsaUniversalEditDeleteStyle">
+  .ibsa-act-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin: 4px 2px;
+    flex-wrap: wrap;
+  }
+  .ibsa-act-btn {
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid #1b365d;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.25;
+  }
+  .ibsa-act-edit {
+    background: #edf2f7;
+    color: #1b365d;
+  }
+  .ibsa-act-del {
+    background: #fff5f5;
+    color: #9b2c2c;
+    border-color: #c53030;
+  }
+</style>
+<script id="ibsaUniversalEditDeleteScript">
+(function () {
+  if (window.__ibsaUniversalEditDeleteBound) return;
+  window.__ibsaUniversalEditDeleteBound = true;
+
+  const DEL_IDS_KEY = "ibsa_permanently_deleted_ids_v1";
+
+  function addPermanentDeletedId(keyStr) {
+    if (!keyStr) return;
+    try {
+      const raw = localStorage.getItem(DEL_IDS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      const setObj = new Set(Array.isArray(arr) ? arr.map(String) : []);
+      setObj.add(String(keyStr).trim());
+      localStorage.setItem(DEL_IDS_KEY, JSON.stringify(Array.from(setObj).slice(-500)));
+    } catch (e) {}
+  }
+
+  function removeRecordElement(el) {
+    if (!el) return;
+    const sig = String((el.innerText || el.textContent || "").trim()).slice(0, 240);
+    if (sig) addPermanentDeletedId(sig);
+    el.style.display = "none";
+    el.remove();
+  }
+
+  function editRecordElement(el) {
+    if (!el) return;
+    const textNodes = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+    let n;
+    while ((n = walker.nextNode())) {
+      const p = n.parentElement;
+      if (!p) continue;
+      if (p.tagName === "SCRIPT" || p.tagName === "STYLE" || p.closest(".ibsa-act-group")) continue;
+      if ((n.nodeValue || "").trim()) textNodes.push(n);
+    }
+    if (!textNodes.length) return;
+    const primary = textNodes[0];
+    const currentVal = (primary.nodeValue || "").trim();
+    const updated = window.prompt("Sirreessi / Edit:", currentVal);
+    if (updated !== null && updated.trim() !== "") {
+      primary.nodeValue = (primary.nodeValue || "").replace(currentVal, updated.trim());
+    }
+  }
+
+  // Trigger hidden file input to replace an item/media image on Edit
+  let activeImgTarget = null;
+  const imgReplacerInput = document.createElement("input");
+  imgReplacerInput.type = "file";
+  imgReplacerInput.accept = "image/*";
+  imgReplacerInput.style.display = "none";
+  imgReplacerInput.addEventListener("change", function () {
+    const file = imgReplacerInput.files && imgReplacerInput.files[0];
+    if (!file || !activeImgTarget) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      if (activeImgTarget && ev.target && ev.target.result) {
+        activeImgTarget.src = ev.target.result;
+      }
+      activeImgTarget = null;
+      imgReplacerInput.value = "";
+    };
+    reader.readAsDataURL(file);
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.appendChild(imgReplacerInput);
+  });
+
+  function attachImageEditDelete() {
+    document.querySelectorAll("img").forEach((img) => {
+      if (img.dataset.ibsaImgEdReady) return;
+      const w = img.getBoundingClientRect ? img.getBoundingClientRect().width : 0;
+      const src = img.getAttribute("src") || "";
+      if (!src && w < 24) return;
+      if (img.closest(".ibsa-act-group")) return;
+
+      img.dataset.ibsaImgEdReady = "1";
+      const wrap = document.createElement("div");
+      wrap.className = "ibsa-act-group";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "ibsa-act-btn ibsa-act-edit";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        activeImgTarget = img;
+        imgReplacerInput.click();
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "ibsa-act-btn ibsa-act-del";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const holder = img.closest("figure, .ibsa-media-card, .item-card, .photo-card") || img.parentElement;
+        addPermanentDeletedId("IMG|" + (img.alt || "") + "|" + src.slice(0, 80));
+        if (holder && holder !== document.body && holder.querySelectorAll("img").length === 1) {
+          holder.remove();
+        } else {
+          img.remove();
+        }
+        wrap.remove();
+      });
+
+      wrap.appendChild(editBtn);
+      wrap.appendChild(delBtn);
+      if (img.parentElement) {
+        img.insertAdjacentElement("afterend", wrap);
+      }
+    });
+  }
+
+  function attachRowEditDelete() {
+    // Target table rows and stock history / ledger / list items across the app
+    const candidates = document.querySelectorAll("tbody tr, .stock-history-item, .history-item, .ledger-row, .record-row, li");
+    candidates.forEach((row) => {
+      if (row.dataset.ibsaRowEdReady) return;
+      if (row.id === "ibsaUnifiedChatCard" || row.closest("#ibsaUnifiedChatCard")) return;
+      if (row.closest("nav, header, footer, .ibsa-act-group")) return;
+      const txt = (row.innerText || row.textContent || "").trim();
+      if (!txt || txt.length < 3 || txt.length > 500) return;
+
+      // Skip if row already has Edit and Delete buttons
+      const existingBtns = Array.from(row.querySelectorAll("button")).map((b) => (b.textContent || "").trim().toLowerCase());
+      if (existingBtns.some((t) => t === "edit") && existingBtns.some((t) => t === "delete")) {
+        row.dataset.ibsaRowEdReady = "1";
+        return;
+      }
+
+      row.dataset.ibsaRowEdReady = "1";
+      const grp = document.createElement("span");
+      grp.className = "ibsa-act-group";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "ibsa-act-btn ibsa-act-edit";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        editRecordElement(row);
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "ibsa-act-btn ibsa-act-del";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        removeRecordElement(row);
+      });
+
+      grp.appendChild(editBtn);
+      grp.appendChild(delBtn);
+
+      if (row.tagName === "TR") {
+        const lastCell = row.lastElementChild || row;
+        lastCell.appendChild(grp);
+      } else {
+        row.appendChild(grp);
+      }
+    });
+  }
+
+  function runUniversalEditDelete() {
+    attachImageEditDelete();
+    attachRowEditDelete();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      runUniversalEditDelete();
+      setTimeout(runUniversalEditDelete, 300);
+    });
+  } else {
+    runUniversalEditDelete();
+    setTimeout(runUniversalEditDelete, 300);
+  }
+})();
+</script>
+
 </body>
 </html>
