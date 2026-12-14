@@ -2396,5 +2396,387 @@
 })();
 </script>
 
+
+<style id="sellerChatUnifiedReportStyle">
+  .ibsa-scr-card {
+    margin: 12px 0;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1.5px solid #b7791f;
+    background: #fffdf7;
+    color: #1a202c;
+  }
+  .ibsa-scr-title {
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #1b365d;
+  }
+  .ibsa-scr-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .ibsa-scr-row select,
+  .ibsa-scr-row input {
+    padding: 7px 9px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    font-size: 12.5px;
+    background: #ffffff;
+  }
+  .ibsa-scr-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: none;
+    background: #1b365d;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ibsa-scr-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: left;
+  }
+  .ibsa-scr-tbl th,
+  .ibsa-scr-tbl td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .ibsa-scr-tbl th {
+    background: #edf2f7;
+    color: #1b365d;
+    font-weight: 700;
+  }
+  .ibsa-scr-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #edf2f7;
+    color: #1b365d;
+  }
+</style>
+<script id="sellerChatUnifiedReportScript">
+(function () {
+  if (window.__ibsaSellerChatUnifiedBound) return;
+  window.__ibsaSellerChatUnifiedBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const CHAT_TARGET_KEY = "ibsa_chat_recipient_v1";
+  const CHAT_LOG_KEY = "ibsa_chat_messages_v1";
+  const SALES_KEY = "ibsa_master_sales_v1";
+
+  let activeSec = "";
+
+  const TXT = {
+    OM: {
+      sellerRoleLbl: "Gahee Seller",
+      adminRoleLbl: "Gahee Admin",
+      chatWithLbl: "Eenyuu Waliin Chat Godhu Filadhu",
+      sendBtn: "Ergi",
+      msgPh: "Ergaa barreessi...",
+      repTitle: "Gabaasa Wal-Fakkaataa: Seller & Admin",
+      colUser: "Maqaa",
+      colRole: "Gahee",
+      colLoc: "Bakka / Damee",
+      colSales: "Gurgurtaa (ETB)",
+      colProfit: "Bu'aa (ETB)",
+      noChat: "Ergaan chat yeroo ammaa hin jiru."
+    },
+    AM: {
+      sellerRoleLbl: "የሻጭ ድርሻ (Seller)",
+      adminRoleLbl: "የአስተዳዳሪ ድርሻ (Admin)",
+      chatWithLbl: "ከማን ጋር እንደሚወያዩ ይምረጡ",
+      sendBtn: "ላክ",
+      msgPh: "መልዕክት ይጻፉ...",
+      repTitle: "ተመሳሳይ ሪፖርት፡ ሻጭ (Seller) እና አስተዳዳሪ (Admin)",
+      colUser: "ስም",
+      colRole: "ድርሻ",
+      colLoc: "ቦታ / ቅርንጫፍ",
+      colSales: "ሽያጭ (ETB)",
+      colProfit: "ትርፍ (ETB)",
+      noChat: "የውይይት መልዕክት የለም።"
+    },
+    SO: {
+      sellerRoleLbl: "Doorka Iibiyaha (Seller)",
+      adminRoleLbl: "Doorka Maamulaha (Admin)",
+      chatWithLbl: "Dooro Qofka Aad La Hadlayso",
+      sendBtn: "Dir",
+      msgPh: "Qor fariin...",
+      repTitle: "Warbixin Midaysan: Iibiyaha (Seller) & Maamulaha (Admin)",
+      colUser: "Magaca",
+      colRole: "Doorka",
+      colLoc: "Goobta / Laanta",
+      colSales: "Iibka (ETB)",
+      colProfit: "Faa'iido (ETB)",
+      noChat: "Ma jiraan fariimo sheeko hadda."
+    },
+    EN: {
+      sellerRoleLbl: "Seller Role",
+      adminRoleLbl: "Admin Role",
+      chatWithLbl: "Chat With (Select Recipient)",
+      sendBtn: "Send",
+      msgPh: "Type a message...",
+      repTitle: "Unified Consistent Report: Seller & Admin",
+      colUser: "User",
+      colRole: "Role",
+      colLoc: "Location / Branch",
+      colSales: "Sales (ETB)",
+      colProfit: "Profit (ETB)",
+      noChat: "No chat messages yet."
+    }
+  };
+
+  function lang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "OM";
+    } catch (e) {
+      return "OM";
+    }
+  }
+
+  function readArr(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeArr(key, arr) {
+    try {
+      localStorage.setItem(key, JSON.stringify(arr.slice(0, 100)));
+    } catch (e) {}
+  }
+
+  function num(v) {
+    const n = parseFloat(String(v || "0").replace(/[^0-9.\-]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function sec() {
+    if (activeSec) return activeSec;
+    const p = (window.location.pathname || "").toLowerCase();
+    if (p.includes("/admin")) return "admin";
+    if (p.includes("/chat")) return "chat";
+    if (p.includes("/report")) return "report";
+    return "dashboard";
+  }
+
+  function buildConsistentRows(t) {
+    const sales = readArr(SALES_KEY);
+    const byActor = {
+      root: { user: "root", role: t.adminRoleLbl, loc: "Waajjira Gidduu", sales: 0, profit: 0 },
+      seller1: { user: "seller1", role: t.sellerRoleLbl, loc: "Damee 1", sales: 0, profit: 0 }
+    };
+
+    sales.forEach((s) => {
+      const actor = String(s.seller || s.username || s.created_by || "root").trim().toLowerCase();
+      if (!byActor[actor]) {
+        const isAdm = actor.includes("admin") || actor === "root";
+        byActor[actor] = {
+          user: s.seller || s.username || actor,
+          role: isAdm ? t.adminRoleLbl : t.sellerRoleLbl,
+          loc: isAdm ? "Waajjira Gidduu" : "Damee 1",
+          sales: 0,
+          profit: 0
+        };
+      }
+      const amt = num(s.total_sales != null ? s.total_sales : s.total);
+      const cost = num(s.cost_price) * num(s.qty);
+      const prof = s.total_profit != null ? num(s.total_profit) : Math.max(0, amt - cost);
+      byActor[actor].sales += amt;
+      byActor[actor].profit += prof;
+    });
+
+    return Object.values(byActor);
+  }
+
+  let busy = false;
+  function renderUnified() {
+    if (busy) return;
+    busy = true;
+    try {
+      const t = TXT[lang()] || TXT.OM;
+      const current = sec();
+      const rows = buildConsistentRows(t);
+
+      // 1. Ensure Seller role is explicitly shown in Admin staff tables
+      if (current === "admin") {
+        document.querySelectorAll("table tbody tr").forEach((tr) => {
+          const txt = (tr.innerText || "").toLowerCase();
+          if (txt.includes("seller1") && !txt.includes("seller")) {
+            const lastTd = tr.querySelector("td:last-child");
+            if (lastTd) {
+              lastTd.innerHTML = `${lastTd.innerText} <span class="ibsa-scr-badge">${t.sellerRoleLbl}</span>`;
+            }
+          }
+        });
+      }
+
+      // Remove old injected panels before re-rendering
+      ["ibsaChatRecipientPanel", "ibsaConsistentStaffAdminPanel"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      });
+
+      const anchor = document.querySelector("main") || document.querySelector(".container") || document.body;
+      if (!anchor) return;
+
+      // 2. Chat recipient selector (choose who to chat with: Admin/Root or Seller1/Staff)
+      if (current === "chat") {
+        let savedTarget = "root";
+        try { savedTarget = localStorage.getItem(CHAT_TARGET_KEY) || "root"; } catch (e) {}
+        const chatMsgs = readArr(CHAT_LOG_KEY);
+
+        const cPanel = document.createElement("div");
+        cPanel.id = "ibsaChatRecipientPanel";
+        cPanel.className = "ibsa-scr-card";
+
+        const opts = rows
+          .map((r) => `<option value="${r.user}" ${r.user === savedTarget ? "selected" : ""}>${r.user} (${r.role} — ${r.loc})</option>`)
+          .join("");
+
+        const msgsHtml = chatMsgs.length
+          ? chatMsgs
+              .map((m) => `<tr><td>${m.time || "-"}</td><td><b>${m.to || "-"}</b></td><td>${m.text || ""}</td></tr>`)
+              .join("")
+          : `<tr><td colspan="3">${t.noChat}</td></tr>`;
+
+        cPanel.innerHTML = `
+          <h3 class="ibsa-scr-title">${t.chatWithLbl}</h3>
+          <div class="ibsa-scr-row">
+            <select id="ibsaChatTargetSelect">${opts}</select>
+            <input type="text" id="ibsaChatMsgInput" placeholder="${t.msgPh}" />
+            <button type="button" id="ibsaChatSendBtn" class="ibsa-scr-btn">${t.sendBtn}</button>
+          </div>
+          <table class="ibsa-scr-tbl">
+            <thead>
+              <tr><th>Time</th><th>To</th><th>Message</th></tr>
+            </thead>
+            <tbody>${msgsHtml}</tbody>
+          </table>
+        `;
+        anchor.appendChild(cPanel);
+
+        const selEl = document.getElementById("ibsaChatTargetSelect");
+        if (selEl) {
+          selEl.addEventListener("change", function () {
+            try { localStorage.setItem(CHAT_TARGET_KEY, selEl.value); } catch (e) {}
+          });
+        }
+
+        const sendBtn = document.getElementById("ibsaChatSendBtn");
+        if (sendBtn) {
+          sendBtn.addEventListener("click", function () {
+            const targetVal = (document.getElementById("ibsaChatTargetSelect").value || "root");
+            const inputEl = document.getElementById("ibsaChatMsgInput");
+            const msgVal = (inputEl.value || "").trim();
+            if (!msgVal) return;
+            const d = new Date();
+            const ts = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+            const curList = readArr(CHAT_LOG_KEY);
+            curList.unshift({ time: ts, to: targetVal, text: msgVal });
+            writeArr(CHAT_LOG_KEY, curList);
+            inputEl.value = "";
+            renderUnified();
+          });
+        }
+      }
+
+      // 3. Consistent Seller + Admin report on Report and Admin pages
+      if (current === "report" || current === "admin") {
+        const rPanel = document.createElement("div");
+        rPanel.id = "ibsaConsistentStaffAdminPanel";
+        rPanel.className = "ibsa-scr-card";
+
+        const bodyHtml = rows
+          .map(
+            (r) => `
+            <tr>
+              <td>${r.user}</td>
+              <td><span class="ibsa-scr-badge">${r.role}</span></td>
+              <td>${r.loc}</td>
+              <td>${r.sales.toFixed(1)}</td>
+              <td>${r.profit.toFixed(1)}</td>
+            </tr>`
+          )
+          .join("");
+
+        rPanel.innerHTML = `
+          <h3 class="ibsa-scr-title">${t.repTitle}</h3>
+          <table class="ibsa-scr-tbl">
+            <thead>
+              <tr>
+                <th>${t.colUser}</th>
+                <th>${t.colRole}</th>
+                <th>${t.colLoc}</th>
+                <th>${t.colSales}</th>
+                <th>${t.colProfit}</th>
+              </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+          </table>
+        `;
+        anchor.appendChild(rPanel);
+      }
+    } finally {
+      busy = false;
+    }
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
+    if (btn) {
+      const tx = ((btn.textContent || btn.value || "")).trim().toLowerCase();
+      if (tx.includes("admin") || tx.includes("bulchiinsa") || tx.includes("አስተዳዳሪ") || tx.includes("maamule")) {
+        activeSec = "admin";
+      } else if (tx.includes("chat") || tx.includes("haasaa") || tx.includes("ውይይት") || tx.includes("sheeko")) {
+        activeSec = "chat";
+      } else if (tx.includes("report") || tx.includes("gabaasa") || tx.includes("ሪፖርት") || tx.includes("warbixin")) {
+        activeSec = "report";
+      } else if (tx.startsWith("dashboard") || tx.includes("ዳሽቦርድ")) {
+        activeSec = "dashboard";
+      }
+    }
+    setTimeout(renderUnified, 80);
+    setTimeout(renderUnified, 300);
+  }, true);
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(renderUnified, 60);
+      setTimeout(renderUnified, 250);
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      renderUnified();
+      setTimeout(renderUnified, 250);
+    });
+  } else {
+    renderUnified();
+    setTimeout(renderUnified, 250);
+  }
+})();
+</script>
+
 </body>
 </html>

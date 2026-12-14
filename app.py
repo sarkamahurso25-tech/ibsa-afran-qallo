@@ -1699,6 +1699,84 @@ def api_unified_sync():
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
 
+
+@app.route("/api/unified/staff-chat-report", methods=["GET"])
+def api_unified_staff_chat_report():
+    try:
+        from flask import jsonify
+        db = load_db() if "load_db" in globals() else {}
+        staff_raw = db.get("staff") if isinstance(db, dict) else []
+        sales_raw = db.get("sales") if isinstance(db, dict) else []
+
+        if not isinstance(staff_raw, list):
+            staff_raw = []
+        if not isinstance(sales_raw, list):
+            sales_raw = []
+
+        staff_map = {}
+        for s in staff_raw:
+            if not isinstance(s, dict):
+                continue
+            uname = str(s.get("username") or s.get("name") or "").strip()
+            if not uname:
+                continue
+            role = str(s.get("role") or ("admin" if uname.lower() == "root" else "seller")).strip().lower()
+            loc = str(s.get("location") or s.get("branch") or ("Waajjira Gidduu" if role == "admin" else "Damee 1")).strip()
+            staff_map[uname.lower()] = {
+                "username": uname,
+                "name": str(s.get("name") or uname).strip(),
+                "role": role,
+                "location": loc,
+                "phone": str(s.get("phone") or "-").strip()
+            }
+
+        for key_u, default_role, default_loc in [("root", "admin", "Waajjira Gidduu"), ("seller1", "seller", "Damee 1")]:
+            if key_u not in staff_map:
+                staff_map[key_u] = {
+                    "username": key_u,
+                    "name": key_u,
+                    "role": default_role,
+                    "location": default_loc,
+                    "phone": "-"
+                }
+
+        sales_by_actor = {}
+        for sl in sales_raw:
+            if not isinstance(sl, dict):
+                continue
+            actor = str(sl.get("seller") or sl.get("username") or sl.get("created_by") or "root").strip()
+            k = actor.lower()
+            if k not in sales_by_actor:
+                sales_by_actor[k] = {"count": 0, "sales_total": 0.0, "profit_total": 0.0}
+            amt = float(sl.get("total") or sl.get("total_sales") or 0.0)
+            cost = float(sl.get("cost_price") or 0.0) * float(sl.get("qty") or 0.0)
+            prof = float(sl.get("total_profit") if sl.get("total_profit") is not None else max(0.0, amt - cost))
+            sales_by_actor[k]["count"] += 1
+            sales_by_actor[k]["sales_total"] += amt
+            sales_by_actor[k]["profit_total"] += prof
+
+        report_rows = []
+        for k, st in staff_map.items():
+            ac = sales_by_actor.get(k, {"count": 0, "sales_total": 0.0, "profit_total": 0.0})
+            report_rows.append({
+                "username": st["username"],
+                "name": st["name"],
+                "role": st["role"],
+                "location": st["location"],
+                "phone": st["phone"],
+                "entries_count": ac["count"],
+                "sales_total": round(ac["sales_total"], 2),
+                "profit_total": round(ac["profit_total"], 2)
+            })
+
+        return jsonify({
+            "ok": True,
+            "staff": list(staff_map.values()),
+            "report_rows": report_rows
+        })
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)
