@@ -1534,7 +1534,7 @@
           </div>
         </div>
         <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-              <div style="margin-top:10px;">
+              <form method="post" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
           <label>
             {% if cur_lang == 'AM' %}የሽፋን ምስል ሊንክ (Cover Image URL)
             {% elif cur_lang == 'SO' %}Xiriirka Sawirka Daboolka (Cover Image URL)
@@ -1543,7 +1543,14 @@
             {% endif %}
           </label>
           <input name="cover_url" value="{{ db['config'].get('cover_url', '') }}" placeholder="https://... or /static/cover.jpg" />
-        </div>
+          <button type="submit" class="btn-gold" style="margin-top:8px;width:100%;">
+            {% if cur_lang == 'AM' %}የሽፋን ምስል አስቀምጥ
+            {% elif cur_lang == 'SO' %}Kaydi Sawirka Daboolka
+            {% elif cur_lang == 'EN' %}Save Cover Image
+            {% else %}Suuraa Cover Ol Kaayi
+            {% endif %}
+          </button>
+        </form>
 </form>
 
       <div style="overflow-x:auto;margin-top:14px;">
