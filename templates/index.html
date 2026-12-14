@@ -6557,5 +6557,207 @@
 })();
 </script>
 
+
+<script id="adminPageFullLangFixScript">
+(function () {
+  if (window.__ibsaAdminPageLangBound) return;
+  window.__ibsaAdminPageLangBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  const ADMIN_MAP = {
+    EN: [
+      ["Photo Cover Filadhuutii Linkii Uumi (Choose & Upload)", "Choose Photo Cover & Create Link"],
+      ["Linkii Photo Cover (Cover Image URL)", "Photo Cover URL"],
+      ["Photo Cover Save", "Save Photo Cover"],
+      ["Maqaa & Password Bulchaa", "Admin Username & Password"],
+      ["Qindaa'ina Sirnaa", "System Settings"],
+      ["Maqaa Dhaabbataa", "Organization Name"],
+      ["Maqaa Bulchaa / Itti Gaafatamaa", "Admin / Manager Name"],
+      ["Bulchaa / Manager", "Admin / Manager"],
+      ["Sales Qulqulleessuu", "Clear Sales"],
+      ["All Initialtti ReStore", "Restore All Initial"],
+      ["Hojjetaa", "Staff"],
+      ["Bulchiinsa", "Admin"]
+    ],
+    OM: [
+      ["Choose Photo Cover & Create Link", "Photo Cover Filadhuutii Linkii Uumi"],
+      ["Photo Cover URL", "Linkii Photo Cover"],
+      ["Save Photo Cover", "Photo Cover Ol Kaayi"],
+      ["Admin Username & Password", "Maqaa & Password Bulchaa"],
+      ["System Settings", "Qindaa'ina Sirnaa"],
+      ["Organization Name", "Maqaa Dhaabbataa"],
+      ["Admin / Manager Name", "Maqaa Bulchaa / Itti Gaafatamaa"],
+      ["Clear Sales", "Sales Qulqulleessuu"],
+      ["Restore All Initial", "Hunda Jalqabaatti Deebisi"],
+      ["All Initialtti ReStore", "Hunda Jalqabaatti Deebisi"],
+      ["Staff", "Hojjetaa"],
+      ["Admin", "Bulchiinsa"]
+    ],
+    AM: [
+      ["Photo Cover Filadhuutii Linkii Uumi (Choose & Upload)", "የሽፋን ፎቶ ይምረጡ እና ሊንክ ይፍጠሩ"],
+      ["Choose Photo Cover & Create Link", "የሽፋን ፎቶ ይምረጡ እና ሊንክ ይፍጠሩ"],
+      ["Linkii Photo Cover (Cover Image URL)", "የሽፋን ፎቶ ሊንክ (URL)"],
+      ["Photo Cover URL", "የሽፋን ፎቶ ሊንክ (URL)"],
+      ["Photo Cover Save", "የሽፋን ፎቶ አስቀምጥ"],
+      ["Save Photo Cover", "የሽፋን ፎቶ አስቀምጥ"],
+      ["Maqaa & Password Bulchaa", "የአስተዳዳሪ የተጠቃሚ ስም እና የይለፍ ቃል"],
+      ["Admin Username & Password", "የአስተዳዳሪ የተጠቃሚ ስም እና የይለፍ ቃል"],
+      ["Qindaa'ina Sirnaa", "የስርዓት ቅንብሮች"],
+      ["System Settings", "የስርዓት ቅንብሮች"],
+      ["Maqaa Dhaabbataa", "የድርጅት ስም"],
+      ["Organization Name", "የድርጅት ስም"],
+      ["Maqaa Bulchaa / Itti Gaafatamaa", "የአስተዳዳሪ / ኃላፊ ስም"],
+      ["Admin / Manager Name", "የአስተዳዳሪ / ኃላፊ ስም"],
+      ["Bulchaa / Manager", "አስተዳዳሪ / ኃላፊ"],
+      ["Sales Qulqulleessuu", "ሽያጭ አጽዳ"],
+      ["Clear Sales", "ሽያጭ አጽዳ"],
+      ["All Initialtti ReStore", "ሁሉንም ወደ መጀመሪያ መልስ"],
+      ["Restore All Initial", "ሁሉንም ወደ መጀመሪያ መልስ"],
+      ["Hojjetaa", "ሰራተኛ"],
+      ["Staff", "ሰራተኛ"],
+      ["Bulchiinsa", "አስተዳዳሪ"]
+    ],
+    SO: [
+      ["Photo Cover Filadhuutii Linkii Uumi (Choose & Upload)", "Dooro Sawirka Daboolka & Samee Xiriiriye"],
+      ["Choose Photo Cover & Create Link", "Dooro Sawirka Daboolka & Samee Xiriiriye"],
+      ["Linkii Photo Cover (Cover Image URL)", "Xiriiriyaha Sawirka Daboolka (URL)"],
+      ["Photo Cover URL", "Xiriiriyaha Sawirka Daboolka (URL)"],
+      ["Photo Cover Save", "Kaydi Sawirka Daboolka"],
+      ["Save Photo Cover", "Kaydi Sawirka Daboolka"],
+      ["Maqaa & Password Bulchaa", "Magaca & Furaha Sirta ah ee Maamulaha"],
+      ["Admin Username & Password", "Magaca & Furaha Sirta ah ee Maamulaha"],
+      ["Qindaa'ina Sirnaa", "Dejinta Nidaamka"],
+      ["System Settings", "Dejinta Nidaamka"],
+      ["Maqaa Dhaabbataa", "Magaca Hay'adda"],
+      ["Organization Name", "Magaca Hay'adda"],
+      ["Maqaa Bulchaa / Itti Gaafatamaa", "Magaca Maamulaha / Mas'uulka"],
+      ["Admin / Manager Name", "Magaca Maamulaha / Mas'uulka"],
+      ["Bulchaa / Manager", "Maamule / Maareeye"],
+      ["Sales Qulqulleessuu", "Nadiifi Iibka"],
+      ["Clear Sales", "Nadiifi Iibka"],
+      ["All Initialtti ReStore", "Dhammaan Ku Celi Bilowgii"],
+      ["Restore All Initial", "Dhammaan Ku Celi Bilowgii"],
+      ["Hojjetaa", "Shaqaale"],
+      ["Staff", "Shaqaale"],
+      ["Bulchiinsa", "Maamule"]
+    ]
+  };
+
+  function resolveAdminLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      return "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  let running = false;
+  function applyAdminLanguage() {
+    if (running) return;
+    const lang = resolveAdminLang();
+    if (!lang || !ADMIN_MAP[lang]) return;
+    running = true;
+    try {
+      const pairs = ADMIN_MAP[lang];
+
+      // Hide Item Image Upload box if rendered on /admin page
+      const p = (window.location.pathname || "").toLowerCase();
+      const imgBox = document.getElementById("ibsaItemImageBox");
+      if (imgBox && p.includes("/admin")) {
+        imgBox.style.setProperty("display", "none", "important");
+      }
+
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node || !node.parentElement) return NodeFilter.FILTER_REJECT;
+          const tag = node.parentElement.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE") return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
+          const t = (node.nodeValue || "").trim();
+          if (!t || t.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let n;
+      while ((n = walker.nextNode())) nodes.push(n);
+
+      nodes.forEach((tn) => {
+        let s = tn.nodeValue || "";
+        for (const [src, dst] of pairs) {
+          if (s.includes(src)) {
+            s = s.split(src).join(dst);
+          }
+        }
+        if (s !== tn.nodeValue) tn.nodeValue = s;
+      });
+
+      document.querySelectorAll("select option").forEach((opt) => {
+        let cur = opt.textContent || "";
+        for (const [src, dst] of pairs) {
+          if (cur.trim() === src) {
+            opt.textContent = dst;
+            break;
+          }
+        }
+      });
+
+      document.querySelectorAll('input[type="text"], input:not([type])').forEach((inp) => {
+        if (inp.type === "password" || inp.type === "number" || inp.type === "hidden") return;
+        let cur = inp.value || "";
+        for (const [src, dst] of pairs) {
+          if (cur.trim() === src) {
+            inp.value = dst;
+            break;
+          }
+        }
+      });
+    } finally {
+      running = false;
+    }
+  }
+
+  document.addEventListener("pointerdown", function () {
+    setTimeout(applyAdminLanguage, 15);
+    setTimeout(applyAdminLanguage, 90);
+  });
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(applyAdminLanguage, 40);
+      setTimeout(applyAdminLanguage, 220);
+      setTimeout(applyAdminLanguage, 650);
+    }
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(applyAdminLanguage, 80);
+    setTimeout(applyAdminLanguage, 350);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      applyAdminLanguage();
+      setTimeout(applyAdminLanguage, 250);
+      setTimeout(applyAdminLanguage, 800);
+    });
+  } else {
+    applyAdminLanguage();
+    setTimeout(applyAdminLanguage, 250);
+    setTimeout(applyAdminLanguage, 800);
+  }
+})();
+</script>
+
 </body>
 </html>
