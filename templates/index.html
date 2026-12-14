@@ -2957,5 +2957,104 @@
 })();
 </script>
 
+
+<style id="allLangsSeparateViewStyle">
+  body.ibsa-cover-alone [data-auth-section="1"],
+  body.ibsa-cover-alone form:has(input[type="password"]),
+  body.ibsa-cover-alone .login-section,
+  body.ibsa-cover-alone .customer-login-section {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  body.ibsa-login-stage #ibsaCoverStage,
+  body.ibsa-login-stage .ibsa-cover-box,
+  body.ibsa-login-stage [data-cover-section="1"] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    max-height: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+</style>
+<script id="allLangsSeparateViewScript">
+(function () {
+  function tagSectionsIndependentOfLanguage() {
+    const all = Array.from(document.querySelectorAll("section, div, article, form, main"));
+    all.forEach((el) => {
+      if (el.id === "ibsaCoverStage" || el.classList.contains("ibsa-cover-box")) {
+        el.setAttribute("data-cover-section", "1");
+        return;
+      }
+      const hasImg = !!el.querySelector("img");
+      const hasPw = !!el.querySelector('input[type="password"]');
+      const hasTable = !!el.querySelector("table");
+      const buttons = Array.from(el.querySelectorAll("button, a"));
+      const hasSingleEnterBtn = buttons.length >= 1 && buttons.length <= 4 && !hasPw && !hasTable;
+
+      if (hasImg && hasSingleEnterBtn && el.innerText.trim().length > 0 && el.innerText.length < 700) {
+        // Avoid tagging outer page wrapper that also holds password inputs
+        if (!el.querySelector('input[type="password"]')) {
+          el.setAttribute("data-cover-section", "1");
+        }
+      }
+
+      if (hasPw) {
+        const card = el.closest(".card, .login-box, .auth-box, form, section") || el;
+        card.setAttribute("data-auth-section", "1");
+      }
+    });
+  }
+
+  function enforceSeparationForAnyLanguage() {
+    tagSectionsIndependentOfLanguage();
+    const isLogin = document.body.classList.contains("ibsa-login-stage");
+
+    if (isLogin) {
+      const stage = document.getElementById("ibsaCoverStage");
+      if (stage && stage.parentElement) stage.remove();
+      document.querySelectorAll('[data-cover-section="1"], .ibsa-cover-box').forEach((c) => {
+        if (!c.closest(".ibsa-login-bundle")) {
+          c.style.display = "none";
+        } else {
+          c.remove();
+        }
+      });
+    } else {
+      const hasCover = !!document.getElementById("ibsaCoverStage");
+      if (hasCover) {
+        document.body.classList.add("ibsa-cover-alone");
+        document.querySelectorAll('[data-auth-section="1"]').forEach((a) => {
+          if (!a.closest("#ibsaCoverStage")) {
+            a.style.display = "none";
+          }
+        });
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      enforceSeparationForAnyLanguage();
+      setTimeout(enforceSeparationForAnyLanguage, 200);
+      setTimeout(enforceSeparationForAnyLanguage, 800);
+    });
+  } else {
+    enforceSeparationForAnyLanguage();
+    setTimeout(enforceSeparationForAnyLanguage, 200);
+    setTimeout(enforceSeparationForAnyLanguage, 800);
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      setTimeout(enforceSeparationForAnyLanguage, 80);
+      setTimeout(enforceSeparationForAnyLanguage, 300);
+      setTimeout(enforceSeparationForAnyLanguage, 750);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
