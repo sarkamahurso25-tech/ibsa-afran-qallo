@@ -6436,31 +6436,24 @@
 </script>
 
 
-<script id="sirnaDaldalaaMultilangScript">
+
+
+
+<script id="forceBrandSirnaDaldalaaScript">
 (function () {
-  if (window.__ibsaSirnaDaldalaaBound) return;
-  window.__ibsaSirnaDaldalaaBound = true;
+  if (window.__ibsaForceBrandBound) return;
+  window.__ibsaForceBrandBound = true;
 
   const LANG_KEY = "ibsa_chosen_lang_only";
 
-  const BRAND_SYSTEM_NAME = {
+  const SYSTEM_BY_LANG = {
     OM: "Sirna Daldalaa",
     AM: "የንግድ ስርዓት",
     SO: "Nidaamka Ganacsiga",
     EN: "Commerce System"
   };
 
-  const SYSTEM_VARIANTS = [
-    "sirna daldalaa",
-    "የንግድ ስርዓት",
-    "nidaamka ganacsiga",
-    "commerce system",
-    "trade system",
-    "sirna qalloo",
-    "qabeenya hub"
-  ];
-
-  function resolveSelectedLang() {
+  function getLangCode() {
     try {
       const sel = document.getElementById("ibsaCoverLangSel");
       const qp = new URLSearchParams(window.location.search).get("lang");
@@ -6476,12 +6469,14 @@
     }
   }
 
-  let busy = false;
-  function applySirnaDaldalaa() {
-    if (busy) return;
-    const lang = resolveSelectedLang();
-    const target = BRAND_SYSTEM_NAME[lang] || BRAND_SYSTEM_NAME.OM;
-    busy = true;
+  let runningBrand = false;
+  function renderNewBrandName() {
+    if (runningBrand) return;
+    const lang = getLangCode();
+    const sysName = SYSTEM_BY_LANG[lang] || SYSTEM_BY_LANG.OM;
+    const fullTitle = "IBSA AFRAN QALLO — " + sysName;
+    runningBrand = true;
+
     try {
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
         acceptNode: function (node) {
@@ -6489,8 +6484,8 @@
           const tag = node.parentElement.tagName;
           if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
           if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
-          const val = (node.nodeValue || "").trim();
-          if (!val || val.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          const t = (node.nodeValue || "").trim();
+          if (!t) return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         }
       });
@@ -6501,56 +6496,63 @@
 
       nodes.forEach((tn) => {
         const raw = tn.nodeValue || "";
-        const low = raw.toLowerCase();
-        for (const variant of SYSTEM_VARIANTS) {
-          if (low.includes(variant)) {
-            const re = new RegExp(variant.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-            const next = raw.replace(re, target);
-            if (next !== raw) {
-              tn.nodeValue = next;
-              break;
-            }
-          }
+        const trim = raw.trim();
+        const up = trim.toUpperCase();
+
+        // Update brand title occurrences (cover / login / top title)
+        if (up === "IBSA AFRAN QALLO") {
+          tn.nodeValue = raw.replace(trim, fullTitle);
+          return;
+        }
+
+        // Replace any previous system name or mixed variant with current language
+        const patterns = [
+          /IBSA AFRAN QALLO\s*[—\-|:]\s*(Sirna Daldalaa|የንግድ ስርዓት|Nidaamka Ganacsiga|Commerce System|Trade System|Sirna Qalloo|Qabeenya Hub)/gi,
+          /(Sirna Daldalaa|የንግድ ስርዓት|Nidaamka Ganacsiga|Commerce System|Trade System|Sirna Qalloo|Qabeenya Hub)/gi
+        ];
+
+        let updated = raw;
+        if (patterns[0].test(updated)) {
+          updated = updated.replace(patterns[0], fullTitle);
+        } else if (patterns[1].test(updated)) {
+          updated = updated.replace(patterns[1], sysName);
+        }
+        if (updated !== raw) {
+          tn.nodeValue = updated;
         }
       });
 
       if (document.title) {
-        for (const variant of SYSTEM_VARIANTS) {
-          if (document.title.toLowerCase().includes(variant)) {
-            const re = new RegExp(variant.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-            document.title = document.title.replace(re, target);
-            break;
-          }
-        }
+        document.title = fullTitle;
       }
     } finally {
-      busy = false;
+      runningBrand = false;
     }
   }
 
   document.addEventListener("change", function (e) {
     if (e.target && e.target.tagName === "SELECT") {
-      setTimeout(applySirnaDaldalaa, 40);
-      setTimeout(applySirnaDaldalaa, 220);
-      setTimeout(applySirnaDaldalaa, 650);
+      setTimeout(renderNewBrandName, 30);
+      setTimeout(renderNewBrandName, 200);
+      setTimeout(renderNewBrandName, 600);
     }
   });
 
   document.addEventListener("click", function () {
-    setTimeout(applySirnaDaldalaa, 80);
-    setTimeout(applySirnaDaldalaa, 350);
+    setTimeout(renderNewBrandName, 70);
+    setTimeout(renderNewBrandName, 320);
   });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
-      applySirnaDaldalaa();
-      setTimeout(applySirnaDaldalaa, 250);
-      setTimeout(applySirnaDaldalaa, 800);
+      renderNewBrandName();
+      setTimeout(renderNewBrandName, 220);
+      setTimeout(renderNewBrandName, 750);
     });
   } else {
-    applySirnaDaldalaa();
-    setTimeout(applySirnaDaldalaa, 250);
-    setTimeout(applySirnaDaldalaa, 800);
+    renderNewBrandName();
+    setTimeout(renderNewBrandName, 220);
+    setTimeout(renderNewBrandName, 750);
   }
 })();
 </script>
