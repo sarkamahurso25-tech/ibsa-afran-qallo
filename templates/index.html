@@ -4157,5 +4157,130 @@
 })();
 </script>
 
+
+<style id="permanentDeleteGuardStyle">
+  .ibsa-perm-hidden {
+    display: none !important;
+  }
+</style>
+<script id="permanentDeleteGuardScript">
+(function () {
+  if (window.__ibsaPermanentDeleteGuardBound) return;
+  window.__ibsaPermanentDeleteGuardBound = true;
+
+  const DEL_IDS_KEY = "ibsa_permanently_deleted_ids_v1";
+  const CHAT_MSGS_KEY = "ibsa_chat_rich_messages_v2";
+
+  function readDeletedSet() {
+    try {
+      const raw = localStorage.getItem(DEL_IDS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function writeDeletedSet(setObj) {
+    try {
+      const arr = Array.from(setObj).slice(-400);
+      localStorage.setItem(DEL_IDS_KEY, JSON.stringify(arr));
+    } catch (e) {}
+  }
+
+  function recordDeleted(idOrSig) {
+    if (!idOrSig) return;
+    const s = readDeletedSet();
+    s.add(String(idOrSig).trim());
+    writeDeletedSet(s);
+  }
+
+  function purgeDeletedFromChatStorage() {
+    const delSet = readDeletedSet();
+    if (!delSet.size) return;
+    try {
+      const raw = localStorage.getItem(CHAT_MSGS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) {
+        const filtered = arr.filter((m) => {
+          const mid = String((m && m.id) || "");
+          const sig = String((m && (m.created_at || "") + "|" + (m.text || "")).trim());
+          return !delSet.has(mid) && (!sig || !delSet.has(sig));
+        });
+        if (filtered.length !== arr.length) {
+          localStorage.setItem(CHAT_MSGS_KEY, JSON.stringify(filtered));
+        }
+      }
+    } catch (e) {}
+  }
+
+  function hideDeletedDomElements() {
+    const delSet = readDeletedSet();
+    if (!delSet.size) return;
+
+    document.querySelectorAll("[data-msg-id], [data-id]").forEach((el) => {
+      const val = String(el.getAttribute("data-msg-id") || el.getAttribute("data-id") || "").trim();
+      if (val && delSet.has(val)) {
+        const bubble = el.closest(".ibsa-uc-item, .ibsa-cr-msg-item, div, li, article, tr") || el;
+        bubble.classList.add("ibsa-perm-hidden");
+        bubble.remove();
+      }
+    });
+
+    document.querySelectorAll("div, li, article, tr").forEach((el) => {
+      if (el.id === "ibsaUnifiedChatCard" || el.closest("#ibsaUnifiedChatCard")) return;
+      const sig = String((el.innerText || "").trim()).slice(0, 240);
+      if (sig && delSet.has(sig)) {
+        el.classList.add("ibsa-perm-hidden");
+        el.remove();
+      }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest("button, a, [role='button']") : null;
+    if (!btn) return;
+    const lbl = ((btn.textContent || btn.value || "")).trim().toLowerCase();
+    if (lbl === "delete" || lbl.startsWith("delete") || lbl === "haqi") {
+      const mid = String(btn.getAttribute("data-id") || "").trim();
+      if (mid) recordDeleted(mid);
+
+      const bubble = btn.closest(".ibsa-uc-item, .ibsa-cr-msg-item, [data-ibsa-chat-actions-ready], li, article, tr") || btn.parentElement;
+      if (bubble) {
+        const sig = String((bubble.innerText || "").trim()).slice(0, 240);
+        if (sig) recordDeleted(sig);
+        bubble.classList.add("ibsa-perm-hidden");
+        bubble.remove();
+      }
+
+      purgeDeletedFromChatStorage();
+      setTimeout(function () {
+        purgeDeletedFromChatStorage();
+        hideDeletedDomElements();
+      }, 60);
+      setTimeout(function () {
+        purgeDeletedFromChatStorage();
+        hideDeletedDomElements();
+      }, 280);
+    }
+  }, true);
+
+  function runGuard() {
+    purgeDeletedFromChatStorage();
+    hideDeletedDomElements();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      runGuard();
+      setTimeout(runGuard, 220);
+    });
+  } else {
+    runGuard();
+    setTimeout(runGuard, 220);
+  }
+})();
+</script>
+
 </body>
 </html>
