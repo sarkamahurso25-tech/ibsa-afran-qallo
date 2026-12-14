@@ -3502,5 +3502,211 @@
 })();
 </script>
 
+
+<script id="fullMultilingualTranslatorScript">
+(function () {
+  const LANG_KEY = "ibsa_chosen_lang_only";
+
+  // Canonical dictionary across OM, AM, SO, EN
+  const DICT = [
+    {
+      EN: "Seensa & Galmee • Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa",
+      OM: "Seensa & Galmee • Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa",
+      AM: "መግቢያ እና ምዝገባ • ካሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ",
+      SO: "Gelitaan & Diiwaangelin • Meesha aad joogto ka dalbo alaabta & Sheekayso"
+    },
+    { EN: "Enter", OM: "Seeni", AM: "ግባ", SO: "Gal" },
+    { EN: "Login & Access (Admin / Seller)", OM: "Seensa fi Hayyama (Bulchaa / Gurguraa)", AM: "መግቢያ እና ፈቃድ (አስተዳዳሪ / ሻጭ)", SO: "Gelitaan & Ogolaansho (Maamule / Iibiye)" },
+    { EN: "Username", OM: "Maqaa Fayyadamaa", AM: "የተጠቃሚ ስም", SO: "Magaca Isticmaalaha" },
+    { EN: "Password", OM: "Jecha Darbii", AM: "የይለፍ ቃል", SO: "Furaha Sirta ah" },
+    { EN: "Login", OM: "Seeni", AM: "ግባ", SO: "Gal" },
+    { EN: "Customer Login (Order & Chat)", OM: "Seensa Maamilaa (Ajaja fi Haasaa)", AM: "የደንበኛ መግቢያ (ትዕዛዝ እና ውይይት)", SO: "Gelitaanka Macaamiisha (Dalab & Sheeko)" },
+    { EN: "Order items from your location & Chat", OM: "Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa", AM: "ካሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ", SO: "Meesha aad joogto ka dalbo alaabta & Sheekayso" },
+    { EN: "Customer", OM: "Maamila", AM: "ደንበኛ", SO: "Macmiil" },
+    { EN: "Phone", OM: "Bilbila", AM: "ስልክ", SO: "Telefoon" },
+    { EN: "Delivery Location", OM: "Iddoo Geessituu", AM: "የማድረሻ ቦታ", SO: "Goobta Gaarsiinta" },
+    { EN: "Location", OM: "Iddoo", AM: "ቦታ", SO: "Goobta" },
+    { EN: "Customer Order & Chat", OM: "Ajaja Maamilaa & Haasaa", AM: "የደንበኛ ትዕዛዝ እና ውይይት", SO: "Dalabka Macmiilka & Sheeko" },
+    { EN: "Button Color", OM: "Halluu Qabduu", AM: "የቁልፍ ቀለም", SO: "Midabka Badhanka" },
+    { EN: "Text Color", OM: "Halluu Barreeffamaa", AM: "የጽሑፍ ቀለም", SO: "Midabka Qoraalka" },
+    { EN: "Save", OM: "Olkaa'i", AM: "አስቀምጥ", SO: "Kaydi" },
+    { EN: "Dashboard", OM: "Gabatee Waliigalaa", AM: "ዳሽቦርድ", SO: "Shabakadda Guud" },
+    { EN: "Items", OM: "Meeshaalee", AM: "እቃዎች", SO: "Alaabta" },
+    { EN: "Stock (Quantity)", OM: "Kuusaa (Baay'ina)", AM: "ክምችት (ብዛት)", SO: "Kaydka (Tirada)" },
+    { EN: "Stock", OM: "Kuusaa", AM: "ክምችት", SO: "Kaydka" },
+    { EN: "Sales", OM: "Gurgurtaa", AM: "ሽያጭ", SO: "Iibka" },
+    { EN: "Loans & Repay", OM: "Liqii fi Kaffaltii", AM: "ብድር እና ክፍያ", SO: "Deynta & Bixinta" },
+    { EN: "Reports", OM: "Gabaasa", AM: "ሪፖርቶች", SO: "Warbixinno" },
+    { EN: "Customer Order", OM: "Ajaja Maamilaa", AM: "የደንበኛ ትዕዛዝ", SO: "Dalabka Macmiilka" },
+    { EN: "Chat", OM: "Haasaa", AM: "ውይይት", SO: "Sheeko" },
+    { EN: "Admin", OM: "Bulchiinsa", AM: "አስተዳዳሪ", SO: "Maamulka" },
+    { EN: "Backup/Restore", OM: "Kuusaa Eeguu/Deebisuu", AM: "ምትኬ/መልስ", SO: "Kaydin/Soo Celin" },
+    { EN: "Total Value", OM: "Gatii Waliigalaa", AM: "ጠቅላላ ዋጋ", SO: "Qiimaha Guud" },
+    { EN: "Total Profit", OM: "Bu'aa Waliigalaa", AM: "ጠቅላላ ትርፍ", SO: "Faa'iidada Guud" },
+    { EN: "Notification", OM: "Beeksisa", AM: "ማሳወቂያ", SO: "Ogeysiis" },
+    { EN: "Mark All Read", OM: "Hunda Dubbifame Godhi", AM: "ሁሉንም እንደተነበበ ምልክት አድርግ", SO: "Dhammaan U Calaamadee Akhriyay" },
+    { EN: "Time", OM: "Yeroo", AM: "ሰዓት", SO: "Waqti" },
+    { EN: "Subject", OM: "Mata-duree", AM: "ርዕስ", SO: "Mawduuc" },
+    { EN: "Details", OM: "Bal'ina", AM: "ዝርዝር", SO: "Faahfaahin" },
+    { EN: "Delete Selected", OM: "Haqi Filatamaa", AM: "የተመረጠውን ሰርዝ", SO: "Tirtir Kuwa La Doortay" },
+    { EN: "Clear All", OM: "Hunda Qulqulleessi", AM: "ሁሉንም አጽዳ", SO: "Nadiifi Dhammaan" },
+    { EN: "Clear Numbers", OM: "Clear Lakkoofsota", AM: "ቁጥሮችን አጽዳ", SO: "Nadiifi Tirooyinka" },
+    { EN: "Selected:", OM: "Filatame:", AM: "የተመረጠ:", SO: "La doortay:" },
+    { EN: "Add Item", OM: "Meeshaa Dabali", AM: "እቃ ጨምር", SO: "Ku Dar Alaab" },
+    { EN: "Item Name", OM: "Maqaa Meeshaa", AM: "የእቃ ስም", SO: "Magaca Alaabta" },
+    { EN: "Quantity", OM: "Baay'ina", AM: "ብዛት", SO: "Tirada" },
+    { EN: "Price", OM: "Gatii", AM: "ዋጋ", SO: "Qiimo" },
+    { EN: "Delete", OM: "Haqi", AM: "ሰርዝ", SO: "Tirtir" },
+    { EN: "Logout", OM: "Ba'i", AM: "ውጣ", SO: "Ka Bax" }
+  ];
+
+  // Build reverse lookup map from any known variant to canonical entry
+  const LOOKUP = new Map();
+  DICT.forEach((entry) => {
+    ["EN", "OM", "AM", "SO"].forEach((code) => {
+      const k = (entry[code] || "").trim().toLowerCase();
+      if (k) LOOKUP.set(k, entry);
+    });
+  });
+
+  function normalizeLangCode(raw) {
+    const v = (raw || "").trim().toUpperCase();
+    if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+    if (v.startsWith("AM") || v.includes("አማ") || v.includes("AMH")) return "AM";
+    if (v.startsWith("SO") || v.includes("SOOM") || v.includes("SOM")) return "SO";
+    if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+    return "";
+  }
+
+  function getActiveLang() {
+    try {
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      if (qp) {
+        const c = normalizeLangCode(qp);
+        if (c) {
+          localStorage.setItem(LANG_KEY, c);
+          return c;
+        }
+      }
+      const saved = localStorage.getItem(LANG_KEY);
+      return normalizeLangCode(saved);
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function translateString(str, targetCode) {
+    if (!str || !targetCode) return str;
+    const trimmed = str.trim();
+    if (!trimmed || trimmed.toUpperCase() === "IBSA AFRAN QALLO") return str;
+
+    // Exact match
+    const direct = LOOKUP.get(trimmed.toLowerCase());
+    if (direct && direct[targetCode]) {
+      return str.replace(trimmed, direct[targetCode]);
+    }
+
+    // Prefix / pattern match (e.g. "Dashboard (0)" -> "Gabatee Waliigalaa (0)", "Filatame: 2" -> "የተመረጠ: 2")
+    for (const [keyLower, entry] of LOOKUP.entries()) {
+      const repl = entry[targetCode];
+      if (!repl) continue;
+      if (trimmed.toLowerCase().startsWith(keyLower + " ") || trimmed.toLowerCase().startsWith(keyLower + ":") || trimmed.toLowerCase().startsWith(keyLower + "(")) {
+        const rest = trimmed.slice(keyLower.length);
+        return str.replace(trimmed, repl + rest);
+      }
+      if (trimmed.endsWith(" ->") && trimmed.slice(0, -3).trim().toLowerCase() === keyLower) {
+        return str.replace(trimmed, repl + " ->");
+      }
+    }
+    return str;
+  }
+
+  let isTranslating = false;
+
+  function translateEntireDocument(langCode) {
+    if (!langCode || isTranslating) return;
+    isTranslating = true;
+    try {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: function (node) {
+          if (!node || !node.parentElement) return NodeFilter.FILTER_REJECT;
+          const tag = node.parentElement.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") return NodeFilter.FILTER_REJECT;
+          if (node.parentElement.closest("#ibsaCoverControls")) return NodeFilter.FILTER_REJECT;
+          const t = (node.nodeValue || "").trim();
+          if (!t || t.toUpperCase() === "IBSA AFRAN QALLO") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const nodes = [];
+      let cur;
+      while ((cur = walker.nextNode())) {
+        nodes.push(cur);
+      }
+
+      nodes.forEach((txtNode) => {
+        const nextVal = translateString(txtNode.nodeValue, langCode);
+        if (nextVal !== txtNode.nodeValue) {
+          txtNode.nodeValue = nextVal;
+        }
+      });
+
+      // Also translate input placeholders & button values
+      document.querySelectorAll("input[placeholder], textarea[placeholder]").forEach((inp) => {
+        const ph = inp.getAttribute("placeholder") || "";
+        const nextPh = translateString(ph, langCode);
+        if (nextPh !== ph) inp.setAttribute("placeholder", nextPh);
+      });
+
+      document.querySelectorAll('input[type="submit"], input[type="button"]').forEach((btn) => {
+        const v = btn.value || "";
+        const nextV = translateString(v, langCode);
+        if (nextV !== v) btn.value = nextV;
+      });
+    } finally {
+      isTranslating = false;
+    }
+  }
+
+  function runIfChosen() {
+    const code = getActiveLang();
+    if (code) {
+      translateEntireDocument(code);
+    }
+  }
+
+  document.addEventListener("change", function (e) {
+    if (e.target && e.target.tagName === "SELECT") {
+      const code = normalizeLangCode(e.target.value);
+      if (code) {
+        try {
+          localStorage.setItem(LANG_KEY, code);
+        } catch (err) {}
+        setTimeout(() => translateEntireDocument(code), 30);
+        setTimeout(() => translateEntireDocument(code), 250);
+      }
+    }
+  });
+
+  document.addEventListener("click", function () {
+    setTimeout(runIfChosen, 80);
+    setTimeout(runIfChosen, 450);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      runIfChosen();
+      setTimeout(runIfChosen, 250);
+      setTimeout(runIfChosen, 900);
+    });
+  } else {
+    runIfChosen();
+    setTimeout(runIfChosen, 250);
+    setTimeout(runIfChosen, 900);
+  }
+})();
+</script>
+
 </body>
 </html>
