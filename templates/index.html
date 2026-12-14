@@ -4741,5 +4741,172 @@
 })();
 </script>
 
+
+<style id="ibsaNewItemPhotoPreviewStyle">
+  #ibsaNewItemLivePreviewBox {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 10px 0;
+    padding: 8px;
+    border-radius: 10px;
+    background: #fffdf7;
+    border: 1px solid #e2c06d;
+  }
+  .ibsa-item-thumb-card {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px solid #cbd5e0;
+  }
+  .ibsa-item-thumb-card img {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+</style>
+<script id="ibsaNewItemPhotoPreviewScript">
+(function () {
+  if (window.__ibsaNewItemPhotoPreviewBound) return;
+  window.__ibsaNewItemPhotoPreviewBound = true;
+
+  const MEDIA_STORE_KEY = "ibsa_item_photos_map_v1";
+
+  function loadMediaMap() {
+    try {
+      const raw = localStorage.getItem(MEDIA_STORE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveMediaMap(mapObj) {
+    try {
+      localStorage.setItem(MEDIA_STORE_KEY, JSON.stringify(mapObj));
+    } catch (e) {}
+  }
+
+  function ensurePreviewBoxNearInput(inputEl) {
+    if (!inputEl) return null;
+    let box = document.getElementById("ibsaNewItemLivePreviewBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "ibsaNewItemLivePreviewBox";
+      const anchor = inputEl.parentElement || inputEl;
+      anchor.insertAdjacentElement("afterend", box);
+    }
+    return box;
+  }
+
+  function renderThumb(dataUrl, labelText, inputEl) {
+    const box = ensurePreviewBoxNearInput(inputEl);
+    if (!box) return;
+
+    const card = document.createElement("div");
+    card.className = "ibsa-item-thumb-card";
+
+    const img = document.createElement("img");
+    img.src = dataUrl;
+    img.alt = labelText || "Item Photo";
+
+    const caption = document.createElement("span");
+    caption.style.fontSize = "11px";
+    caption.style.fontWeight = "700";
+    caption.style.color = "#1b365d";
+    caption.textContent = labelText || "Suuraa Meeshaa";
+
+    const act = document.createElement("div");
+    act.className = "ibsa-act-group";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "ibsa-act-btn ibsa-act-edit";
+    editBtn.textContent = "Edit";
+    editBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const rep = document.createElement("input");
+      rep.type = "file";
+      rep.accept = "image/*";
+      rep.addEventListener("change", function () {
+        const f = rep.files && rep.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = function (e2) {
+          if (e2.target && e2.target.result) {
+            img.src = e2.target.result;
+          }
+        };
+        r.readAsDataURL(f);
+      });
+      rep.click();
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "ibsa-act-btn ibsa-act-del";
+    delBtn.textContent = "Delete";
+    delBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      card.remove();
+    });
+
+    act.appendChild(editBtn);
+    act.appendChild(delBtn);
+    card.appendChild(img);
+    card.appendChild(caption);
+    card.appendChild(act);
+    box.appendChild(card);
+
+    // Also unhide any nearby preview containers/images if hidden by CSS
+    const formOrSec = inputEl.closest("form, section, .card, div") || document.body;
+    formOrSec.querySelectorAll("img").forEach((im) => {
+      im.style.display = "block";
+      im.style.visibility = "visible";
+      im.style.opacity = "1";
+    });
+  }
+
+  document.addEventListener("change", function (e) {
+    const inp = e.target;
+    if (!inp || inp.tagName !== "INPUT" || inp.type !== "file") return;
+    const files = Array.from(inp.files || []);
+    if (!files.length) return;
+
+    files.forEach((file) => {
+      if (!file.type || !file.type.startsWith("image/")) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const resultUrl = ev.target && ev.target.result ? String(ev.target.result) : "";
+        if (!resultUrl) return;
+        renderThumb(resultUrl, file.name || "Suuraa", inp);
+
+        const form = inp.closest("form, section, .card, div");
+        const nameInp = form ? form.querySelector('input[type="text"], input:not([type="file"]):not([type="number"])') : null;
+        const itemName = (nameInp && nameInp.value ? nameInp.value : file.name || "").trim();
+        if (itemName) {
+          const m = loadMediaMap();
+          m[itemName.toLowerCase()] = resultUrl;
+          saveMediaMap(m);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }, true);
+})();
+</script>
+
 </body>
 </html>
