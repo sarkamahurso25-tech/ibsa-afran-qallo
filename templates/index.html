@@ -866,7 +866,7 @@
             <div style="font-size:18px;font-weight:900;color:#fef08a;">{{ db['config']['org_name'] }}</div>
             <div style="font-size:12px;color:#fef9c3;">{{ t.login_hdr }} &bull; {{ t.cust_sub }}</div>
           </div>
-          <span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.9);color:#1c1917;">IBSA AFRAN QALLO</span>
+          <span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.9);color:#1c1917;"></span>
         </div>
       </div>
 
@@ -5691,6 +5691,224 @@
   } else {
     initAll();
     setTimeout(initAll, 250);
+  }
+})();
+</script>
+
+
+<style id="ibsaCleanReportStyle">
+  #ibsaFreshReportConsole {
+    margin: 14px 0;
+    padding: 14px;
+    border-radius: 12px;
+    background: #fffdf7;
+    border: 2px solid #d69e2e;
+    color: #1b365d;
+  }
+  .ibsa-rep-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ibsa-rep-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    color: #1b365d;
+  }
+  .ibsa-rep-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .ibsa-rep-kpi {
+    background: #ffffff;
+    border: 1.5px solid #e2c06d;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .ibsa-rep-kpi-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: #4a5568;
+    margin-bottom: 6px;
+  }
+  .ibsa-rep-kpi-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #1b365d;
+  }
+  .ibsa-rep-table-wrap {
+    overflow-x: auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+  }
+  .ibsa-rep-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .ibsa-rep-table th,
+  .ibsa-rep-table td {
+    border-bottom: 1px solid #edf2f7;
+    padding: 8px;
+    text-align: left;
+  }
+  .ibsa-rep-table th {
+    background: #edf2f7;
+    color: #1b365d;
+    font-weight: 700;
+  }
+  .ibsa-rep-date-link {
+    color: #1b365d;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+</style>
+<script id="ibsaCleanReportScript">
+(function () {
+  if (window.__ibsaCleanReportBound) return;
+  window.__ibsaCleanReportBound = true;
+
+  function purgeBrandEverywhere() {
+    if (!document.body) return;
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    let n;
+    while ((n = walker.nextNode())) {
+      const p = n.parentElement;
+      if (!p || p.tagName === "SCRIPT" || p.tagName === "STYLE") continue;
+      const v = n.nodeValue || "";
+      if (/ibsa\s+afran\s+qallo/i.test(v)) {
+        n.nodeValue = v.replace(/IBSA\s+AFRAN\s+QALLO\s*[•\-—–]?\s*/gi, "").replace(/IBSA\s+AFRAN\s+QALLO/gi, "");
+      }
+    }
+  }
+
+  function isReportScreen() {
+    const p = (window.location.pathname || "").toLowerCase();
+    const qs = (window.location.search || "").toLowerCase();
+    const txt = (document.body && document.body.innerText ? document.body.innerText : "").toLowerCase();
+    return p.includes("report") || p.includes("gabaasa") || qs.includes("report") || txt.includes("ሪፖርት") || txt.includes("gabaasa");
+  }
+
+  function sanitizeMoneyCardText(rawVal) {
+    const cleaned = String(rawVal || "").replace(/[^\d.-]/g, "");
+    const num = parseFloat(cleaned);
+    if (!Number.isFinite(num)) return "0.0 ETB";
+    // Guard against accidental phone numbers like 251900000000
+    if (Math.abs(num) >= 100000000000) return "0.0 ETB";
+    return num.toFixed(1) + " ETB";
+  }
+
+  function buildFreshReportView() {
+    if (!isReportScreen()) return;
+    if (document.getElementById("ibsaFreshReportConsole")) return;
+
+    const host = document.querySelector("main, .container, .report-container, .dashboard-wrap") || document.body;
+    const panel = document.createElement("div");
+    panel.id = "ibsaFreshReportConsole";
+    panel.innerHTML = `
+      <div class="ibsa-rep-top">
+        <h3 class="ibsa-rep-title">Report / Gabaasa</h3>
+        <span id="ibsaActiveReportDayBadge" style="font-size:12px; font-weight:700;"></span>
+      </div>
+      <div class="ibsa-rep-kpi-grid">
+        <div class="ibsa-rep-kpi">
+          <div class="ibsa-rep-kpi-lbl">Total Sales / Gurgurtaa</div>
+          <div class="ibsa-rep-kpi-val" id="ibsaRepTotalSales">0.0 ETB</div>
+        </div>
+        <div class="ibsa-rep-kpi">
+          <div class="ibsa-rep-kpi-lbl">Net Profit / Bu'aa</div>
+          <div class="ibsa-rep-kpi-val" id="ibsaRepNetProfit">0.0 ETB</div>
+        </div>
+        <div class="ibsa-rep-kpi">
+          <div class="ibsa-rep-kpi-lbl">Credit / Liqii</div>
+          <div class="ibsa-rep-kpi-val" id="ibsaRepCredit">0.0 ETB</div>
+        </div>
+        <div class="ibsa-rep-kpi">
+          <div class="ibsa-rep-kpi-lbl">Repaid / Deebii</div>
+          <div class="ibsa-rep-kpi-val" id="ibsaRepRepaid">0.0 ETB</div>
+        </div>
+      </div>
+      <div class="ibsa-rep-table-wrap">
+        <table class="ibsa-rep-table" id="ibsaFreshReportTable">
+          <thead>
+            <tr>
+              <th>Date / Guyyaa</th>
+              <th>Staff / Seller</th>
+              <th>Item / Meeshaa</th>
+              <th>Sales (ETB)</th>
+              <th>Profit (ETB)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="ibsaFreshReportTbody"></tbody>
+        </table>
+      </div>
+    `;
+    host.appendChild(panel);
+
+    // Populate clean KPIs from existing visible metric cards if valid
+    document.querySelectorAll(".card, .kpi-card, .metric-card, div").forEach((el) => {
+      if (el.closest("#ibsaFreshReportConsole")) return;
+      const t = (el.innerText || "").trim();
+      if (!t || t.length > 140) return;
+      if (t.includes("የተጣራ ትርፍ") || t.toLowerCase().includes("net profit")) {
+        const m = t.match(/[\d,]+(?:\.\d+)?/);
+        if (m) document.getElementById("ibsaRepNetProfit").textContent = sanitizeMoneyCardText(m[0]);
+      } else if (t.includes("ጠቅላላ ሽያጭ") && !t.includes("ማጠቃለያ")) {
+        const m = t.match(/[\d,]+(?:\.\d+)?/);
+        if (m) document.getElementById("ibsaRepTotalSales").textContent = sanitizeMoneyCardText(m[0]);
+      } else if (t.includes("ቀሪ ብድር")) {
+        const m = t.match(/[\d,]+(?:\.\d+)?/);
+        if (m) document.getElementById("ibsaRepCredit").textContent = sanitizeMoneyCardText(m[0]);
+      } else if (t.includes("የተመለሰ ብድር")) {
+        const m = t.match(/[\d,]+(?:\.\d+)?/);
+        if (m) document.getElementById("ibsaRepRepaid").textContent = sanitizeMoneyCardText(m[0]);
+      }
+    });
+
+    // Make dates inside report rows filter by day instead of navigating to dashboard
+    document.querySelectorAll("td, span, a, button").forEach((cell) => {
+      if (cell.closest("#ibsaFreshReportConsole")) return;
+      const txt = (cell.textContent || "").trim();
+      const dm = txt.match(/^\d{4}-\d{2}-\d{2}/);
+      if (dm && txt.length <= 25) {
+        cell.classList.add("ibsa-rep-date-link");
+        cell.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          ev.stopImmediatePropagation();
+          const day = dm[0];
+          const badge = document.getElementById("ibsaActiveReportDayBadge");
+          if (badge) badge.textContent = "Guyyaa: " + day;
+          document.querySelectorAll("tbody tr").forEach((tr) => {
+            if (tr.closest("#ibsaFreshReportConsole")) return;
+            tr.style.display = (tr.innerText || "").includes(day) ? "" : "none";
+          });
+        }, true);
+      }
+    });
+  }
+
+  function runCleanReport() {
+    purgeBrandEverywhere();
+    buildFreshReportView();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      runCleanReport();
+      setTimeout(runCleanReport, 250);
+    });
+  } else {
+    runCleanReport();
+    setTimeout(runCleanReport, 250);
   }
 })();
 </script>

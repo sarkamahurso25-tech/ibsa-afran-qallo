@@ -158,7 +158,7 @@ DEFAULT_DB = {
         }
     ],
     "config": {
-        "org_name": "IBSA AFRAN QALLO",
+        "org_name": "System",
         "cover_url": "",
         "admin_title": "Bulchaa / Manager",
         "currency": "ETB",
@@ -1199,7 +1199,7 @@ def reports_excel():
     ])
     for s in filtered:
         writer.writerow([
-            db["config"].get("org_name", "IBSA AFRAN QALLO"),
+            db["config"].get("org_name", "System"),
             period.upper(),
             s.get("seller", ""),
             s.get("location", ""),
@@ -1290,7 +1290,7 @@ def admin():
             else:
                 err = "Username fi Password duwwaa ta'uu hin danda'an."
         elif action == "update_config":
-            db["config"]["org_name"] = (request.form.get("org_name") or "IBSA AFRAN QALLO").strip()
+            db["config"]["org_name"] = (request.form.get("org_name") or "System").strip()
         if "cover_url" in request.form:
             db["config"]["cover_url"] = (request.form.get("cover_url") or "").strip()
             db["config"]["admin_title"] = (request.form.get("admin_title") or "Bulchaa / Manager").strip()
