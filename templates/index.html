@@ -2813,5 +2813,147 @@
 })();
 </script>
 
+
+<style id="loginAndCustomerRestoredStyle">
+  body.in-separate-login-view .restored-auth-bundle {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 16px !important;
+    width: 100% !important;
+    max-width: 480px !important;
+    margin: 18px auto !important;
+    padding: 0 12px 28px 12px !important;
+    box-sizing: border-box !important;
+    animation: restoredAuthEnter 0.35s ease both !important;
+  }
+  body.in-separate-login-view .restored-auth-bundle > * {
+    display: block !important;
+    visibility: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  @keyframes restoredAuthEnter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>
+<script id="loginAndCustomerRestoredScript">
+(function () {
+  function findAuthCards() {
+    const cards = [];
+    const all = Array.from(document.querySelectorAll("form, .card, section, div"));
+    for (const el of all) {
+      if (el.id === "coverOnlyStage" || el.classList.contains("restored-auth-bundle")) continue;
+      const txt = (el.innerText || "").toLowerCase();
+      const hasPw = !!el.querySelector('input[type="password"]');
+      const isCustomerBox =
+        txt.includes("customer") &&
+        (txt.includes("phone") || txt.includes("location") || txt.includes("order") || txt.includes("chat"));
+
+      if ((hasPw || isCustomerBox) && el.innerText.trim().length > 10 && el.innerText.length < 1800) {
+        // Avoid adding a parent container if it already wraps two matching cards
+        const nestedMatch = cards.filter((c) => el.contains(c));
+        if (nestedMatch.length > 0) continue;
+        const alreadyInside = cards.some((c) => c.contains(el));
+        if (!alreadyInside) {
+          cards.push(el);
+        }
+      }
+    }
+    return cards;
+  }
+
+  function restoreLoginAndCustomerTogether() {
+    const stage = document.getElementById("coverOnlyStage");
+    if (stage && stage.parentElement) {
+      stage.remove();
+    }
+    document.body.classList.remove("cover-only-active");
+    document.body.classList.add("in-separate-login-view");
+
+    // Reset display on body children first
+    Array.from(document.body.children).forEach((ch) => {
+      if (ch.tagName !== "SCRIPT" && ch.tagName !== "STYLE") {
+        ch.style.display = "";
+      }
+    });
+
+    const cards = findAuthCards();
+    if (cards.length === 0) return;
+
+    let bundle = document.querySelector(".restored-auth-bundle");
+    if (!bundle) {
+      bundle = document.createElement("div");
+      bundle.className = "restored-auth-bundle";
+      document.body.prepend(bundle);
+    }
+
+    cards.forEach((card) => {
+      // Ensure card and all its children are visible
+      let cur = card;
+      while (cur && cur !== document.body) {
+        if (cur.style && cur.style.display === "none") {
+          cur.style.display = "";
+        }
+        cur = cur.parentElement;
+      }
+      card.querySelectorAll("*").forEach((desc) => {
+        if (desc.style && desc.style.display === "none") {
+          desc.style.display = "";
+        }
+      });
+      bundle.appendChild(card);
+    });
+
+    // Hide unrelated sections outside the auth bundle
+    Array.from(document.body.children).forEach((ch) => {
+      if (ch !== bundle && ch.tagName !== "SCRIPT" && ch.tagName !== "STYLE") {
+        ch.style.display = "none";
+      }
+    });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // Listen for transition after cover (15s or Seeni click) and ensure both Login & Customer appear
+  function hookAuthBundleAfterCover() {
+    const stage = document.getElementById("coverOnlyStage");
+    if (!stage) return;
+
+    stage.querySelectorAll("button, a").forEach((btn) => {
+      if (btn.id === "coverThemeToggleBtn") return;
+      const t = (btn.textContent || "").trim().toLowerCase();
+      if (t.includes("seeni") || t.includes("enter") || t.includes("login") || t.includes("open")) {
+        btn.addEventListener("click", function () {
+          setTimeout(restoreLoginAndCustomerTogether, 360);
+        });
+      }
+    });
+
+    setTimeout(function () {
+      if (document.getElementById("coverOnlyStage")) {
+        restoreLoginAndCustomerTogether();
+      }
+    }, 15450);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      setTimeout(hookAuthBundleAfterCover, 160);
+    });
+  } else {
+    setTimeout(hookAuthBundleAfterCover, 160);
+  }
+})();
+</script>
+
 </body>
 </html>
