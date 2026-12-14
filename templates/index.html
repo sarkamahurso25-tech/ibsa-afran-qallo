@@ -2781,5 +2781,117 @@
 })();
 </script>
 
+
+<style id="separateCoverLoginStyle">
+  body.in-separate-login-view .standalone-login-screen {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    padding: 18px !important;
+    box-sizing: border-box !important;
+    animation: separateLoginEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+  }
+  body.in-separate-login-view .standalone-login-screen > * {
+    width: 100% !important;
+    max-width: 440px !important;
+  }
+  @keyframes separateLoginEnter {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+</style>
+<script id="separateCoverLoginScript">
+(function () {
+  function locateLoginContainer() {
+    const pw = document.querySelector('input[type="password"]');
+    if (!pw) return null;
+    return pw.closest("form, .card, .login-box, .auth-box, section, div") || pw.parentElement;
+  }
+
+  function showLoginScreenSeparately() {
+    const stage = document.getElementById("coverOnlyStage");
+    if (stage && stage.parentElement) {
+      stage.remove();
+    }
+    document.body.classList.remove("cover-only-active");
+    document.body.classList.add("in-separate-login-view");
+
+    const loginBox = locateLoginContainer();
+    if (!loginBox) return;
+
+    // Hide siblings of loginBox so login appears as its own separate view
+    let cur = loginBox;
+    while (cur && cur !== document.body) {
+      const parent = cur.parentElement;
+      if (parent) {
+        Array.from(parent.children).forEach((sib) => {
+          if (sib !== cur && sib.tagName !== "SCRIPT" && sib.tagName !== "STYLE") {
+            sib.dataset.prevDisplay = sib.style.display || "";
+            sib.style.display = "none";
+          }
+        });
+      }
+      cur.style.display = "";
+      cur = parent;
+    }
+
+    loginBox.classList.add("standalone-login-screen");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    const firstInput = loginBox.querySelector('input[type="text"], input[type="email"], input[type="password"]');
+    if (firstInput) {
+      setTimeout(() => firstInput.focus({ preventScroll: true }), 250);
+    }
+  }
+
+  // Hook into cover transition / Seeni buttons so they enter separate login view cleanly
+  function bindCoverToSeparateLogin() {
+    const stage = document.getElementById("coverOnlyStage");
+    if (!stage) return;
+
+    // Ensure login is hidden while cover-only is active
+    const loginBox = locateLoginContainer();
+    if (loginBox && document.body.classList.contains("cover-only-active")) {
+      loginBox.style.display = "none";
+    }
+
+    stage.querySelectorAll("button, a").forEach((btn) => {
+      if (btn.id === "coverThemeToggleBtn") return;
+      const lbl = (btn.textContent || "").trim().toLowerCase();
+      if (lbl.includes("seeni") || lbl.includes("enter") || lbl.includes("login") || lbl.includes("open")) {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          setTimeout(showLoginScreenSeparately, 350);
+        });
+      }
+    });
+
+    // After 15s cover timer finishes, switch cleanly to separate login screen
+    setTimeout(function () {
+      if (document.getElementById("coverOnlyStage")) {
+        showLoginScreenSeparately();
+      }
+    }, 15700);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      setTimeout(bindCoverToSeparateLogin, 180);
+    });
+  } else {
+    setTimeout(bindCoverToSeparateLogin, 180);
+  }
+})();
+</script>
+
 </body>
 </html>
