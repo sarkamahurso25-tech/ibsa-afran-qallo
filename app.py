@@ -1,0 +1,1279 @@
+import os
+import io
+import csv
+import json
+import uuid
+from datetime import datetime
+from functools import wraps
+from flask import (
+    Flask, render_template, request, redirect, url_for,
+    session, Response, send_from_directory, jsonify
+)
+
+app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "ibsa-afran-qallo-pro-2026")
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_DIR = os.path.join(BASE_DIR, "data")
+PHOTO_DIR = os.path.join(DATA_DIR, "staff_photos")
+CHAT_DIR = os.path.join(DATA_DIR, "chat_media")
+os.makedirs(DATA_DIR, exist_ok=True)
+os.makedirs(PHOTO_DIR, exist_ok=True)
+os.makedirs(CHAT_DIR, exist_ok=True)
+DB_FILE = os.path.join(DATA_DIR, "ibsa_afran_qallo_db.json")
+
+DEFAULT_DB = {
+    "auth": {
+        "username": "admin",
+        "password": "123",
+    },
+    "users": [
+        {
+            "id": 1,
+            "username": "admin",
+            "password": "123",
+            "full_name": "Bulchaa / Manager",
+            "phone": "",
+            "photo": "",
+            "role": "admin",
+            "location": "Waajjira Gidduu",
+            "active": True,
+        },
+        {
+            "id": 2,
+            "username": "seller1",
+            "password": "123",
+            "full_name": "Hojjetaa Gurgurtaa 1",
+            "phone": "+251900000000",
+            "photo": "",
+            "role": "seller",
+            "location": "Garaa / Damee 1",
+            "active": True,
+        },
+    ],
+    "customers": [
+        {
+            "id": 1,
+            "name": "Maamila Waliigalaa",
+            "phone": "+251911000000",
+            "location": "Dire Dawa",
+            "pin": "1111",
+        }
+    ],
+    "config": {
+        "org_name": "IBSA AFRAN QALLO",
+        "cover_url": "",
+        "admin_title": "Bulchaa / Manager",
+        "currency": "ETB",
+        "low_stock_threshold": 10.0,
+        "btn_color": "#d97706",
+        "text_color": "",
+    },
+    "items": [
+        {
+            "id": 1,
+            "code": "IAQ-001",
+            "name": "Siminto (Dangote)",
+            "category": "Meeshaa Ijaarsaa",
+            "unit": "Keesa",
+            "buy_price": 1550.0,
+            "sell_price": 1700.0,
+            "qty": 180.0,
+        },
+        {
+            "id": 2,
+            "code": "IAQ-002",
+            "name": "Sibiila / Rebar 12mm",
+            "category": "Meeshaa Ijaarsaa",
+            "unit": "Bar",
+            "buy_price": 820.0,
+            "sell_price": 910.0,
+            "qty": 8.0,
+        },
+        {
+            "id": 3,
+            "code": "IAQ-003",
+            "name": "Biriqii / Hollow Block",
+            "category": "Meeshaa Ijaarsaa",
+            "unit": "Pcs",
+            "buy_price": 35.0,
+            "sell_price": 45.0,
+            "qty": 650.0,
+        },
+    ],
+    "stock_history": [
+        {
+            "id": 1,
+            "code": "IAQ-001",
+            "item_name": "Siminto (Dangote)",
+            "type": "INITIAL",
+            "change_qty": 180.0,
+            "after_qty": 180.0,
+            "note": "Galmee jalqabaa",
+            "timestamp": "2026-12-14 08:00:00",
+        }
+    ],
+    "sales": [
+        {
+            "id": 1,
+            "code": "IAQ-001",
+            "item_name": "Siminto (Dangote)",
+            "customer": "Maamila Waliigalaa",
+            "seller": "seller1",
+            "location": "Garaa / Damee 1",
+            "qty": 10.0,
+            "unit": "Keesa",
+            "unit_price": 1700.0,
+            "buy_price": 1550.0,
+            "total": 17000.0,
+            "profit": 1500.0,
+            "timestamp": "2026-12-14 09:15:00",
+        }
+    ],
+    "orders": [],
+    "credits": [
+        {
+            "id": 1,
+            "credit_type": "CASH",
+            "party_name": "Maamila Waliigalaa",
+            "phone": "+251911000000",
+            "item_name": "",
+            "qty": 0.0,
+            "unit": "",
+            "principal_amount": 5000.0,
+            "paid_amount": 1500.0,
+            "remaining_amount": 3500.0,
+            "status": "PARTIAL",
+            "note": "Liqii birrii jalqabaa",
+            "created_by": "admin",
+            "timestamp": "2026-12-14 10:00:00",
+            "repayments": [
+                {
+                    "amount": 1500.0,
+                    "qty_returned": 0.0,
+                    "note": "Kaffaltii jalqabaa",
+                    "recorded_by": "admin",
+                    "timestamp": "2026-12-14 11:30:00",
+                }
+            ],
+        }
+    ],
+    "chat_messages": [
+        {
+            "id": 1,
+            "sender": "admin",
+            "sender_role": "admin",
+            "text": "Baga nagaan dhuftan! Gurgurtaa, ajaja maamilaa, fi liqii asirratti wal-qunnamuu dandeessu.",
+            "media_file": "",
+            "media_type": "text",
+            "media_name": "",
+            "timestamp": "2026-12-14 12:00:00",
+        }
+    ],
+    "notifications": [
+        {
+            "id": 1,
+            "kind": "SALE",
+            "title": "Gurgurtaa Jalqabaa",
+            "detail": "seller1 (Garaa / Damee 1) -> Siminto (Dangote) x10.0 = 17000.0 ETB (Bu'aa: 1500.0 ETB)",
+            "read": False,
+            "timestamp": "2026-12-14 09:15:00",
+        }
+    ],
+    "gps_logs": [],
+}
+
+def get_lang() -> str:
+    q_lang = request.args.get("lang")
+    if q_lang:
+        lang = q_lang.strip().upper()
+        if lang in {"OM", "AM", "SO", "EN"}:
+            session["lang"] = lang
+            return lang
+    s_lang = (session.get("lang") or "OM").strip().upper()
+    if s_lang not in {"OM", "AM", "SO", "EN"}:
+        s_lang = "OM"
+    session["lang"] = s_lang
+    return s_lang
+
+def deep_default():
+    return json.loads(json.dumps(DEFAULT_DB))
+
+def safe_float(val, default=0.0):
+    try:
+        if val is None or str(val).strip() == "":
+            return float(default)
+        return float(val)
+    except Exception:
+        return float(default)
+
+def earth_url(lat, lon):
+    return f"https://earth.google.com/web/@{lat},{lon},300a,35y,0h,0t,0r"
+
+def load_db():
+    base = deep_default()
+    if not os.path.exists(DB_FILE):
+        save_db(base)
+        return base
+    try:
+        with open(DB_FILE, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        if not isinstance(d, dict):
+            return base
+        for k, v in base.items():
+            if k not in d or d[k] is None:
+                d[k] = v
+        if not isinstance(d.get("config"), dict):
+            d["config"] = base["config"]
+        for k, v in base["config"].items():
+            if k not in d["config"]:
+                d["config"][k] = v
+        if not isinstance(d.get("auth"), dict):
+            d["auth"] = base["auth"]
+        if not isinstance(d.get("users"), list) or not d["users"]:
+            d["users"] = base["users"]
+        for list_key in ("customers", "items", "stock_history", "sales", "orders", "credits", "chat_messages", "notifications", "gps_logs"):
+            if not isinstance(d.get(list_key), list):
+                d[list_key] = base[list_key]
+        return d
+    except Exception:
+        return base
+
+def save_db(d):
+    with open(DB_FILE, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2, ensure_ascii=False)
+
+def next_id(rows):
+    if not isinstance(rows, list) or not rows:
+        return 1
+    return max([int(r.get("id", 0) or 0) for r in rows], default=0) + 1
+
+def now_ts():
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+def add_notification(db, kind, title, detail):
+    db["notifications"].insert(0, {
+        "id": next_id(db["notifications"]),
+        "kind": kind,
+        "title": title,
+        "detail": detail,
+        "read": False,
+        "timestamp": now_ts(),
+    })
+    db["notifications"] = db["notifications"][:100]
+
+def save_uploaded_file(file_storage, target_dir, allowed_exts=None):
+    if not file_storage or not file_storage.filename:
+        return "", ""
+    orig = os.path.basename(file_storage.filename)
+    ext = os.path.splitext(orig)[1].lower()
+    if allowed_exts and ext not in allowed_exts:
+        ext = ext or ".bin"
+    fname = f"{uuid.uuid4().hex}{ext}"
+    file_storage.save(os.path.join(target_dir, fname))
+    return fname, orig
+
+def detect_media_type(ext):
+    ext = (ext or "").lower()
+    if ext in (".jpg", ".jpeg", ".png", ".gif", ".webp"):
+        return "image"
+    if ext in (".mp4", ".webm", ".mov", ".m4v", ".3gp"):
+        return "video"
+    if ext:
+        return "doc"
+    return "text"
+
+def is_staff_logged():
+    return bool(session.get("logged_in"))
+
+def is_customer_logged():
+    return bool(session.get("customer_logged_in"))
+
+def any_logged():
+    return is_staff_logged() or is_customer_logged()
+
+def is_manager():
+    return is_staff_logged() and session.get("role") == "admin"
+
+def staff_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not is_staff_logged():
+            return redirect(url_for("login"))
+        return fn(*args, **kwargs)
+    return wrapper
+
+def manager_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not is_staff_logged():
+            return redirect(url_for("login"))
+        if not is_manager():
+            return redirect(url_for("sales"))
+        return fn(*args, **kwargs)
+    return wrapper
+
+def any_login_required(fn):
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if not any_logged():
+            return redirect(url_for("login"))
+        return fn(*args, **kwargs)
+    return wrapper
+
+def filter_sales_by_period(sales_list, period, seller_filter="ALL"):
+    if period not in ("day", "week", "month", "year", "all"):
+        period = "all"
+    now = datetime.now()
+    cur_yr, cur_wk, _ = now.isocalendar()
+    out = []
+    for s in sales_list:
+        s_seller = str(s.get("seller") or "admin")
+        if seller_filter and seller_filter != "ALL" and s_seller != seller_filter:
+            continue
+        ts_str = str(s.get("timestamp") or "")
+        dt = None
+        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+            try:
+                dt = datetime.strptime(ts_str, fmt)
+                break
+            except Exception:
+                pass
+        if period == "all" or dt is None:
+            out.append(s)
+        elif period == "day" and dt.strftime("%Y-%m-%d") == now.strftime("%Y-%m-%d"):
+            out.append(s)
+        elif period == "week":
+            yr, wk, _ = dt.isocalendar()
+            if yr == cur_yr and wk == cur_wk:
+                out.append(s)
+        elif period == "month" and dt.strftime("%Y-%m") == now.strftime("%Y-%m"):
+            out.append(s)
+        elif period == "year" and dt.strftime("%Y") == now.strftime("%Y"):
+            out.append(s)
+    return out
+
+def ui_context(db, page, msg=None, err=None, extra=None):
+    lang = request.args.get("lang") or session.get("lang", "OM")
+    if lang not in ("OM", "AM", "SO", "EN"):
+        lang = "OM"
+    session["lang"] = lang
+
+    theme = request.args.get("theme") or session.get("theme", "light")
+    if theme not in ("light", "dark"):
+        theme = "light"
+    session["theme"] = theme
+
+    btn_color = session.get("btn_color") or db["config"].get("btn_color") or "#d97706"
+    text_color = session.get("text_color") if "text_color" in session else (db["config"].get("text_color") or "")
+    low_th = safe_float(db["config"].get("low_stock_threshold"), 10.0)
+
+    items_list = db.get("items", [])
+    sales_list = db.get("sales", [])
+    users_list = db.get("users", [])
+    gps_list = db.get("gps_logs", [])
+    notifs = db.get("notifications", [])
+    unread_count = sum(1 for n in notifs if not n.get("read"))
+
+    low_items = [it for it in items_list if safe_float(it.get("qty"), 0.0) <= low_th]
+    total_stock_qty = sum(safe_float(it.get("qty"), 0.0) for it in items_list)
+    total_stock_buy_val = sum(safe_float(it.get("qty"), 0.0) * safe_float(it.get("buy_price"), 0.0) for it in items_list)
+    total_sales_amt = sum(safe_float(s.get("total"), 0.0) for s in sales_list)
+    total_profit_amt = sum(safe_float(s.get("profit"), 0.0) for s in sales_list)
+
+    if is_staff_logged():
+        cur_u = session.get("user", db["auth"]["username"])
+        u_rec = next((u for u in users_list if u.get("username") == cur_u), {})
+        cur_phone = u_rec.get("phone", "")
+        cur_photo = u_rec.get("photo", "")
+        cur_loc = session.get("location", u_rec.get("location", "Waajjira Gidduu"))
+    elif is_customer_logged():
+        cur_u = session.get("customer_name", "Customer")
+        cur_phone = session.get("customer_phone", "")
+        cur_photo = ""
+        cur_loc = session.get("customer_location", "Bakka Maamilaa")
+    else:
+        cur_u = db["auth"]["username"]
+        cur_phone = ""
+        cur_photo = ""
+        cur_loc = ""
+
+    latest_gps_by_user = {}
+    for g in gps_list:
+        gu = g.get("user") or "admin"
+        if gu not in latest_gps_by_user:
+            lat = safe_float(g.get("lat"), 0.0)
+            lon = safe_float(g.get("lon"), 0.0)
+            latest_gps_by_user[gu] = {**g, "earth_url": earth_url(lat, lon)}
+
+    enriched_gps = []
+    for g in gps_list[:20]:
+        lat = safe_float(g.get("lat"), 0.0)
+        lon = safe_float(g.get("lon"), 0.0)
+        enriched_gps.append({**g, "earth_url": earth_url(lat, lon)})
+
+    ctx = {
+        "db": db,
+        "page": page,
+        "lang": lang,
+        "theme": theme,
+        "btn_color": btn_color,
+        "text_color": text_color,
+        "msg": msg,
+        "err": err,
+        "low_th": low_th,
+        "low_items": low_items,
+        "total_stock_qty": round(total_stock_qty, 2),
+        "total_stock_buy_val": round(total_stock_buy_val, 2),
+        "total_sales_amt": round(total_sales_amt, 2),
+        "total_profit_amt": round(total_profit_amt, 2),
+        "logged_in": any_logged(),
+        "staff_logged": is_staff_logged(),
+        "customer_logged": is_customer_logged(),
+        "is_manager": is_manager(),
+        "current_user": cur_u,
+        "current_phone": cur_phone,
+        "current_photo": cur_photo,
+        "current_location": cur_loc,
+        "latest_gps_by_user": latest_gps_by_user,
+        "enriched_gps": enriched_gps,
+        "notifications": notifs[:25],
+        "unread_count": unread_count,
+        "now_str": now_ts(),
+    }
+    if extra:
+        ctx.update(extra)
+    return ctx
+
+@app.route("/staff-photo/<path:filename>")
+@any_login_required
+def staff_photo(filename):
+    return send_from_directory(PHOTO_DIR, os.path.basename(filename))
+
+@app.route("/chat-media/<path:filename>")
+@any_login_required
+def chat_media(filename):
+    return send_from_directory(CHAT_DIR, os.path.basename(filename))
+
+@app.route("/cover")
+def cover():
+    lang = get_lang()
+    return redirect(url_for("login", lang=lang))
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    db = load_db()
+    err = None
+    if request.method == "POST":
+        login_mode = request.form.get("login_mode", "staff")
+        if login_mode == "customer":
+            cname = (request.form.get("cust_name") or "").strip()
+            cphone = (request.form.get("cust_phone") or "").strip()
+            cloc = (request.form.get("cust_location") or "").strip()
+            if not cname or not cphone:
+                err = "Maqaa fi lakkoofsa bilbila maamilaa galchi."
+            else:
+                existing = next((c for c in db.get("customers", []) if c.get("phone") == cphone), None)
+                if not existing:
+                    existing = {
+                        "id": next_id(db["customers"]),
+                        "name": cname,
+                        "phone": cphone,
+                        "location": cloc or "Bakka Maamilaa",
+                        "pin": "1111",
+                    }
+                    db["customers"].append(existing)
+                    save_db(db)
+                elif cloc:
+                    existing["location"] = cloc
+                    save_db(db)
+                session.clear()
+                session["customer_logged_in"] = True
+                session["customer_name"] = existing.get("name", cname)
+                session["customer_phone"] = existing.get("phone", cphone)
+                session["customer_location"] = cloc or existing.get("location", "Bakka Maamilaa")
+                return redirect(url_for("shop"))
+        else:
+            u = (request.form.get("username") or "").strip()
+            p = (request.form.get("password") or "").strip()
+            matched = None
+            for usr in db.get("users", []):
+                if usr.get("username") == u and usr.get("password") == p and usr.get("active", True):
+                    matched = usr
+                    break
+            if not matched and u == db["auth"]["username"] and p == db["auth"]["password"]:
+                matched = {
+                    "username": u,
+                    "role": "admin",
+                    "location": db["config"].get("admin_title", "Waajjira Gidduu"),
+                }
+            if matched:
+                session.clear()
+                session["logged_in"] = True
+                session["user"] = matched.get("username")
+                session["role"] = matched.get("role", "seller")
+                session["location"] = matched.get("location", "Bakka Gurgurtaa")
+                if session["role"] == "admin":
+                    return redirect(url_for("dashboard"))
+                return redirect(url_for("sales"))
+            err = "Username ykn Password sirrii miti (Default Admin: admin / 123)."
+    return render_template("index.html", **ui_context(db, "login", err=err))
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+@app.route("/notifications/read", methods=["POST"])
+@manager_required
+def notifications_read():
+    db = load_db()
+    for n in db.get("notifications", []):
+        n["read"] = True
+    save_db(db)
+    return redirect(request.referrer or url_for("dashboard"))
+
+@app.route("/style-quick", methods=["POST"])
+@manager_required
+def style_quick():
+    db = load_db()
+    b = (request.form.get("btn_color") or "").strip()
+    t = (request.form.get("text_color") or "").strip()
+    if b:
+        db["config"]["btn_color"] = b
+        session["btn_color"] = b
+    db["config"]["text_color"] = t
+    if t:
+        session["text_color"] = t
+    else:
+        session.pop("text_color", None)
+    save_db(db)
+    return redirect(request.referrer or url_for("dashboard"))
+
+@app.route("/gps-log", methods=["POST"])
+@any_login_required
+def gps_log():
+    db = load_db()
+    data = request.get_json(silent=True) or request.form
+    lat = data.get("lat")
+    lon = data.get("lon")
+    acc = data.get("accuracy")
+    if lat is not None and lon is not None:
+        lat_f = round(safe_float(lat, 0.0), 6)
+        lon_f = round(safe_float(lon, 0.0), 6)
+        if is_staff_logged():
+            cur_u = session.get("user", db["auth"]["username"])
+            u_rec = next((u for u in db.get("users", []) if u.get("username") == cur_u), {})
+            full_n = u_rec.get("full_name", cur_u)
+            phone = u_rec.get("phone", "")
+            loc = session.get("location", u_rec.get("location", ""))
+        else:
+            cur_u = session.get("customer_name", "Customer")
+            full_n = f"Customer: {cur_u}"
+            phone = session.get("customer_phone", "")
+            loc = session.get("customer_location", "")
+        entry = {
+            "id": next_id(db["gps_logs"]),
+            "user": cur_u,
+            "full_name": full_n,
+            "phone": phone,
+            "location": loc,
+            "lat": lat_f,
+            "lon": lon_f,
+            "accuracy": safe_float(acc, 0.0) if acc not in (None, "") else None,
+            "timestamp": now_ts(),
+        }
+        db["gps_logs"].insert(0, entry)
+        db["gps_logs"] = db["gps_logs"][:80]
+        save_db(db)
+        return jsonify({"ok": True, "entry": {**entry, "earth_url": earth_url(lat_f, lon_f)}})
+    return jsonify({"ok": False}), 400
+
+@app.route("/")
+@app.route("/dashboard")
+@manager_required
+def dashboard():
+    db = load_db()
+    return render_template("index.html", **ui_context(db, "dashboard"))
+
+@app.route("/items", methods=["GET", "POST"])
+@manager_required
+def items():
+    db = load_db()
+    msg = None
+    err = None
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "add":
+            code = (request.form.get("code") or "").strip() or f"IAQ-{100 + next_id(db['items'])}"
+            name = (request.form.get("name") or "").strip()
+            cat = (request.form.get("category") or "Meeshaa Ijaarsaa").strip()
+            unit = (request.form.get("unit") or "Pcs").strip()
+            buy_p = safe_float(request.form.get("buy_price"), 0.0)
+            sell_p = safe_float(request.form.get("sell_price"), 0.0)
+            qty = safe_float(request.form.get("qty"), 0.0)
+            if not name:
+                err = "Maqaa meeshaa galchi."
+            else:
+                db["items"].append({
+                    "id": next_id(db["items"]),
+                    "code": code,
+                    "name": name,
+                    "category": cat,
+                    "unit": unit,
+                    "buy_price": buy_p,
+                    "sell_price": sell_p,
+                    "qty": qty,
+                })
+                db["stock_history"].insert(0, {
+                    "id": next_id(db["stock_history"]),
+                    "code": code,
+                    "item_name": name,
+                    "type": "NEW_ITEM",
+                    "change_qty": qty,
+                    "after_qty": qty,
+                    "note": f"Galmee haaraa ({session.get('user')})",
+                    "timestamp": now_ts(),
+                })
+                save_db(db)
+                msg = "Meeshaan haaraa fi gatii bittaa/gurgurtaa galmaa'eera."
+        elif action == "edit":
+            iid = int(safe_float(request.form.get("item_id"), 0))
+            it = next((x for x in db["items"] if x.get("id") == iid), None)
+            if it:
+                old_qty = safe_float(it.get("qty"), 0.0)
+                new_qty = safe_float(request.form.get("qty"), 0.0)
+                it["code"] = (request.form.get("code") or it.get("code") or "").strip()
+                it["name"] = (request.form.get("name") or it.get("name") or "").strip()
+                it["category"] = (request.form.get("category") or it.get("category") or "Meeshaa Ijaarsaa").strip()
+                it["unit"] = (request.form.get("unit") or it.get("unit") or "Pcs").strip()
+                it["buy_price"] = safe_float(request.form.get("buy_price"), 0.0)
+                it["sell_price"] = safe_float(request.form.get("sell_price"), 0.0)
+                it["qty"] = new_qty
+                diff = round(new_qty - old_qty, 4)
+                db["stock_history"].insert(0, {
+                    "id": next_id(db["stock_history"]),
+                    "code": it["code"],
+                    "item_name": it["name"],
+                    "type": "EDIT",
+                    "change_qty": diff,
+                    "after_qty": new_qty,
+                    "note": f"Gatii/Meeshaa fooyya'e ({session.get('user')})",
+                    "timestamp": now_ts(),
+                })
+                save_db(db)
+                msg = "Gatii bittaa/gurgurtaa fi meeshaan sirreeffameera."
+        elif action == "delete":
+            iid = int(safe_float(request.form.get("item_id"), 0))
+            it = next((x for x in db["items"] if x.get("id") == iid), None)
+            if it:
+                db["items"] = [x for x in db["items"] if x.get("id") != iid]
+                db["stock_history"].insert(0, {
+                    "id": next_id(db["stock_history"]),
+                    "code": it.get("code", ""),
+                    "item_name": it.get("name", ""),
+                    "type": "DELETE",
+                    "change_qty": -safe_float(it.get("qty"), 0.0),
+                    "after_qty": 0.0,
+                    "note": "Meeshaan haqameera",
+                    "timestamp": now_ts(),
+                })
+                save_db(db)
+                msg = "Meeshaan haqameera."
+
+    edit_id = request.args.get("edit_id", type=int)
+    edit_item = next((x for x in db["items"] if x.get("id") == edit_id), None) if edit_id else None
+    return render_template("index.html", **ui_context(db, "items", msg, err, {"edit_item": edit_item}))
+
+@app.route("/stock", methods=["GET", "POST"])
+@manager_required
+def stock():
+    db = load_db()
+    msg = None
+    err = None
+    if request.method == "POST":
+        iid = int(safe_float(request.form.get("item_id"), 0))
+        add_q = safe_float(request.form.get("add_qty"), 0.0)
+        note = (request.form.get("note") or "Kuusaa dabaluu").strip()
+        it = next((x for x in db["items"] if x.get("id") == iid), None)
+        if not it or add_q == 0:
+            err = "Meeshaa fi baay'ina sirrii galchi."
+        elif safe_float(it.get("qty"), 0.0) + add_q < 0:
+            err = "Baay'inni kuusaa zeeroo gadi ta'uu hin danda'u."
+        else:
+            it["qty"] = round(safe_float(it.get("qty"), 0.0) + add_q, 4)
+            db["stock_history"].insert(0, {
+                "id": next_id(db["stock_history"]),
+                "code": it.get("code", ""),
+                "item_name": it.get("name", ""),
+                "type": "STOCK_IN" if add_q > 0 else "STOCK_ADJ",
+                "change_qty": add_q,
+                "after_qty": it["qty"],
+                "note": note,
+                "timestamp": now_ts(),
+            })
+            save_db(db)
+            msg = "Kuusaan haaromfameera."
+    return render_template("index.html", **ui_context(db, "stock", msg, err))
+
+@app.route("/sales", methods=["GET", "POST"])
+@staff_required
+def sales():
+    db = load_db()
+    msg = None
+    err = None
+    cur_user = session.get("user", "admin")
+    cur_loc = session.get("location", "Bakka Gurgurtaa")
+    cur_currency = db["config"].get("currency", "ETB")
+
+    if request.method == "POST":
+        iid = int(safe_float(request.form.get("item_id"), 0))
+        customer = (request.form.get("customer") or "Maamila Waliigalaa").strip()
+        qty = safe_float(request.form.get("qty"), 0.0)
+        custom_price = request.form.get("unit_price")
+        it = next((x for x in db["items"] if x.get("id") == iid), None)
+        if not it:
+            err = "Meeshaan hin argamne."
+        elif qty <= 0 or qty > safe_float(it.get("qty"), 0.0):
+            err = f"Stock gahaa hin jiru ({it.get('name')} kuusaa keessa {it.get('qty')} {it.get('unit')} qofa jira)."
+        else:
+            u_price = safe_float(custom_price, safe_float(it.get("sell_price"), 0.0))
+            if u_price <= 0:
+                u_price = safe_float(it.get("sell_price"), 0.0)
+            b_price = safe_float(it.get("buy_price"), 0.0)
+            total = round(qty * u_price, 2)
+            profit = round(qty * (u_price - b_price), 2)
+            it["qty"] = round(safe_float(it.get("qty"), 0.0) - qty, 4)
+            ts = now_ts()
+            db["sales"].insert(0, {
+                "id": next_id(db["sales"]),
+                "code": it.get("code", ""),
+                "item_name": it.get("name", ""),
+                "customer": customer,
+                "seller": cur_user,
+                "location": cur_loc,
+                "qty": qty,
+                "unit": it.get("unit", "Pcs"),
+                "unit_price": u_price,
+                "buy_price": b_price,
+                "total": total,
+                "profit": profit,
+                "timestamp": ts,
+            })
+            db["stock_history"].insert(0, {
+                "id": next_id(db["stock_history"]),
+                "code": it.get("code", ""),
+                "item_name": it.get("name", ""),
+                "type": "SALE",
+                "change_qty": -qty,
+                "after_qty": it["qty"],
+                "note": f"Gurgurtaa ({cur_user} - {cur_loc}) -> {customer}",
+                "timestamp": ts,
+            })
+            add_notification(
+                db,
+                "SALE",
+                f"Gurgurtaa Raawwatame ({cur_user})",
+                f"{cur_user} [{cur_loc}] -> {it.get('name')} ({qty} {it.get('unit')}) | Maamila: {customer} | Waliigala: {total} {cur_currency} | Bu'aa: {profit} {cur_currency}",
+            )
+            save_db(db)
+            msg = f"Gurgurtiin galmaa'ee Notification Admin ga'eera! Waliigala: {total} {cur_currency} | Bu'aa: {profit} {cur_currency}"
+
+    visible_sales = db.get("sales", []) if is_manager() else [
+        s for s in db.get("sales", []) if s.get("seller") == cur_user
+    ]
+    return render_template("index.html", **ui_context(db, "sales", msg, err, {"visible_sales": visible_sales}))
+
+@app.route("/shop", methods=["GET", "POST"])
+@any_login_required
+def shop():
+    db = load_db()
+    msg = None
+    err = None
+    cur_currency = db["config"].get("currency", "ETB")
+    cust_name = session.get("customer_name") or session.get("user") or "Maamila"
+    cust_phone = session.get("customer_phone") or ""
+    cust_loc = session.get("customer_location") or session.get("location") or ""
+
+    if request.method == "POST":
+        iid = int(safe_float(request.form.get("item_id"), 0))
+        qty = safe_float(request.form.get("qty"), 1.0)
+        cname = (request.form.get("order_customer") or cust_name).strip()
+        cphone = (request.form.get("order_phone") or cust_phone).strip()
+        cloc = (request.form.get("order_location") or cust_loc).strip()
+        cnote = (request.form.get("order_note") or "").strip()
+        it = next((x for x in db["items"] if x.get("id") == iid), None)
+        if not it or qty <= 0:
+            err = "Meeshaa fi baay'ina sirrii filadhu."
+        elif not cloc:
+            err = "Iddoo / Bakka geessisuu barbaaddu galchi."
+        else:
+            u_price = safe_float(it.get("sell_price"), 0.0)
+            est_total = round(qty * u_price, 2)
+            order_obj = {
+                "id": next_id(db["orders"]),
+                "item_id": it.get("id"),
+                "code": it.get("code", ""),
+                "item_name": it.get("name", ""),
+                "customer": cname,
+                "phone": cphone,
+                "location": cloc,
+                "qty": qty,
+                "unit": it.get("unit", "Pcs"),
+                "unit_price": u_price,
+                "est_total": est_total,
+                "note": cnote,
+                "status": "PENDING",
+                "timestamp": now_ts(),
+            }
+            db["orders"].insert(0, order_obj)
+            add_notification(
+                db,
+                "ORDER",
+                f"Ajaja Meeshaa Haaraa ({cname})",
+                f"{cname} ({cphone or '-'}) @ {cloc} -> {it.get('name')} x{qty} {it.get('unit')} (~{est_total} {cur_currency})",
+            )
+            save_db(db)
+            msg = f"Ajajni keessan ergameera! ({it.get('name')} x{qty} -> {cloc})"
+
+    my_orders = db.get("orders", []) if is_staff_logged() else [
+        o for o in db.get("orders", []) if o.get("customer") == cust_name or (cust_phone and o.get("phone") == cust_phone)
+    ]
+    return render_template("index.html", **ui_context(db, "shop", msg, err, {
+        "my_orders": my_orders,
+        "cust_name": cust_name,
+        "cust_phone": cust_phone,
+        "cust_loc": cust_loc,
+    }))
+
+@app.route("/credits", methods=["GET", "POST"])
+@staff_required
+def credits():
+    db = load_db()
+    msg = None
+    err = None
+    cur_user = session.get("user", "admin")
+    cur_currency = db["config"].get("currency", "ETB")
+
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "add_credit":
+            ctype = "ITEM" if request.form.get("credit_type") == "ITEM" else "CASH"
+            party = (request.form.get("party_name") or "").strip()
+            phone = (request.form.get("phone") or "").strip()
+            note = (request.form.get("note") or "").strip()
+            ts = now_ts()
+
+            if not party:
+                err = "Maqaa nama/maamila liqii fudhate galchi."
+            elif ctype == "ITEM":
+                iid = int(safe_float(request.form.get("item_id"), 0))
+                qty = safe_float(request.form.get("qty"), 0.0)
+                it = next((x for x in db["items"] if x.get("id") == iid), None)
+                if not it or qty <= 0:
+                    err = "Meeshaa fi baay'ina liqii galchi."
+                elif qty > safe_float(it.get("qty"), 0.0):
+                    err = f"Kuusaa keessa {it.get('qty')} {it.get('unit')} qofa jira."
+                else:
+                    u_price = safe_float(it.get("sell_price"), 0.0)
+                    principal = round(qty * u_price, 2)
+                    it["qty"] = round(safe_float(it.get("qty"), 0.0) - qty, 4)
+                    db["credits"].insert(0, {
+                        "id": next_id(db["credits"]),
+                        "credit_type": "ITEM",
+                        "party_name": party,
+                        "phone": phone,
+                        "item_name": it.get("name", ""),
+                        "qty": qty,
+                        "remaining_qty": qty,
+                        "unit": it.get("unit", "Pcs"),
+                        "principal_amount": principal,
+                        "paid_amount": 0.0,
+                        "remaining_amount": principal,
+                        "status": "OPEN",
+                        "note": note,
+                        "created_by": cur_user,
+                        "timestamp": ts,
+                        "repayments": [],
+                    })
+                    db["stock_history"].insert(0, {
+                        "id": next_id(db["stock_history"]),
+                        "code": it.get("code", ""),
+                        "item_name": it.get("name", ""),
+                        "type": "CREDIT_OUT",
+                        "change_qty": -qty,
+                        "after_qty": it["qty"],
+                        "note": f"Liqii meeshaa -> {party}",
+                        "timestamp": ts,
+                    })
+                    save_db(db)
+                    msg = f"Liqiin meeshaa ({it.get('name')} x{qty}) galmaa'eera."
+            else:
+                amt = safe_float(request.form.get("amount"), 0.0)
+                if amt <= 0:
+                    err = "Hamma birrii liqii galchi."
+                else:
+                    db["credits"].insert(0, {
+                        "id": next_id(db["credits"]),
+                        "credit_type": "CASH",
+                        "party_name": party,
+                        "phone": phone,
+                        "item_name": "",
+                        "qty": 0.0,
+                        "remaining_qty": 0.0,
+                        "unit": "",
+                        "principal_amount": round(amt, 2),
+                        "paid_amount": 0.0,
+                        "remaining_amount": round(amt, 2),
+                        "status": "OPEN",
+                        "note": note,
+                        "created_by": cur_user,
+                        "timestamp": ts,
+                        "repayments": [],
+                    })
+                    save_db(db)
+                    msg = f"Liqiin birrii ({round(amt, 2)} {cur_currency}) galmaa'eera."
+
+        elif action == "repay_credit":
+            cid = int(safe_float(request.form.get("credit_id"), 0))
+            pay_amt = safe_float(request.form.get("pay_amount"), 0.0)
+            ret_qty = safe_float(request.form.get("return_qty"), 0.0)
+            rnote = (request.form.get("repay_note") or "Deebii liqii").strip()
+            cr = next((x for x in db["credits"] if x.get("id") == cid), None)
+            if not cr:
+                err = "Galmeen liqii hin argamne."
+            elif pay_amt <= 0 and ret_qty <= 0:
+                err = "Hamma birrii deebi'e ykn baay'ina meeshaa deebi'e galchi."
+            else:
+                ts = now_ts()
+                if cr.get("credit_type") == "ITEM" and ret_qty > 0:
+                    rem_q = safe_float(cr.get("remaining_qty", cr.get("qty", 0.0)), 0.0)
+                    actual_q = min(ret_qty, rem_q) if rem_q > 0 else ret_qty
+                    cr["remaining_qty"] = round(max(0.0, rem_q - actual_q), 4)
+                    it = next((x for x in db["items"] if x.get("name") == cr.get("item_name")), None)
+                    if it:
+                        it["qty"] = round(safe_float(it.get("qty"), 0.0) + actual_q, 4)
+                        db["stock_history"].insert(0, {
+                            "id": next_id(db["stock_history"]),
+                            "code": it.get("code", ""),
+                            "item_name": it.get("name", ""),
+                            "type": "CREDIT_RETURN",
+                            "change_qty": actual_q,
+                            "after_qty": it["qty"],
+                            "note": f"Meeshaan liqii deebi'e ({cr.get('party_name')})",
+                            "timestamp": ts,
+                        })
+                    if pay_amt <= 0 and cr.get("principal_amount", 0.0) > 0:
+                        unit_val = safe_float(cr.get("principal_amount"), 0.0) / max(safe_float(cr.get("qty"), 1.0), 1.0)
+                        pay_amt = round(actual_q * unit_val, 2)
+
+                rem_amt = safe_float(cr.get("remaining_amount"), 0.0)
+                actual_pay = min(pay_amt, rem_amt) if rem_amt > 0 else pay_amt
+                cr["paid_amount"] = round(safe_float(cr.get("paid_amount"), 0.0) + actual_pay, 2)
+                cr["remaining_amount"] = round(max(0.0, rem_amt - actual_pay), 2)
+                cr["status"] = "PAID" if cr["remaining_amount"] <= 0 else "PARTIAL"
+                cr.setdefault("repayments", []).insert(0, {
+                    "amount": actual_pay,
+                    "qty_returned": ret_qty,
+                    "note": rnote,
+                    "recorded_by": cur_user,
+                    "timestamp": ts,
+                })
+                save_db(db)
+                msg = f"Deebiin liqii galmaa'eera! Kaffalame: {actual_pay} {cur_currency} | Hafe: {cr['remaining_amount']} {cur_currency}"
+
+    total_credit_rem = round(sum(safe_float(x.get("remaining_amount"), 0.0) for x in db.get("credits", [])), 2)
+    return render_template("index.html", **ui_context(db, "credits", msg, err, {"total_credit_rem": total_credit_rem}))
+
+@app.route("/chat", methods=["GET", "POST"])
+@any_login_required
+def chat():
+    db = load_db()
+    msg = None
+    err = None
+    if is_staff_logged():
+        sender = session.get("user", "admin")
+        s_role = session.get("role", "seller")
+    else:
+        sender = f"Customer: {session.get('customer_name', 'Maamila')}"
+        s_role = "customer"
+
+    if request.method == "POST":
+        txt = (request.form.get("text") or "").strip()
+        f_obj = request.files.get("media_file")
+        m_file, m_orig = save_uploaded_file(f_obj, CHAT_DIR)
+        ext = os.path.splitext(m_file)[1] if m_file else ""
+        m_type = detect_media_type(ext) if m_file else "text"
+        if not txt and not m_file:
+            err = "Ergaa barreessi ykn suura/video/doc filadhu."
+        else:
+            db["chat_messages"].append({
+                "id": next_id(db["chat_messages"]),
+                "sender": sender,
+                "sender_role": s_role,
+                "text": txt,
+                "media_file": m_file,
+                "media_type": m_type,
+                "media_name": m_orig,
+                "timestamp": now_ts(),
+            })
+            db["chat_messages"] = db["chat_messages"][-200:]
+            save_db(db)
+            msg = "Ergaan ergameera."
+
+    return render_template("index.html", **ui_context(db, "chat", msg, err))
+
+@app.route("/reports")
+@staff_required
+def reports():
+    db = load_db()
+    period = request.args.get("period", "all")
+    if period not in ("day", "week", "month", "year", "all"):
+        period = "all"
+
+    if is_manager():
+        seller_filter = request.args.get("seller", "ALL")
+    else:
+        seller_filter = session.get("user", "seller1")
+
+    filtered = filter_sales_by_period(db.get("sales", []), period, seller_filter)
+
+    staff_summaries = []
+    users_list = db.get("users", [])
+    known_sellers = [u.get("username") for u in users_list]
+    for s in db.get("sales", []):
+        su = s.get("seller") or "admin"
+        if su not in known_sellers:
+            known_sellers.append(su)
+
+    for su in known_sellers:
+        if not is_manager() and su != seller_filter:
+            continue
+        u_obj = next((u for u in users_list if u.get("username") == su), None)
+        u_name = u_obj.get("full_name") if u_obj else su
+        u_phone = u_obj.get("phone") if u_obj else ""
+        u_photo = u_obj.get("photo") if u_obj else ""
+        u_loc = u_obj.get("location") if u_obj else ""
+        u_sales = filter_sales_by_period(db.get("sales", []), period, su)
+        staff_summaries.append({
+            "username": su,
+            "full_name": u_name,
+            "phone": u_phone,
+            "photo": u_photo,
+            "location": u_loc,
+            "count": len(u_sales),
+            "qty": round(sum(safe_float(x.get("qty"), 0.0) for x in u_sales), 2),
+            "total": round(sum(safe_float(x.get("total"), 0.0) for x in u_sales), 2),
+            "profit": round(sum(safe_float(x.get("profit"), 0.0) for x in u_sales), 2),
+        })
+
+    rep_total = round(sum(safe_float(x.get("total"), 0.0) for x in filtered), 2)
+    rep_profit = round(sum(safe_float(x.get("profit"), 0.0) for x in filtered), 2)
+    rep_qty = round(sum(safe_float(x.get("qty"), 0.0) for x in filtered), 2)
+
+    return render_template(
+        "index.html",
+        **ui_context(db, "reports", extra={
+            "period": period,
+            "seller_filter": seller_filter,
+            "filtered_sales": filtered,
+            "staff_summaries": staff_summaries,
+            "rep_total": rep_total,
+            "rep_profit": rep_profit,
+            "rep_qty": rep_qty,
+        })
+    )
+
+@app.route("/reports/excel")
+@staff_required
+def reports_excel():
+    db = load_db()
+    period = request.args.get("period", "all")
+    if period not in ("day", "week", "month", "year", "all"):
+        period = "all"
+    seller_filter = request.args.get("seller", "ALL") if is_manager() else session.get("user", "seller1")
+    filtered = filter_sales_by_period(db.get("sales", []), period, seller_filter)
+
+    out = io.StringIO()
+    writer = csv.writer(out)
+    writer.writerow([
+        "Organization", "Period", "Seller", "Location", "Item Name",
+        "Customer", "Qty", "Unit", "Buy Price", "Sell Price", "Total", "Profit", "Timestamp"
+    ])
+    for s in filtered:
+        writer.writerow([
+            db["config"].get("org_name", "IBSA AFRAN QALLO"),
+            period.upper(),
+            s.get("seller", ""),
+            s.get("location", ""),
+            s.get("item_name", ""),
+            s.get("customer", ""),
+            s.get("qty", 0),
+            s.get("unit", ""),
+            s.get("buy_price", 0),
+            s.get("unit_price", 0),
+            s.get("total", 0),
+            s.get("profit", 0),
+            s.get("timestamp", ""),
+        ])
+
+    csv_bytes = ("\ufeff" + out.getvalue()).encode("utf-8-sig")
+    fname = f"ibsa_afran_qallo_report_{period}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
+    return Response(
+        csv_bytes,
+        mimetype="text/csv; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={fname}"},
+    )
+
+@app.route("/admin", methods=["GET", "POST"])
+@manager_required
+def admin():
+    db = load_db()
+    msg = None
+    err = None
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "add_staff":
+            su = (request.form.get("staff_username") or "").strip()
+            sp = (request.form.get("staff_password") or "").strip()
+            sf = (request.form.get("staff_fullname") or su).strip()
+            sphone = (request.form.get("staff_phone") or "").strip()
+            sl = (request.form.get("staff_location") or "Bakka Gurgurtaa").strip()
+            sr = request.form.get("staff_role") if request.form.get("staff_role") in ("seller", "admin") else "seller"
+            sphoto, _ = save_uploaded_file(request.files.get("staff_photo"), PHOTO_DIR, {".jpg", ".jpeg", ".png", ".webp"})
+            if not su or not sp:
+                err = "Username fi Password hojjetaa galchi."
+            elif any(u.get("username") == su for u in db.get("users", [])):
+                err = f"Account '{su}' duraan jira."
+            else:
+                db["users"].append({
+                    "id": next_id(db["users"]),
+                    "username": su,
+                    "password": sp,
+                    "full_name": sf,
+                    "phone": sphone,
+                    "photo": sphoto,
+                    "role": sr,
+                    "location": sl,
+                    "active": True,
+                })
+                save_db(db)
+                msg = f"Account hojjetaa '{su}' suuraa, bilbila fi bakka waliin galmaa'eera."
+        elif action == "delete_staff":
+            uid = int(safe_float(request.form.get("user_id"), 0))
+            target = next((u for u in db.get("users", []) if u.get("id") == uid), None)
+            if target and target.get("username") != session.get("user"):
+                if target.get("photo"):
+                    p_file = os.path.join(PHOTO_DIR, os.path.basename(target["photo"]))
+                    if os.path.exists(p_file):
+                        try:
+                            os.remove(p_file)
+                        except Exception:
+                            pass
+                db["users"] = [u for u in db["users"] if u.get("id") != uid]
+                save_db(db)
+                msg = "Account haqameera."
+            else:
+                err = "Account ofii haquu hin dandeessu."
+        elif action == "update_auth":
+            new_u = (request.form.get("username") or "").strip()
+            new_p = (request.form.get("password") or "").strip()
+            if new_u and new_p:
+                old_u = db["auth"].get("username")
+                db["auth"]["username"] = new_u
+                db["auth"]["password"] = new_p
+                for u in db.get("users", []):
+                    if u.get("username") == old_u or u.get("role") == "admin":
+                        u["username"] = new_u
+                        u["password"] = new_p
+                        break
+                session["user"] = new_u
+                save_db(db)
+                msg = "Username fi Password Manager haaromfamaniiru."
+            else:
+                err = "Username fi Password duwwaa ta'uu hin danda'an."
+        elif action == "update_config":
+            db["config"]["org_name"] = (request.form.get("org_name") or "IBSA AFRAN QALLO").strip()
+        if "cover_url" in request.form:
+            db["config"]["cover_url"] = (request.form.get("cover_url") or "").strip()
+            db["config"]["admin_title"] = (request.form.get("admin_title") or "Bulchaa / Manager").strip()
+            db["config"]["currency"] = (request.form.get("currency") or "ETB").strip()
+            db["config"]["low_stock_threshold"] = safe_float(request.form.get("low_stock_threshold"), 10.0)
+            b = (request.form.get("btn_color") or "").strip()
+            t = (request.form.get("text_color") or "").strip()
+            if b:
+                db["config"]["btn_color"] = b
+                session["btn_color"] = b
+            db["config"]["text_color"] = t
+            if t:
+                session["text_color"] = t
+            else:
+                session.pop("text_color", None)
+            save_db(db)
+            msg = "Configuration ol kaafameera."
+        elif action == "clear_sales":
+            db["sales"] = []
+            save_db(db)
+            msg = "Galmeen gurgurtaa hunduu qulqullaa'eera."
+        elif action == "reset_all":
+            db = deep_default()
+            save_db(db)
+            session.pop("btn_color", None)
+            session.pop("text_color", None)
+            msg = "Sirni guutuu gara jalqabaatti deebi'eera."
+
+    return render_template("index.html", **ui_context(db, "admin", msg, err))
+
+@app.route("/backup", methods=["GET", "POST"])
+@manager_required
+def backup():
+    db = load_db()
+    msg = None
+    err = None
+    if request.method == "POST":
+        action = request.form.get("action")
+        if action == "save_snapshot":
+            snap_name = f"ibsa_afran_qallo_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+            with open(os.path.join(DATA_DIR, snap_name), "w", encoding="utf-8") as f:
+                json.dump(db, f, indent=2, ensure_ascii=False)
+            msg = f"Backup kuufameera: {snap_name}"
+        elif action == "restore_upload":
+            up = request.files.get("backup_file")
+            if up and up.filename:
+                try:
+                    parsed = json.load(up.stream)
+                    if isinstance(parsed, dict) and "items" in parsed and "sales" in parsed:
+                        save_db(parsed)
+                        db = load_db()
+                        msg = "Backup guutummaatti deebifameera (Restore)!"
+                    else:
+                        err = "Faayilli backup sirrii miti."
+                except Exception as e:
+                    err = f"Dogoggora restore: {e}"
+        elif action == "restore_snap":
+            sn = os.path.basename(request.form.get("snap_name") or "")
+            p = os.path.join(DATA_DIR, sn)
+            if sn.endswith(".json") and os.path.exists(p):
+                with open(p, "r", encoding="utf-8") as f:
+                    parsed = json.load(f)
+                save_db(parsed)
+                db = load_db()
+                msg = f"{sn} irraa deebifameera."
+
+    snaps = sorted([f for f in os.listdir(DATA_DIR) if f.startswith("ibsa_afran_qallo_backup_") and f.endswith(".json")], reverse=True)
+    return render_template("index.html", **ui_context(db, "backup", msg, err, {"snaps": snaps}))
+
+@app.route("/backup/download")
+@manager_required
+def backup_download():
+    db = load_db()
+    fname = f"ibsa_afran_qallo_full_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    return Response(
+        json.dumps(db, indent=2, ensure_ascii=False),
+        mimetype="application/json",
+        headers={"Content-Disposition": f"attachment; filename={fname}"},
+    )
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5050))
+    app.run(host="0.0.0.0", port=port, debug=True)
