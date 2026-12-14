@@ -5700,5 +5700,115 @@
 })();
 </script>
 
+
+<script id="ibsaTopNavAndCleanSaleScript">
+(function () {
+  if (window.__ibsaTopNavAndCleanSaleBound) return;
+  window.__ibsaTopNavAndCleanSaleBound = true;
+
+  const LANG_KEY = "ibsa_selected_lang_v1";
+
+  const NAV_I18N = {
+    OM: {
+      dash: "Dashboard",
+      sale: "Gurgurtaa (Sale)",
+      credit: "Liqii (Credit)",
+      report: "Gabaasa (Report)",
+      admin: "Bulchiinsa (Admin)"
+    },
+    AM: {
+      dash: "Dashboard",
+      sale: "ሽያጭ (Sale)",
+      credit: "ብድር (Credit)",
+      report: "ሪፖርት (Report)",
+      admin: "አስተዳዳሪ (Admin)"
+    },
+    SO: {
+      dash: "Dashboard",
+      sale: "Iibka (Sale)",
+      credit: "Amaah (Credit)",
+      report: "Warbixin (Report)",
+      admin: "Maamul (Admin)"
+    },
+    EN: {
+      dash: "Dashboard",
+      sale: "Sales",
+      credit: "Credit",
+      report: "Reports",
+      admin: "Admin"
+    }
+  };
+
+  function curLang() {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q && NAV_I18N[q.toUpperCase()]) return q.toUpperCase();
+    const st = localStorage.getItem(LANG_KEY);
+    if (st && NAV_I18N[st.toUpperCase()]) return st.toUpperCase();
+    return "OM";
+  }
+
+  function ensureTopNavBar() {
+    if (document.getElementById("ibsaPersistentTopNav")) return;
+    const lang = curLang();
+    const t = NAV_I18N[lang] || NAV_I18N.OM;
+
+    const nav = document.createElement("div");
+    nav.id = "ibsaPersistentTopNav";
+    nav.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:8px 10px;margin:8px 0;border-radius:10px;background:#fffdf7;border:1.5px solid #d69e2e;";
+
+    const links = document.createElement("div");
+    links.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;";
+
+    const items = [
+      { label: t.dash, href: `/dashboard?lang=${lang}` },
+      { label: t.sale, href: `/sales?lang=${lang}` },
+      { label: t.credit, href: `/credits?lang=${lang}` },
+      { label: t.report, href: `/reports?lang=${lang}` },
+      { label: t.admin, href: `/admin?lang=${lang}` }
+    ];
+
+    items.forEach((it) => {
+      const a = document.createElement("a");
+      a.href = it.href;
+      a.textContent = it.label;
+      a.style.cssText = "padding:6px 10px;border-radius:7px;text-decoration:none;font-size:12.5px;font-weight:700;color:#1b365d;background:#edf2f7;border:1px solid #cbd5e0;";
+      links.appendChild(a);
+    });
+
+    const sel = document.createElement("select");
+    sel.id = "ibsaTopNavLangSel";
+    sel.style.cssText = "padding:5px 8px;border-radius:7px;border:1px solid #1b365d;font-weight:700;color:#1b365d;background:#ffffff;";
+    ["OM", "AM", "SO", "EN"].forEach((code) => {
+      const opt = document.createElement("option");
+      opt.value = code;
+      opt.textContent = code;
+      if (code === lang) opt.selected = true;
+      sel.appendChild(opt);
+    });
+
+    sel.addEventListener("change", function () {
+      const chosen = sel.value;
+      localStorage.setItem(LANG_KEY, chosen);
+      if (typeof window.setLang === "function") window.setLang(chosen);
+      const u = new URL(window.location.href);
+      u.searchParams.set("lang", chosen);
+      window.location.href = u.toString();
+    });
+
+    nav.appendChild(links);
+    nav.appendChild(sel);
+
+    const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
+    host.prepend(nav);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureTopNavBar);
+  } else {
+    ensureTopNavBar();
+  }
+})();
+</script>
+
 </body>
 </html>
