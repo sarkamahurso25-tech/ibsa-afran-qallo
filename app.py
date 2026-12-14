@@ -1551,6 +1551,77 @@ def api_items_upload_image():
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 400
 
+
+@app.route("/api/items/create", methods=["POST"])
+def api_items_create():
+    try:
+        import os, json
+        from datetime import datetime
+        from flask import request, jsonify
+
+        payload = request.get_json(silent=True)
+        if not payload:
+            payload = request.form.to_dict() if request.form else {}
+
+        code_val = str(payload.get("code") or payload.get("item_code") or "").strip()
+        name_val = str(payload.get("name") or payload.get("item_name") or "").strip()
+        cat_val = str(payload.get("category") or "Items").strip()
+        unit_val = str(payload.get("unit") or "Pcs").strip()
+        cost_val = float(payload.get("cost_price") or payload.get("price_bittuu") or payload.get("price_bittii") or 0)
+        sell_val = float(payload.get("selling_price") or payload.get("price_sales") or 0)
+        qty_val = float(payload.get("quantity") or 0)
+        img_val = str(payload.get("image_url") or "").strip()
+
+        if not name_val:
+            return jsonify({"ok": False, "error": "Item name is required"}), 400
+
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else "data")
+        os.makedirs(data_dir, exist_ok=True)
+        store_path = os.path.join(data_dir, "items_stock_store.json")
+
+        store = {"items": [], "stock_history": []}
+        if os.path.exists(store_path):
+            try:
+                with open(store_path, "r", encoding="utf-8") as sf:
+                    loaded = json.load(sf)
+                    if isinstance(loaded, dict):
+                        store["items"] = loaded.get("items") or []
+                        store["stock_history"] = loaded.get("stock_history") or []
+            except Exception:
+                pass
+
+        if not code_val:
+            code_val = f"IAQ-{len(store['items']) + 1:03d}"
+
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        item_obj = {
+            "code": code_val,
+            "name": name_val,
+            "category": cat_val,
+            "unit": unit_val,
+            "cost_price": cost_val,
+            "selling_price": sell_val,
+            "quantity": qty_val,
+            "image_url": img_val,
+            "created_at": now_str,
+        }
+        store["items"].insert(0, item_obj)
+        store["stock_history"].insert(0, {
+            "time": now_str,
+            "code": code_val,
+            "name": name_val,
+            "subject": "ADD ITEM",
+            "delta": f"+{qty_val}",
+            "remaining": qty_val,
+        })
+
+        with open(store_path, "w", encoding="utf-8") as sf:
+            json.dump(store, sf, ensure_ascii=False, indent=2)
+
+        return jsonify({"ok": True, "item": item_obj, "stock_history": store["stock_history"][:20]})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)
