@@ -7796,5 +7796,371 @@
 })();
 </script>
 
+
+<style id="dailyReportCleanViewStyle">
+  #ibsaDailyReportPanel {
+    margin: 14px 0;
+    padding: 15px;
+    border-radius: 14px;
+    border: 1px solid rgba(27, 54, 93, 0.25);
+    background: #fffdf7;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  }
+  .ibsa-dr-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .ibsa-dr-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: #1b365d;
+  }
+  .ibsa-dr-close {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #b7791f;
+    background: #fefcbf;
+    color: #744210;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .ibsa-dr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .ibsa-dr-card {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #f7fafc;
+    border: 1px solid rgba(27, 54, 93, 0.14);
+  }
+  .ibsa-dr-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    color: #4a5568;
+  }
+  .ibsa-dr-num {
+    margin-top: 4px;
+    font-size: 16px;
+    font-weight: 800;
+    color: #1b365d;
+  }
+  #ibsaDailyReportTable {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  #ibsaDailyReportTable th,
+  #ibsaDailyReportTable td {
+    padding: 7px 8px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    text-align: left;
+  }
+</style>
+<script id="dailyReportCleanViewScript">
+(function () {
+  if (window.__ibsaDailyReportBound) return;
+  window.__ibsaDailyReportBound = true;
+
+  const LANG_KEY = "ibsa_chosen_lang_only";
+  const KEY_ITEMS = "ibsa_unified_items_v3";
+  const KEY_SALES = "ibsa_unified_sales_v3";
+
+  let dailyReportActive = false;
+
+  const DR_TEXT = {
+    OM: {
+      heading: "Gabaasa Guyyaa (Daily Report)",
+      backToDash: " gara Dashboard Deebi'i",
+      closeBtn: "Xufi / Dashboard",
+      salesToday: "Gurgurtaa Guyyaa",
+      cashIn: "Maallaqa Seene",
+      cashOut: "Maallaqa Bahe",
+      netCash: "Hafe Cash Book",
+      remItems: "Meeshaa Hafe",
+      colTime: "Yeroo",
+      colType: "Gosa",
+      colDesc: "Ibsa / Meeshaa",
+      colQty: "Baay'ina",
+      colAmt: "Gatii (ETB)",
+      noData: "Galmeen guyyaa har'aa yeroo ammaa hin jiru."
+    },
+    AM: {
+      heading: "የቀን ሪፖርት (Daily Report)",
+      closeBtn: "ዝጋ / ዳሽቦርድ",
+      salesToday: "የዛሬ ሽያጭ",
+      cashIn: "ገቢ ገንዘብ",
+      cashOut: "ወጪ ገንዘብ",
+      netCash: "ቀሪ ጥሬ ገንዘብ",
+      remItems: "ቀሪ እቃዎች",
+      colTime: "ሰዓት",
+      colType: "አይነት",
+      colDesc: "ዝርዝር / እቃ",
+      colQty: "ብዛት",
+      colAmt: "ድምር (ETB)",
+      noData: "ለዛሬ የተመዘገበ መረጃ የለም።"
+    },
+    SO: {
+      heading: "Warbixinta Maalinlaha ah (Daily Report)",
+      closeBtn: "Xir / Dashboard",
+      salesToday: "Iibka Maanta",
+      cashIn: "Lacagta Soo Gashay",
+      cashOut: "Lacagta Baxday",
+      netCash: "Hadhaaga Lacagta",
+      remItems: "Alaabta Hadhay",
+      colTime: "Waqtiga",
+      colType: "Nooca",
+      colDesc: "Faahfaahin / Alaab",
+      colQty: "Tirada",
+      colAmt: "Wadarta (ETB)",
+      noData: "Ma jiro xog maanta la diiwaangeliyay."
+    },
+    EN: {
+      heading: "Daily Report (Report Guyyaa)",
+      closeBtn: "Close / Dashboard",
+      salesToday: "Today's Sales",
+      cashIn: "Cash In",
+      cashOut: "Cash Out",
+      netCash: "Net Cash",
+      remItems: "Remaining Items",
+      colTime: "Time",
+      colType: "Type",
+      colDesc: "Details / Item",
+      colQty: "Qty",
+      colAmt: "Amount (ETB)",
+      noData: "No daily records found yet."
+    }
+  };
+
+  function getLang() {
+    try {
+      const sel = document.getElementById("ibsaCoverLangSel");
+      const qp = new URLSearchParams(window.location.search).get("lang");
+      const raw = (sel && sel.value ? sel.value : "") || qp || (localStorage.getItem(LANG_KEY) || "");
+      const v = raw.trim().toUpperCase();
+      if (v.startsWith("OM") || v.includes("OROM")) return "OM";
+      if (v.startsWith("AM") || v.includes("አማ")) return "AM";
+      if (v.startsWith("SO") || v.includes("SOOM")) return "SO";
+      if (v.startsWith("EN") || v.includes("ENG")) return "EN";
+      return "OM";
+    } catch (e) {
+      return "OM";
+    }
+  }
+
+  function safeParse(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function numVal(v) {
+    const n = parseFloat(String(v || "0").replace(/[^0-9.\-]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function buildDailyReportData() {
+    const sales = safeParse(KEY_SALES);
+    const items = safeParse(KEY_ITEMS);
+
+    let totalSales = 0;
+    let cashIn = 0;
+    let cashOut = 0;
+    const rows = [];
+
+    sales.forEach((s) => {
+      const amt = numVal(s.total);
+      const q = numVal(s.qty);
+      totalSales += amt;
+      cashIn += amt;
+      rows.push({
+        time: s.time || "-",
+        type: "Sale",
+        desc: s.name || s.code || "-",
+        qty: q.toFixed(1),
+        amt: amt.toFixed(1)
+      });
+    });
+
+    // Also inspect existing table rows if any
+    document.querySelectorAll("table tbody tr").forEach((tr) => {
+      if (tr.closest("#ibsaDailyReportPanel")) return;
+      const txt = (tr.innerText || "").toLowerCase();
+      const tds = Array.from(tr.querySelectorAll("td")).map((td) => (td.innerText || "").trim());
+      if (!tds.length) return;
+      const nums = tds.map(numVal).filter((x) => x > 0);
+      const lastNum = nums.length ? nums[nums.length - 1] : 0;
+      if (lastNum > 0 && (txt.includes("expense") || txt.includes("bahe") || txt.includes("out"))) {
+        cashOut += lastNum;
+      }
+    });
+
+    let remCount = 0;
+    items.forEach((it) => {
+      const rq = numVal(it.remaining_qty != null ? it.remaining_qty : it.initial_qty);
+      if (rq > 0) remCount += 1;
+    });
+
+    return {
+      totalSales,
+      cashIn,
+      cashOut,
+      netCash: cashIn - cashOut,
+      remCount,
+      rows
+    };
+  }
+
+  function renderDailyReportPanel() {
+    if (!dailyReportActive) return;
+
+    const existing = document.getElementById("ibsaDailyReportPanel");
+    if (existing) existing.remove();
+
+    const lang = getLang();
+    const t = DR_TEXT[lang] || DR_TEXT.OM;
+    const data = buildDailyReportData();
+
+    const panel = document.createElement("div");
+    panel.id = "ibsaDailyReportPanel";
+
+    const rowsHtml = data.rows.length
+      ? data.rows
+          .map(
+            (r) => `
+          <tr>
+            <td>${r.time}</td>
+            <td>${r.type}</td>
+            <td>${r.desc}</td>
+            <td>${r.qty}</td>
+            <td>${r.amt}</td>
+          </tr>`
+          )
+          .join("")
+      : `<tr><td colspan="5">${t.noData}</td></tr>`;
+
+    panel.innerHTML = `
+      <div class="ibsa-dr-head">
+        <h3 class="ibsa-dr-title">${t.heading}</h3>
+        <button type="button" id="ibsaCloseDailyReportBtn" class="ibsa-dr-close">${t.closeBtn}</button>
+      </div>
+      <div class="ibsa-dr-grid">
+        <div class="ibsa-dr-card">
+          <div class="ibsa-dr-lbl">${t.salesToday}</div>
+          <div class="ibsa-dr-num">${data.totalSales.toFixed(1)} ETB</div>
+        </div>
+        <div class="ibsa-dr-card">
+          <div class="ibsa-dr-lbl">${t.cashIn}</div>
+          <div class="ibsa-dr-num">${data.cashIn.toFixed(1)} ETB</div>
+        </div>
+        <div class="ibsa-dr-card">
+          <div class="ibsa-dr-lbl">${t.cashOut}</div>
+          <div class="ibsa-dr-num">${data.cashOut.toFixed(1)} ETB</div>
+        </div>
+        <div class="ibsa-dr-card">
+          <div class="ibsa-dr-lbl">${t.netCash}</div>
+          <div class="ibsa-dr-num">${data.netCash.toFixed(1)} ETB</div>
+        </div>
+        <div class="ibsa-dr-card">
+          <div class="ibsa-dr-lbl">${t.remItems}</div>
+          <div class="ibsa-dr-num">${data.remCount}</div>
+        </div>
+      </div>
+      <table id="ibsaDailyReportTable">
+        <thead>
+          <tr>
+            <th>${t.colTime}</th>
+            <th>${t.colType}</th>
+            <th>${t.colDesc}</th>
+            <th>${t.colQty}</th>
+            <th>${t.colAmt}</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    `;
+
+    const mainAnchor =
+      document.querySelector("main") ||
+      document.querySelector(".container") ||
+      document.body;
+    mainAnchor.insertBefore(panel, mainAnchor.firstChild);
+
+    const closeBtn = document.getElementById("ibsaCloseDailyReportBtn");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        dailyReportActive = false;
+        const p = document.getElementById("ibsaDailyReportPanel");
+        if (p) p.remove();
+      });
+    }
+  }
+
+  function isDailyReportTrigger(el) {
+    if (!el) return false;
+    const txt = ((el.textContent || el.value || el.getAttribute("aria-label") || "")).trim().toLowerCase();
+    return (
+      txt.includes("daily") ||
+      txt.includes("guyyaa") ||
+      txt.includes("የቀን") ||
+      txt.includes("maalin") ||
+      (txt.includes("report") && (txt.includes("day") || txt.includes("today") || txt.includes("daily"))) ||
+      txt.includes("gabaasa guyyaa")
+    );
+  }
+
+  function isDashboardTrigger(el) {
+    if (!el) return false;
+    const txt = ((el.textContent || el.value || "")).trim().toLowerCase();
+    return txt.startsWith("dashboard") || txt.includes("ዳሽቦርድ");
+  }
+
+  document.addEventListener("click", function (e) {
+    const target = e.target && e.target.closest ? e.target.closest("button, a, [role='button'], .tab, .nav-item") : null;
+    if (target) {
+      if (isDailyReportTrigger(target)) {
+        e.preventDefault();
+        e.stopPropagation();
+        dailyReportActive = true;
+        renderDailyReportPanel();
+        setTimeout(renderDailyReportPanel, 120);
+        setTimeout(renderDailyReportPanel, 380);
+        return;
+      }
+      if (isDashboardTrigger(target)) {
+        dailyReportActive = false;
+        const p = document.getElementById("ibsaDailyReportPanel");
+        if (p) p.remove();
+      }
+    }
+
+    if (dailyReportActive) {
+      setTimeout(renderDailyReportPanel, 150);
+    }
+  }, true);
+
+  document.addEventListener("change", function (e) {
+    if (dailyReportActive && e.target && e.target.tagName === "SELECT") {
+      setTimeout(renderDailyReportPanel, 80);
+      setTimeout(renderDailyReportPanel, 280);
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
