@@ -5208,5 +5208,161 @@
 })();
 </script>
 
+
+<style id="ibsaDashboardThreeCardsStyle">
+  #ibsaDashThreeStrip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+    margin: 10px 0 14px 0;
+  }
+  .ibsa-dash-3-card {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #fffdf7;
+    border: 1.5px solid #d69e2e;
+    color: #1b365d;
+  }
+  .ibsa-dash-3-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1b365d;
+    margin-bottom: 5px;
+  }
+  .ibsa-dash-3-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #111827;
+  }
+  .ibsa-dash-3-sub {
+    font-size: 11.5px;
+    color: #4a5568;
+    margin-top: 4px;
+  }
+</style>
+
+<script id="ibsaDashboardThreeCardsScript">
+(function () {
+  if (window.__ibsaDashboardThreeCardsBound) return;
+  window.__ibsaDashboardThreeCardsBound = true;
+
+  const LANG_KEY = "ibsa_selected_lang_v1";
+  const LABELS = {
+    OM: {
+      cashBook: "Cash Book",
+      dailySale: "Gurgurtaa Guyyaa",
+      leftStock: "Meeshaa Mana Keessatti Hafe",
+      cashSub: "Hafee maallaqa cash / baasii & galii",
+      saleSub: "Waliigala gurgurtaa har'aa",
+      stockSub: "Meeshaa kuusaa keessa jiru"
+    },
+    AM: {
+      cashBook: "Cash Book",
+      dailySale: "የቀን ሽያጭ",
+      leftStock: "በመጋዘን የቀረ እቃ",
+      cashSub: "ቀሪ የጥሬ ገንዘብ / ገቢ እና ወጪ",
+      saleSub: "የዛሬ ጠቅላላ ሽያጭ",
+      stockSub: "በክምችት ያለ እቃ"
+    },
+    SO: {
+      cashBook: "Cash Book",
+      dailySale: "Iibka Maalinta",
+      leftStock: "Alaabta Bakhaarka Ku Hadhay",
+      cashSub: "Hadhaaga lacagta caddaanka / gelid & bixid",
+      saleSub: "Wadarta iibka maanta",
+      stockSub: "Alaabta kaydka ku jirta"
+    },
+    EN: {
+      cashBook: "Cash Book",
+      dailySale: "Daily Sales",
+      leftStock: "Remaining Stock",
+      cashSub: "Cash balance / in & out",
+      saleSub: "Today's total sales",
+      stockSub: "Items left in store"
+    }
+  };
+
+  function isDashboardRoute() {
+    const p = (window.location.pathname || "").toLowerCase().replace(/\/+$/, "");
+    return p === "" || p === "/" || p.endsWith("/dashboard");
+  }
+
+  function getLang() {
+    const q = new URLSearchParams(window.location.search).get("lang");
+    if (q && LABELS[q.toUpperCase()]) return q.toUpperCase();
+    const st = localStorage.getItem(LANG_KEY);
+    if (st && LABELS[st.toUpperCase()]) return st.toUpperCase();
+    return "OM";
+  }
+
+  function renderDashThree() {
+    const existing = document.getElementById("ibsaDashThreeStrip");
+    if (!isDashboardRoute()) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    const lang = getLang();
+    const t = LABELS[lang] || LABELS.OM;
+    const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
+
+    let strip = existing;
+    if (!strip) {
+      strip = document.createElement("div");
+      strip.id = "ibsaDashThreeStrip";
+      const nav = host.querySelector(".nav");
+      if (nav && nav.nextSibling) {
+        host.insertBefore(strip, nav.nextSibling);
+      } else {
+        host.prepend(strip);
+      }
+    }
+
+    strip.innerHTML = `
+      <div class="ibsa-dash-3-card">
+        <div class="ibsa-dash-3-title">${t.cashBook}</div>
+        <div class="ibsa-dash-3-val" id="ibsaDashCashVal">0.00 ETB</div>
+        <div class="ibsa-dash-3-sub">${t.cashSub}</div>
+      </div>
+      <div class="ibsa-dash-3-card">
+        <div class="ibsa-dash-3-title">${t.dailySale}</div>
+        <div class="ibsa-dash-3-val" id="ibsaDashDailySaleVal">0.00 ETB</div>
+        <div class="ibsa-dash-3-sub">${t.saleSub}</div>
+      </div>
+      <div class="ibsa-dash-3-card">
+        <div class="ibsa-dash-3-title">${t.leftStock}</div>
+        <div class="ibsa-dash-3-val" id="ibsaDashLeftStockVal">0</div>
+        <div class="ibsa-dash-3-sub">${t.stockSub}</div>
+      </div>
+    `;
+
+    fetch("/api/summary/cash-remaining-stock")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!d) return;
+        const cEl = document.getElementById("ibsaDashCashVal");
+        const sEl = document.getElementById("ibsaDashDailySaleVal");
+        const kEl = document.getElementById("ibsaDashLeftStockVal");
+        if (cEl && d.cash_remaining !== undefined) cEl.textContent = `${Number(d.cash_remaining).toFixed(2)} ETB`;
+        if (sEl && (d.daily_sales !== undefined || d.total_sales !== undefined)) {
+          const sv = d.daily_sales !== undefined ? d.daily_sales : d.total_sales;
+          sEl.textContent = `${Number(sv).toFixed(2)} ETB`;
+        }
+        if (kEl && (d.remaining_stock !== undefined || d.total_stock !== undefined)) {
+          const kv = d.remaining_stock !== undefined ? d.remaining_stock : d.total_stock;
+          kEl.textContent = `${kv}`;
+        }
+      })
+      .catch(() => {});
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderDashThree);
+  } else {
+    renderDashThree();
+  }
+})();
+</script>
+
 </body>
 </html>
