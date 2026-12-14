@@ -2436,5 +2436,130 @@
 })();
 </script>
 
+
+<style id="coverToLoginMotionStyle">
+  #coverOnlyStage {
+    transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    will-change: transform, opacity;
+  }
+  #coverOnlyStage.cover-exit-motion {
+    transform: translateX(-36px) scale(0.98);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .login-reveal-motion {
+    animation: loginSlideInMotion 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes loginSlideInMotion {
+    from {
+      opacity: 0;
+      transform: translateY(28px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+</style>
+<script id="coverToLoginMotionScript">
+(function () {
+  const COVER_DURATION_MS = 15000;
+  let autoTimer = null;
+  let transitioned = false;
+
+  function findLoginTarget() {
+    const pw = document.querySelector('input[type="password"]');
+    if (pw) {
+      return pw.closest("form, .card, section, div") || pw;
+    }
+    const all = Array.from(document.querySelectorAll("form, .card, section, div"));
+    for (const el of all) {
+      if (el.id === "coverOnlyStage") continue;
+      const t = (el.innerText || "").toLowerCase();
+      if (t.includes("login") && t.includes("password")) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function exitCoverToLoginWithMotion() {
+    if (transitioned) return;
+    transitioned = true;
+    if (autoTimer) {
+      clearTimeout(autoTimer);
+      autoTimer = null;
+    }
+
+    const stage = document.getElementById("coverOnlyStage");
+    const box = stage ? stage.querySelector(".cover-card-box") : null;
+
+    if (stage) {
+      stage.classList.add("cover-exit-motion");
+    }
+
+    setTimeout(function () {
+      document.body.classList.remove("cover-only-active");
+      if (stage && stage.parentElement) {
+        if (box) {
+          while (box.firstChild) {
+            stage.parentElement.insertBefore(box.firstChild, stage);
+          }
+        }
+        stage.remove();
+      }
+
+      const loginEl = findLoginTarget();
+      if (loginEl) {
+        loginEl.classList.add("login-reveal-motion");
+        loginEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        const userOrPw = loginEl.querySelector('input[type="password"], input[type="text"]');
+        if (userOrPw) {
+          setTimeout(() => userOrPw.focus({ preventScroll: true }), 350);
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }, 680);
+  }
+
+  function startCoverCountdown() {
+    const stage = document.getElementById("coverOnlyStage");
+    if (!stage) return;
+
+    // Clicking Seeni / Enter transitions immediately with motion
+    stage.querySelectorAll("button, a").forEach((btn) => {
+      const lbl = (btn.textContent || "").trim().toLowerCase();
+      if (lbl.includes("seeni") || lbl.includes("enter") || lbl.includes("login") || lbl.includes("open")) {
+        btn.addEventListener("click", function (e) {
+          e.preventDefault();
+          exitCoverToLoginWithMotion();
+        });
+      }
+    });
+
+    autoTimer = setTimeout(exitCoverToLoginWithMotion, COVER_DURATION_MS);
+  }
+
+  function initMotionCoverTimer() {
+    if (document.getElementById("coverOnlyStage")) {
+      startCoverCountdown();
+      return;
+    }
+    setTimeout(function () {
+      if (document.getElementById("coverOnlyStage")) {
+        startCoverCountdown();
+      }
+    }, 120);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initMotionCoverTimer);
+  } else {
+    initMotionCoverTimer();
+  }
+})();
+</script>
+
 </body>
 </html>
