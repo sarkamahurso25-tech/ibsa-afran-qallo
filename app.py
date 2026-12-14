@@ -1513,6 +1513,22 @@ def _ibsa_clear_persisted_buckets():
     except Exception:
         pass
 
+
+@app.route("/api/admin/clear-stock-history", methods=["POST"])
+def api_admin_clear_stock_history():
+    try:
+        from flask import jsonify
+        removed = 0
+        if "db" in globals() and isinstance(db, dict):
+            for key in ("stock_history", "stock_logs", "stock"):
+                bucket = db.get(key)
+                if isinstance(bucket, list):
+                    removed += len(bucket)
+                    bucket.clear()
+        return jsonify({"ok": True, "removed": removed})
+    except Exception as exc:
+        return jsonify({"ok": False, "error": str(exc)}), 400
+
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=True)

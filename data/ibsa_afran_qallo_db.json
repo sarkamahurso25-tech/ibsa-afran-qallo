@@ -45,39 +45,38 @@
     "btn_color": "#d97706",
     "text_color": ""
   },
-  "items": [
+  "items": [],
+  "stock_history": [
     {
-      "id": 1,
+      "id": 4,
       "code": "IAQ-001",
-      "name": "Siminto (Dangote)",
-      "category": "Meeshaa Ijaarsaa",
-      "unit": "Keesa",
-      "buy_price": 1550.0,
-      "sell_price": 1700.0,
-      "qty": 180.0
-    },
-    {
-      "id": 2,
-      "code": "IAQ-002",
-      "name": "Sibiila / Rebar 12mm",
-      "category": "Meeshaa Ijaarsaa",
-      "unit": "Bar",
-      "buy_price": 820.0,
-      "sell_price": 910.0,
-      "qty": 8.0
+      "item_name": "Siminto (Dangote)",
+      "type": "DELETE",
+      "change_qty": -180.0,
+      "after_qty": 0.0,
+      "note": "Meeshaan haqameera",
+      "timestamp": "2026-12-14 19:36:05"
     },
     {
       "id": 3,
+      "code": "IAQ-002",
+      "item_name": "Sibiila / Rebar 12mm",
+      "type": "DELETE",
+      "change_qty": -8.0,
+      "after_qty": 0.0,
+      "note": "Meeshaan haqameera",
+      "timestamp": "2026-12-14 19:36:04"
+    },
+    {
+      "id": 2,
       "code": "IAQ-003",
-      "name": "Biriqii / Hollow Block",
-      "category": "Meeshaa Ijaarsaa",
-      "unit": "Pcs",
-      "buy_price": 35.0,
-      "sell_price": 45.0,
-      "qty": 650.0
-    }
-  ],
-  "stock_history": [
+      "item_name": "Biriqii / Hollow Block",
+      "type": "DELETE",
+      "change_qty": -650.0,
+      "after_qty": 0.0,
+      "note": "Meeshaan haqameera",
+      "timestamp": "2026-12-14 19:36:00"
+    },
     {
       "id": 1,
       "code": "IAQ-001",

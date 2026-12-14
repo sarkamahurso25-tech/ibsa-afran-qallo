@@ -3969,5 +3969,134 @@
 })();
 </script>
 
+
+<style id="clearStockHistoryStyle">
+  #ibsaClearStockHistWrap {
+    display: flex;
+    justify-content: flex-end;
+    margin: 8px 0;
+  }
+  #ibsaClearStockHistBtn {
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(185, 28, 28, 0.7);
+    background: #991b1b;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #ibsaClearStockHistBtn:hover {
+    background: #7f1d1d;
+  }
+</style>
+<script id="clearStockHistoryScript">
+(function () {
+  const STOCK_HIST_CLEARED_KEY = "ibsa_stock_history_cleared_v1";
+
+  function isStockHistCleared() {
+    try {
+      return localStorage.getItem(STOCK_HIST_CLEARED_KEY) === "1";
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function setStockHistCleared() {
+    try {
+      localStorage.setItem(STOCK_HIST_CLEARED_KEY, "1");
+    } catch (e) {}
+  }
+
+  function findStockHistoryContainers() {
+    const matched = [];
+    const blocks = Array.from(document.querySelectorAll("section, div, article, .card"));
+    blocks.forEach((el) => {
+      if (el.id === "ibsaClearStockHistWrap") return;
+      const txt = (el.innerText || "").toLowerCase();
+      if (
+        (txt.includes("stock history") || txt.includes("seenaa kuusaa") || txt.includes("የክምችት ታሪክ")) &&
+        el.querySelector("table") &&
+        el.innerText.length < 4000
+      ) {
+        if (!matched.some((m) => el.contains(m))) {
+          matched.push(el);
+        }
+      }
+    });
+    return matched;
+  }
+
+  function clearStockHistoryRowsInDom() {
+    const containers = findStockHistoryContainers();
+    containers.forEach((box) => {
+      box.querySelectorAll("table tbody tr").forEach((tr) => tr.remove());
+    });
+  }
+
+  function handleClearStockHistory() {
+    if (!window.confirm("Seenaa kuusaa (stock history) hunda haquu ni mirkaneessituu?")) {
+      return;
+    }
+    const y = window.scrollY;
+    setStockHistCleared();
+    clearStockHistoryRowsInDom();
+
+    fetch("/api/admin/clear-stock-history", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ clear_stock_history: true })
+    }).catch(function () {});
+
+    window.scrollTo({ top: y, behavior: "instant" });
+  }
+
+  function injectClearStockHistoryButton() {
+    if (document.getElementById("ibsaClearStockHistBtn")) {
+      if (isStockHistCleared()) clearStockHistoryRowsInDom();
+      return;
+    }
+
+    const containers = findStockHistoryContainers();
+    if (containers.length === 0) return;
+
+    const targetBox = containers[0];
+    const tbl = targetBox.querySelector("table");
+    if (!tbl || !tbl.parentElement) return;
+
+    const wrap = document.createElement("div");
+    wrap.id = "ibsaClearStockHistWrap";
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "ibsaClearStockHistBtn";
+    btn.textContent = "🗑️ Seenaa Kuusaa Haqi";
+    btn.addEventListener("click", handleClearStockHistory);
+
+    wrap.appendChild(btn);
+    tbl.parentElement.insertBefore(wrap, tbl);
+
+    if (isStockHistCleared()) {
+      clearStockHistoryRowsInDom();
+    }
+  }
+
+  document.addEventListener("click", function () {
+    setTimeout(injectClearStockHistoryButton, 120);
+    setTimeout(injectClearStockHistoryButton, 450);
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      injectClearStockHistoryButton();
+      setTimeout(injectClearStockHistoryButton, 350);
+    });
+  } else {
+    injectClearStockHistoryButton();
+    setTimeout(injectClearStockHistoryButton, 350);
+  }
+})();
+</script>
+
 </body>
 </html>
