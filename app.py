@@ -5,7 +5,8 @@ import json
 import uuid
 from datetime import datetime
 from functools import wraps
-from flask import redirect, (
+from flask import (
+    redirect,
     Flask, render_template, request, redirect, url_for,
     session, Response, send_from_directory, jsonify
 )
