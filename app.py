@@ -872,6 +872,28 @@ def stock():
             cb_amt = abs(add_q) * safe_float(it.get("buy_price"), 0.0)
             cb_type = "CASH_OUT (STOCK_IN)" if add_q > 0 else "CASH_ADJ (STOCK_OUT)"
             _record_cashbook_and_sync(db, cb_type, cb_amt, note, it.get("code", ""), it.get("name", ""))
+            if safe_float(it.get("qty"), 0.0) <= 0:
+                iid_del = it.get("id")
+                del_code = str(it.get("code") or "").strip().lower()
+                del_name = str(it.get("name") or "").strip().lower()
+                db["items"] = [x for x in db["items"] if x.get("id") != iid_del]
+                if isinstance(db.get("sales"), list):
+                    db["sales"] = [
+                        s for s in db["sales"]
+                        if not (
+                            isinstance(s, dict) and (
+                                s.get("item_id") == iid_del
+                                or (del_code and str(s.get("code") or s.get("item_code") or "").strip().lower() == del_code)
+                                or (del_name and str(s.get("item_name") or s.get("name") or s.get("item") or "").strip().lower() == del_name)
+                            )
+                        )
+                    ]
+                if not db.get("items"):
+                    db["sales"] = []
+                try:
+                    _sync_unified_after_item_delete(db)
+                except Exception:
+                    pass
             save_db(db)
             msg = "Kuusaan haaromfameera."
     return render_template("index.html", **ui_context(db, "stock", msg, err))
