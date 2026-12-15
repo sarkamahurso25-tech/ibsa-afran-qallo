@@ -764,7 +764,20 @@ def items():
             iid = int(safe_float(request.form.get("item_id"), 0))
             it = next((x for x in db["items"] if x.get("id") == iid), None)
             if it:
+                del_code = str(it.get("code") or "").strip().lower()
+                del_name = str(it.get("name") or "").strip().lower()
                 db["items"] = [x for x in db["items"] if x.get("id") != iid]
+                if isinstance(db.get("sales"), list):
+                    db["sales"] = [
+                        s for s in db["sales"]
+                        if not (
+                            (isinstance(s, dict)) and (
+                                (s.get("item_id") == iid)
+                                or (del_code and str(s.get("code") or s.get("item_code") or "").strip().lower() == del_code)
+                                or (del_name and str(s.get("item_name") or s.get("name") or s.get("item") or "").strip().lower() == del_name)
+                            )
+                        )
+                    ]
                 db["stock_history"].insert(0, {
                     "id": next_id(db["stock_history"]),
                     "code": it.get("code", ""),
