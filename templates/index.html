@@ -795,7 +795,7 @@
           <div class="avatar-ph">{{ (current_user[:1] or 'U')|upper }}</div>
         {% endif %}
         <div>
-          <strong>{{ db['config']['org_name'] }}</strong> &bull;
+          <strong>{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</strong> &bull;
           <strong>{{ current_user }}</strong>
           <div class="muted" style="font-size:12px;">
             {{ current_location if current_location != '' else t.default_loc }}{% if current_phone %} &bull; {{ t.phone }}: {{ current_phone }}{% endif %}
@@ -858,12 +858,12 @@
         <img
           class="cover-real-img"
           src="{{ db['config']['cover_url'] if db['config'].get('cover_url') else url_for('static', filename='cover.jpg') }}"
-          alt="{{ db['config']['org_name'] }}"
+          alt="{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}"
           onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80';"
         />
         <div class="cover-photo-caption">
           <div>
-            <div style="font-size:18px;font-weight:900;color:#fef08a;">{{ db['config']['org_name'] }}</div>
+            <div style="font-size:18px;font-weight:900;color:#fef08a;">{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</div>
             <div style="font-size:12px;color:#fef9c3;">{{ t.login_hdr }} &bull; {{ t.cust_sub }}</div>
           </div>
           <span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.9);color:#1c1917;"></span>
@@ -872,7 +872,7 @@
 
       <div class="cover-footer">
         <div>
-          <strong style="font-size:17px;">{{ db['config']['org_name'] }}</strong>
+          <strong style="font-size:17px;">{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</strong>
           <div class="muted" style="font-size:12px;font-weight:800;">{{ t.login_hdr }} &bull; {{ t.cust_sub }}</div>
         </div>
         <button type="button" class="btn-inline" onclick="goToLoginForm()">{{ t.login_btn }} &rarr;</button>
@@ -888,7 +888,7 @@
 
     <div class="grid-2" style="max-width:860px;margin:16px auto;">
       <div class="gold-cover">
-        <h1 style="margin:0 0 6px 0;font-size:22px;">{{ db['config']['org_name'] }}</h1>
+        <h1 style="margin:0 0 6px 0;font-size:22px;">{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</h1>
         <div class="muted" style="margin-bottom:12px;font-weight:800;">{{ t.login_hdr }} ({{ t.staff_portal }})</div>
         <form method="POST">
           <input type="hidden" name="login_mode" value="staff" />
@@ -1478,7 +1478,7 @@
     </div>
 
     <div class="card">
-      <h3 style="margin-top:0;">{{ db['config']['org_name'] }} — {{ t.sales_sum }} ({{ period|upper }}{% if seller_filter != 'ALL' %} &bull; {{ seller_filter }}{% endif %})</h3>
+      <h3 style="margin-top:0;">{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }} — {{ t.sales_sum }} ({{ period|upper }}{% if seller_filter != 'ALL' %} &bull; {{ seller_filter }}{% endif %})</h3>
       <div class="muted" style="font-size:12px;margin-bottom:8px;">{{ now_str }}</div>
       <div style="overflow-x:auto;">
         <table>
@@ -1624,7 +1624,7 @@
         <h3>{{ t.config }}</h3>
         <form method="POST">
           <input type="hidden" name="action" value="update_config" />
-          <label>{{ t.org_lbl }}</label><input name="org_name" value="{{ db['config']['org_name'] }}" required />
+          <label>{{ t.org_lbl }}</label><input name="org_name" value="{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}" required />
           <label>{{ t.admin_title_lbl }}</label><input name="admin_title" value="{{ db['config']['admin_title'] }}" required />
           <label>{{ t.curr_lbl }}</label><input name="currency" value="{{ db['config']['currency'] }}" required />
           <label>{{ t.low_stock }} (&le;)</label><input type="number" step="any" name="low_stock_threshold" value="{{ db['config']['low_stock_threshold'] }}" required />
