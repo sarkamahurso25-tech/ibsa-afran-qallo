@@ -1302,8 +1302,8 @@
             {% endfor %}
           </select>
           <div class="grid-2">
-            <div><label>{{ t.total }} ({{ cur }})</label><input type="number" step="any" name="pay_amount" value="0" /></div>
-            <div><label>{{ t.qty }}</label><input type="number" step="any" name="return_qty" value="0" /></div>
+            <div><label>{{ t.total }} ({{ cur }})</label><input type="text" inputmode="decimal" name="pay_amount" placeholder="-500 or 500" /></div>
+            <div><label>{{ t.qty }}</label><input type="text" inputmode="decimal" name="return_qty" placeholder="-2 or 2" /></div>
           </div>
           <label>{{ t.note_lbl }}</label>
           <input name="repay_note" value="{{ t.credit_repay }}" />

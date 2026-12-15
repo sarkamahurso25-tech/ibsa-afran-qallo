@@ -1124,23 +1124,29 @@ def credits():
             cr = next((x for x in db["credits"] if x.get("id") == cid), None)
             if not cr:
                 err = "Galmeen liqii hin argamne."
-            elif pay_amt <= 0 and ret_qty <= 0:
-                err = "Hamma birrii deebi'e ykn baay'ina meeshaa deebi'e galchi."
+            elif pay_amt == 0 and ret_qty == 0:
+                err = "Hamma birrii ykn baay'ina meeshaa galchi (+ ykn -)."
             else:
                 ts = now_ts()
-                if cr.get("credit_type") == "ITEM" and ret_qty > 0:
+                if ret_qty != 0:
                     rem_q = safe_float(cr.get("remaining_qty", cr.get("qty", 0.0)), 0.0)
-                    actual_q = min(ret_qty, rem_q) if rem_q > 0 else ret_qty
-                    cr["remaining_qty"] = round(max(0.0, rem_q - actual_q), 4)
+                    if ret_qty > 0:
+                        actual_q = min(ret_qty, rem_q) if rem_q > 0 else ret_qty
+                        cr["remaining_qty"] = round(max(0.0, rem_q - actual_q), 4)
+                        delta_q = actual_q
+                    else:
+                        # Negative return_qty increases remaining loan quantity / adjusts stock
+                        delta_q = ret_qty
+                        cr["remaining_qty"] = round(max(0.0, rem_q - delta_q), 4)
                     it = next((x for x in db["items"] if x.get("name") == cr.get("item_name")), None)
                     if it:
-                        it["qty"] = round(safe_float(it.get("qty"), 0.0) + actual_q, 4)
+                        it["qty"] = round(max(0.0, safe_float(it.get("qty"), 0.0) + delta_q), 4)
                         db["stock_history"].insert(0, {
                             "id": next_id(db["stock_history"]),
                             "code": it.get("code", ""),
                             "item_name": it.get("name", ""),
-                            "type": "CREDIT_RETURN",
-                            "change_qty": actual_q,
+                            "type": "CREDIT_RETURN" if delta_q > 0 else "CREDIT_ADJ",
+                            "change_qty": delta_q,
                             "after_qty": it["qty"],
                             "note": f"Meeshaan liqii deebi'e ({cr.get('party_name')})",
                             "timestamp": ts,
