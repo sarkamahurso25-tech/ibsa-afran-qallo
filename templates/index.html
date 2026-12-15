@@ -5707,5 +5707,320 @@
 })();
 </script>
 
+
+<script id="ibsaGlobalLangAndBrandScript">
+(function () {
+  if (window.__ibsaGlobalLangAndBrandBound) return;
+  window.__ibsaGlobalLangAndBrandBound = true;
+
+  const LANG_KEY = "ibsa_selected_lang_v1";
+  const VALID_LANGS = ["OM", "AM", "SO", "EN"];
+
+  const SYS_BRAND = {
+    OM: "SIRNA DALDALA",
+    AM: "የንግድ ሥርዓት (SIRNA DALDALA)",
+    SO: "NIDAAMKA GANACSIGA (SIRNA DALDALA)",
+    EN: "TRADING SYSTEM (SIRNA DALDALA)"
+  };
+
+  // Exact full-text translations across OM, AM, SO, and EN
+  const FULL_MAP = [
+    {
+      keys: ["sirna daldala", "ibsa afran qallo", "ibsa afran qallo system", "trading system", "የንግድ ሥርዓት"],
+      val: SYS_BRAND
+    },
+    {
+      keys: ["cuunfaa olaanaa (1)", "ዋና ማጠቃለያ (1)", "guudmar weyn (1)", "main summary (1)"],
+      val: {
+        OM: "Cuunfaa Olaanaa (1)",
+        AM: "ዋና ማጠቃለያ (1)",
+        SO: "Guudmar Weyn (1)",
+        EN: "Main Summary (1)"
+      }
+    },
+    {
+      keys: ["waajjira gidduu", "ዋና ቢሮ", "xafiiska dhexe", "head office"],
+      val: {
+        OM: "Waajjira Gidduu",
+        AM: "ዋና ቢሮ",
+        SO: "Xafiiska Dhexe",
+        EN: "Head Office"
+      }
+    },
+    {
+      keys: ["gatii waliigalaa", "ጠቅላላ ዋጋ", "qiimaha guud", "total value"],
+      val: {
+        OM: "Gatii Waliigalaa",
+        AM: "ጠቅላላ ዋጋ",
+        SO: "Qiimaha Guud",
+        EN: "Total Value"
+      }
+    },
+    {
+      keys: ["stock eegumsaa", "የክምችት ጥበቃ", "ilaalinta kaydka", "stock protection"],
+      val: {
+        OM: "Stock Eegumsaa",
+        AM: "የክምችት ጥበቃ",
+        SO: "Ilaalinta Kaydka",
+        EN: "Stock Protection"
+      }
+    },
+    {
+      keys: ["button color", "halluu button", "የአዝራር ቀለም", "midabka badhanka"],
+      val: {
+        OM: "Halluu Qabduu",
+        AM: "የአዝራር ቀለም",
+        SO: "Midabka Badhanka",
+        EN: "Button Color"
+      }
+    },
+    {
+      keys: ["text color", "halluu barreeffamaa", "የጽሁፍ ቀለም", "midabka qoraalka"],
+      val: {
+        OM: "Halluu Barreeffamaa",
+        AM: "የጽሁፍ ቀለም",
+        SO: "Midabka Qoraalka",
+        EN: "Text Color"
+      }
+    },
+    {
+      keys: ["save", "ol kaayi", "አስቀምጥ", "kaydi"],
+      val: {
+        OM: "Ol Kaayi",
+        AM: "አስቀምጥ",
+        SO: "Kaydi",
+        EN: "Save"
+      }
+    },
+    {
+      keys: ["items", "meeshaalee", "እቃዎች", "alaabta"],
+      val: {
+        OM: "Meeshaalee",
+        AM: "እቃዎች",
+        SO: "Alaabta",
+        EN: "Items"
+      }
+    },
+    {
+      keys: ["stock", "kuusaa", "ክምችት", "መጋዘን", "kaydka"],
+      val: {
+        OM: "Kuusaa",
+        AM: "ክምችት",
+        SO: "Kaydka",
+        EN: "Stock"
+      }
+    },
+    {
+      keys: ["stock (quantity)", "kuusaa (baay'ina)", "ክምችት (ብዛት)", "kaydka (tirada)"],
+      val: {
+        OM: "Kuusaa (Baay'ina)",
+        AM: "ክምችት (ብዛት)",
+        SO: "Kaydka (Tirada)",
+        EN: "Stock (Quantity)"
+      }
+    },
+    {
+      keys: ["sales", "gurgurtaa", "ሽያጭ", "iibka"],
+      val: {
+        OM: "Gurgurtaa",
+        AM: "ሽያጭ",
+        SO: "Iibka",
+        EN: "Sales"
+      }
+    },
+    {
+      keys: ["credits & repayment", "liqii & deebii", "ብድር እና ክፍያ", "amaahda & bixinta"],
+      val: {
+        OM: "Liqii & Deebii",
+        AM: "ብድር እና ክፍያ",
+        SO: "Amaahda & Bixinta",
+        EN: "Credits & Repayment"
+      }
+    },
+    {
+      keys: ["report", "gabaasa", "ሪፖርት", "warbixin"],
+      val: {
+        OM: "Gabaasa",
+        AM: "ሪፖርት",
+        SO: "Warbixin",
+        EN: "Report"
+      }
+    },
+    {
+      keys: ["customer order", "ajaja maamilaa", "የደንበኛ ትዕዛዝ", "dalabka macaamiisha"],
+      val: {
+        OM: "Ajaja Maamilaa",
+        AM: "የደንበኛ ትዕዛዝ",
+        SO: "Dalabka Macaamiisha",
+        EN: "Customer Order"
+      }
+    },
+    {
+      keys: ["chat (chat)", "haasaa (chat)", "ውይይት", "sheeko"],
+      val: {
+        OM: "Haasaa",
+        AM: "ውይይት",
+        SO: "Sheeko",
+        EN: "Chat"
+      }
+    },
+    {
+      keys: ["admin", "bulchiinsa", "አስተዳዳሪ", "maamule"],
+      val: {
+        OM: "Bulchiinsa",
+        AM: "አስተዳዳሪ",
+        SO: "Maamule",
+        EN: "Admin"
+      }
+    },
+    {
+      keys: ["total profit", "bu'aa waliigalaa", "አጠቃላይ ትርፍ", "faa'iidada guud"],
+      val: {
+        OM: "Bu'aa Waliigalaa",
+        AM: "አጠቃላይ ትርፍ",
+        SO: "Faa'iidada Guud",
+        EN: "Total Profit"
+      }
+    },
+    {
+      keys: ["shop", "dukkana", "መደብር", "dukaan"],
+      val: {
+        OM: "Dukkana",
+        AM: "መደብር",
+        SO: "Dukaan",
+        EN: "Shop"
+      }
+    },
+    {
+      keys: ["logout", "ba'i", "ውጣ", "bax"],
+      val: {
+        OM: "Ba'i",
+        AM: "ውጣ",
+        SO: "Bax",
+        EN: "Logout"
+      }
+    },
+    {
+      keys: ["account", "herrega", "ሂሳብ", "xisaab"],
+      val: {
+        OM: "Herrega",
+        AM: "ሂሳብ",
+        SO: "Xisaab",
+        EN: "Account"
+      }
+    }
+  ];
+
+  function normalizeCode(raw) {
+    const up = String(raw || "").trim().toUpperCase();
+    return VALID_LANGS.includes(up) ? up : null;
+  }
+
+  function getActiveLang() {
+    const urlLang = normalizeCode(new URLSearchParams(window.location.search).get("lang"));
+    const stLang = normalizeCode(localStorage.getItem(LANG_KEY));
+    const sel = document.querySelector("select");
+    const selLang = sel ? normalizeCode(sel.value) : null;
+
+    const chosen = urlLang || stLang || selLang || "OM";
+    localStorage.setItem(LANG_KEY, chosen);
+
+    if (sel && sel.value !== chosen) {
+      const opt = Array.from(sel.options).find((o) => normalizeCode(o.value) === chosen);
+      if (opt) sel.value = opt.value;
+    }
+
+    if (!urlLang) {
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set("lang", chosen);
+        window.history.replaceState({}, "", u.toString());
+      } catch (_) {}
+    }
+
+    return chosen;
+  }
+
+  function propagateLangToLinks(lang) {
+    document.querySelectorAll("a[href]").forEach((a) => {
+      const raw = a.getAttribute("href") || "";
+      if (!raw || raw.startsWith("#") || raw.startsWith("javascript:") || raw.startsWith("mailto:") || raw.startsWith("tel:")) {
+        return;
+      }
+      try {
+        const u = new URL(raw, window.location.origin);
+        if (u.origin === window.location.origin) {
+          u.searchParams.set("lang", lang);
+          a.setAttribute("href", u.pathname + u.search + u.hash);
+        }
+      } catch (_) {}
+    });
+  }
+
+  function applyTranslations(lang) {
+    document.title = SYS_BRAND[lang] || SYS_BRAND.OM;
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (!n.parentElement) continue;
+      const tag = n.parentElement.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") continue;
+      if ((n.nodeValue || "").trim()) textNodes.push(n);
+    }
+
+    textNodes.forEach((node) => {
+      const orig = node.nodeValue || "";
+      const trimmed = orig.trim();
+      const lower = trimmed.toLowerCase();
+
+      for (const item of FULL_MAP) {
+        if (item.keys.includes(lower) && item.val[lang]) {
+          node.nodeValue = orig.replace(trimmed, item.val[lang]);
+          return;
+        }
+      }
+
+      // Handle compound header like "SIRNA DALDALA • admin"
+      if (lower.includes("sirna daldala") || lower.includes("ibsa afran qallo") || lower.includes("trading system")) {
+        const updated = orig
+          .replace(/sirna daldala/gi, SYS_BRAND[lang] || SYS_BRAND.OM)
+          .replace(/ibsa afran qallo(?:\s+system)?/gi, SYS_BRAND[lang] || SYS_BRAND.OM)
+          .replace(/trading system/gi, SYS_BRAND[lang] || SYS_BRAND.OM);
+        if (updated !== orig) node.nodeValue = updated;
+      }
+    });
+  }
+
+  function runSync() {
+    const lang = getActiveLang();
+    propagateLangToLinks(lang);
+    applyTranslations(lang);
+  }
+
+  const sel = document.querySelector("select");
+  if (sel && !sel.__ibsaGlobalLangBound) {
+    sel.__ibsaGlobalLangBound = true;
+    sel.addEventListener("change", function () {
+      const next = normalizeCode(sel.value) || "OM";
+      localStorage.setItem(LANG_KEY, next);
+      const u = new URL(window.location.href);
+      u.searchParams.set("lang", next);
+      window.history.replaceState({}, "", u.toString());
+      runSync();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runSync);
+  } else {
+    runSync();
+  }
+  setTimeout(runSync, 200);
+  setTimeout(runSync, 700);
+})();
+</script>
+
 </body>
 </html>
