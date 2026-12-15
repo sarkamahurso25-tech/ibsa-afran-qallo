@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ db['config']['org_name'] }}</title>
+  <title>SIRNA DALDALA</title>
   <style>
     :root {
       --bg: linear-gradient(155deg, #fefce8 0%, #fef3c7 52%, #fde68a 100%);
@@ -5642,6 +5642,68 @@
   } else {
     mountCashOut();
   }
+})();
+</script>
+
+
+<style id="ibsaSingleDashboardStyle">
+  .ibsa-dup-dashboard-hidden {
+    display: none !important;
+  }
+</style>
+
+<script id="ibsaSingleDashboardScript">
+(function () {
+  if (window.__ibsaSingleDashboardBound) return;
+  window.__ibsaSingleDashboardBound = true;
+
+  function renameBrandAndKeepOneDashboard() {
+    document.title = "SIRNA DALDALA";
+
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (!node.parentElement) continue;
+      const tag = node.parentElement.tagName;
+      if (tag === "SCRIPT" || tag === "STYLE") continue;
+      if (/ibsa\s+afran\s+qallo/i.test(node.nodeValue || "")) {
+        textNodes.push(node);
+      }
+    }
+    textNodes.forEach((n) => {
+      n.nodeValue = n.nodeValue.replace(/ibsa\s+afran\s+qallo(?:\s+system)?/gi, "SIRNA DALDALA");
+    });
+
+    const dashEls = Array.from(document.querySelectorAll("section, div, article")).filter((el) => {
+      if (el.id === "ibsaDashThreeStrip" || el.id === "ibsaCashOutBox") return false;
+      const cls = (el.className || "").toString().toLowerCase();
+      const id = (el.id || "").toLowerCase();
+      const hasDashAttr = id.includes("dashboard") || cls.includes("dashboard");
+      if (!hasDashAttr) return false;
+      // Avoid hiding tiny buttons or nav links
+      const txt = (el.textContent || "").trim();
+      return txt.length > 80 && el.children.length >= 2;
+    });
+
+    // Keep only the first visible dashboard container; hide any extra duplicate dashboards
+    let keptFirst = false;
+    dashEls.forEach((el) => {
+      const insideKept = false;
+      if (!keptFirst && !insideKept) {
+        keptFirst = true;
+      } else {
+        el.classList.add("ibsa-dup-dashboard-hidden");
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renameBrandAndKeepOneDashboard);
+  } else {
+    renameBrandAndKeepOneDashboard();
+  }
+  setTimeout(renameBrandAndKeepOneDashboard, 250);
 })();
 </script>
 
