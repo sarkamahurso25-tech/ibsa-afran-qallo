@@ -5409,616 +5409,151 @@
 </script>
 
 
-<style id="ibsaSalesCashOutStyle">
-  #ibsaCashOutBox {
-    max-width: 780px;
-    margin: 12px auto 16px auto;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: #ffffff;
-    border: 1.5px solid #cbd5e1;
-  }
-  #ibsaCashOutTitle {
-    font-size: 13.5px;
-    font-weight: 800;
-    color: #1b365d;
-    margin-bottom: 8px;
-  }
-  .ibsa-cashout-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-  }
-  #ibsaCashOutAmount,
-  #ibsaCashOutReason {
-    padding: 8px 10px;
-    border: 1px solid #94a3b8;
-    border-radius: 8px;
-    font-size: 13px;
-    background: #f8fafc;
-    color: #0f172a;
-  }
-  #ibsaCashOutAmount {
-    width: 150px;
-  }
-  #ibsaCashOutReason {
-    flex: 1 1 200px;
-  }
-  #ibsaCashOutBtn {
-    padding: 8px 14px;
-    border: none;
-    border-radius: 8px;
-    background: #b45309;
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  #ibsaCashOutBtn:hover {
-    background: #92400e;
-  }
-  #ibsaCashOutMsg {
-    margin-top: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    min-height: 16px;
-  }
-</style>
 
-<script id="ibsaSalesCashOutScript">
+<script id="ibsaCleanBrandLangScript">
 (function () {
-  if (window.__ibsaSalesCashOutBound) return;
-  window.__ibsaSalesCashOutBound = true;
-
-  const LANG_KEY = "ibsa_selected_lang_v1";
-  const CO_LABELS = {
-    OM: {
-      heading: "Maallaqa Baasuu (Cash Out)",
-      amtPh: "Hanga (ETB)",
-      rsnPh: "Sababa baasii / yaadannoo",
-      btn: "Cash Out Galchi",
-      badAmt: "Maaloo hanga maallaqaa 0 ol ta'e galchi.",
-      saved: "Cash Out milkaa'inaan galmaa'eera.",
-      err: "Cash Out galchuu irratti rakkoon uumameera."
-    },
-    AM: {
-      heading: "ገንዘብ ማውጣት (Cash Out)",
-      amtPh: "መጠን (ETB)",
-      rsnPh: "የወጪ ምክንያት / ማስታወሻ",
-      btn: "Cash Out መዝግብ",
-      badAmt: "እባክዎ ከ0 በላይ የሆነ መጠን ያስገቡ።",
-      saved: "Cash Out በተሳካ ሁኔታ ተመዝግቧል።",
-      err: "Cash Out በመመዝገብ ላይ ችግር ተፈጥሯል።"
-    },
-    SO: {
-      heading: "Bixinta Lacagta (Cash Out)",
-      amtPh: "Qaddarka (ETB)",
-      rsnPh: "Sababta bixinta / qoraal",
-      btn: "Keydi Cash Out",
-      badAmt: "Fadlan geli qaddar ka weyn 0.",
-      saved: "Cash Out si guul leh ayaa loo keydiyay.",
-      err: "Cilad ayaa dhacday markii la keydinayay Cash Out."
-    },
-    EN: {
-      heading: "Cash Out",
-      amtPh: "Amount (ETB)",
-      rsnPh: "Reason / note",
-      btn: "Record Cash Out",
-      badAmt: "Please enter an amount greater than 0.",
-      saved: "Cash Out recorded successfully.",
-      err: "Failed to record Cash Out."
-    }
-  };
-
-  function isSalesRoute() {
-    const p = (window.location.pathname || "").toLowerCase().replace(/\/+$/, "");
-    return p.endsWith("/sales");
-  }
-
-  function getLang() {
-    const q = new URLSearchParams(window.location.search).get("lang");
-    if (q && CO_LABELS[q.toUpperCase()]) return q.toUpperCase();
-    const st = localStorage.getItem(LANG_KEY);
-    if (st && CO_LABELS[st.toUpperCase()]) return st.toUpperCase();
-    return "OM";
-  }
-
-  function refreshSummaryCards() {
-    fetch("/api/summary/cash-remaining-stock")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (!d) return;
-        const cEl = document.getElementById("ibsaDashCashVal");
-        const kEl = document.getElementById("ibsaDashLeftStockVal");
-        const netCash = d.net_cash !== undefined ? d.net_cash : (d.cash_remaining ?? 0);
-        if (cEl) cEl.textContent = `${Number(netCash || 0).toFixed(2)} ETB`;
-        if (kEl && Array.isArray(d.remaining_items)) {
-          const sum = d.remaining_items.reduce((a, it) => a + (Number(it && (it.qty ?? it.quantity ?? it.stock ?? 0)) || 0), 0);
-          if (sum > 0) kEl.textContent = `${sum}`;
-        }
-      })
-      .catch(() => {});
-  }
-
-  function mountCashOut() {
-    const existing = document.getElementById("ibsaCashOutBox");
-    if (!isSalesRoute()) {
-      if (existing) existing.remove();
-      return;
-    }
-
-    const lang = getLang();
-    const t = CO_LABELS[lang] || CO_LABELS.OM;
-
-    let box = existing;
-    if (!box) {
-      box = document.createElement("div");
-      box.id = "ibsaCashOutBox";
-      box.innerHTML = `
-        <div id="ibsaCashOutTitle"></div>
-        <div class="ibsa-cashout-row">
-          <input id="ibsaCashOutAmount" type="number" step="0.01" min="0.01" />
-          <input id="ibsaCashOutReason" type="text" />
-          <button id="ibsaCashOutBtn" type="button"></button>
-        </div>
-        <div id="ibsaCashOutMsg"></div>
-      `;
-
-      const strip = document.getElementById("ibsaDashThreeStrip");
-      if (strip && strip.parentNode) {
-        strip.parentNode.insertBefore(box, strip.nextSibling);
-      } else {
-        const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
-        host.prepend(box);
-      }
-
-      document.getElementById("ibsaCashOutBtn").addEventListener("click", function () {
-        const curLang = getLang();
-        const ct = CO_LABELS[curLang] || CO_LABELS.OM;
-        const amtInput = document.getElementById("ibsaCashOutAmount");
-        const rsnInput = document.getElementById("ibsaCashOutReason");
-        const msgEl = document.getElementById("ibsaCashOutMsg");
-
-        const amount = parseFloat(amtInput ? amtInput.value : "");
-        const reason = rsnInput ? rsnInput.value.trim() : "";
-
-        if (!amount || isNaN(amount) || amount <= 0) {
-          if (msgEl) {
-            msgEl.style.color = "#b91c1c";
-            msgEl.textContent = ct.badAmt;
-          }
-          return;
-        }
-
-        fetch("/api/cash-out", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ amount: amount, reason: reason })
-        })
-          .then((r) => r.json().then((data) => ({ ok: r.ok && data && data.ok !== false, data })))
-          .then(({ ok, data }) => {
-            if (!ok) {
-              if (msgEl) {
-                msgEl.style.color = "#b91c1c";
-                msgEl.textContent = (data && data.error) || ct.err;
-              }
-              return;
-            }
-            if (amtInput) amtInput.value = "";
-            if (rsnInput) rsnInput.value = "";
-            if (msgEl) {
-              msgEl.style.color = "#15803d";
-              msgEl.textContent = ct.saved;
-            }
-            const cEl = document.getElementById("ibsaDashCashVal");
-            if (cEl && data && data.net_cash !== undefined) {
-              cEl.textContent = `${Number(data.net_cash).toFixed(2)} ETB`;
-            } else {
-              refreshSummaryCards();
-            }
-          })
-          .catch(() => {
-            if (msgEl) {
-              msgEl.style.color = "#b91c1c";
-              msgEl.textContent = ct.err;
-            }
-          });
-      });
-    }
-
-    const titleEl = document.getElementById("ibsaCashOutTitle");
-    const amtEl = document.getElementById("ibsaCashOutAmount");
-    const rsnEl = document.getElementById("ibsaCashOutReason");
-    const btnEl = document.getElementById("ibsaCashOutBtn");
-    if (titleEl) titleEl.textContent = t.heading;
-    if (amtEl) amtEl.placeholder = t.amtPh;
-    if (rsnEl) rsnEl.placeholder = t.rsnPh;
-    if (btnEl) btnEl.textContent = t.btn;
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountCashOut);
-  } else {
-    mountCashOut();
-  }
-})();
-</script>
-
-
-<style id="ibsaSingleDashboardStyle">
-  .ibsa-dup-dashboard-hidden {
-    display: none !important;
-  }
-</style>
-
-<script id="ibsaSingleDashboardScript">
-(function () {
-  if (window.__ibsaSingleDashboardBound) return;
-  window.__ibsaSingleDashboardBound = true;
-
-  function renameBrandAndKeepOneDashboard() {
-    document.title = "SIRNA DALDALA";
-
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const textNodes = [];
-    let node;
-    while ((node = walker.nextNode())) {
-      if (!node.parentElement) continue;
-      const tag = node.parentElement.tagName;
-      if (tag === "SCRIPT" || tag === "STYLE") continue;
-      if (/ibsa\s+afran\s+qallo/i.test(node.nodeValue || "")) {
-        textNodes.push(node);
-      }
-    }
-    textNodes.forEach((n) => {
-      n.nodeValue = n.nodeValue.replace(/ibsa\s+afran\s+qallo(?:\s+system)?/gi, "SIRNA DALDALA");
-    });
-
-    const dashEls = Array.from(document.querySelectorAll("section, div, article")).filter((el) => {
-      if (el.id === "ibsaDashThreeStrip" || el.id === "ibsaCashOutBox") return false;
-      const cls = (el.className || "").toString().toLowerCase();
-      const id = (el.id || "").toLowerCase();
-      const hasDashAttr = id.includes("dashboard") || cls.includes("dashboard");
-      if (!hasDashAttr) return false;
-      // Avoid hiding tiny buttons or nav links
-      const txt = (el.textContent || "").trim();
-      return txt.length > 80 && el.children.length >= 2;
-    });
-
-    // Keep only the first visible dashboard container; hide any extra duplicate dashboards
-    let keptFirst = false;
-    dashEls.forEach((el) => {
-      const insideKept = false;
-      if (!keptFirst && !insideKept) {
-        keptFirst = true;
-      } else {
-        el.classList.add("ibsa-dup-dashboard-hidden");
-      }
-    });
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", renameBrandAndKeepOneDashboard);
-  } else {
-    renameBrandAndKeepOneDashboard();
-  }
-  setTimeout(renameBrandAndKeepOneDashboard, 250);
-})();
-</script>
-
-
-<script id="ibsaGlobalLangAndBrandScript">
-(function () {
-  if (window.__ibsaGlobalLangAndBrandBound) return;
-  window.__ibsaGlobalLangAndBrandBound = true;
+  if (window.__ibsaCleanBrandLangBound) return;
+  window.__ibsaCleanBrandLangBound = true;
 
   const LANG_KEY = "ibsa_selected_lang_v1";
   const VALID_LANGS = ["OM", "AM", "SO", "EN"];
 
-  const SYS_BRAND = {
+  const BRAND_BY_LANG = {
     OM: "SIRNA DALDALA",
-    AM: "የንግድ ሥርዓት (SIRNA DALDALA)",
-    SO: "NIDAAMKA GANACSIGA (SIRNA DALDALA)",
-    EN: "TRADING SYSTEM (SIRNA DALDALA)"
+    AM: "የንግድ ሥርዓት · SIRNA DALDALA",
+    SO: "NIDAAMKA GANACSIGA · SIRNA DALDALA",
+    EN: "TRADING SYSTEM · SIRNA DALDALA"
   };
 
-  // Exact full-text translations across OM, AM, SO, and EN
-  const FULL_MAP = [
-    {
-      keys: ["sirna daldala", "ibsa afran qallo", "ibsa afran qallo system", "trading system", "የንግድ ሥርዓት"],
-      val: SYS_BRAND
+  // Exact full-string translations (no recursive substring appending)
+  const EXACT_MAP = {
+    "cuunfaa olaanaa (1)": {
+      OM: "Cuunfaa Olaanaa (1)",
+      AM: "ዋና ማጠቃለያ (1)",
+      SO: "Guudmar Weyn (1)",
+      EN: "Main Summary (1)"
     },
-    {
-      keys: ["cuunfaa olaanaa (1)", "ዋና ማጠቃለያ (1)", "guudmar weyn (1)", "main summary (1)"],
-      val: {
-        OM: "Cuunfaa Olaanaa (1)",
-        AM: "ዋና ማጠቃለያ (1)",
-        SO: "Guudmar Weyn (1)",
-        EN: "Main Summary (1)"
-      }
+    "waajjira gidduu": {
+      OM: "Waajjira Gidduu",
+      AM: "ዋና ቢሮ",
+      SO: "Xafiiska Dhexe",
+      EN: "Head Office"
     },
-    {
-      keys: ["waajjira gidduu", "ዋና ቢሮ", "xafiiska dhexe", "head office"],
-      val: {
-        OM: "Waajjira Gidduu",
-        AM: "ዋና ቢሮ",
-        SO: "Xafiiska Dhexe",
-        EN: "Head Office"
-      }
+    "gatii waliigalaa": {
+      OM: "Gatii Waliigalaa",
+      AM: "ጠቅላላ ዋጋ",
+      SO: "Qiimaha Guud",
+      EN: "Total Value"
     },
-    {
-      keys: ["gatii waliigalaa", "ጠቅላላ ዋጋ", "qiimaha guud", "total value"],
-      val: {
-        OM: "Gatii Waliigalaa",
-        AM: "ጠቅላላ ዋጋ",
-        SO: "Qiimaha Guud",
-        EN: "Total Value"
-      }
+    "stock eegumsaa": {
+      OM: "Stock Eegumsaa",
+      AM: "የክምችት ጥበቃ",
+      SO: "Ilaalinta Kaydka",
+      EN: "Stock Protection"
     },
-    {
-      keys: ["stock eegumsaa", "የክምችት ጥበቃ", "ilaalinta kaydka", "stock protection"],
-      val: {
-        OM: "Stock Eegumsaa",
-        AM: "የክምችት ጥበቃ",
-        SO: "Ilaalinta Kaydka",
-        EN: "Stock Protection"
-      }
-    },
-    {
-      keys: ["button color", "halluu button", "የአዝራር ቀለም", "midabka badhanka"],
-      val: {
-        OM: "Halluu Qabduu",
-        AM: "የአዝራር ቀለም",
-        SO: "Midabka Badhanka",
-        EN: "Button Color"
-      }
-    },
-    {
-      keys: ["text color", "halluu barreeffamaa", "የጽሁፍ ቀለም", "midabka qoraalka"],
-      val: {
-        OM: "Halluu Barreeffamaa",
-        AM: "የጽሁፍ ቀለም",
-        SO: "Midabka Qoraalka",
-        EN: "Text Color"
-      }
-    },
-    {
-      keys: ["save", "ol kaayi", "አስቀምጥ", "kaydi"],
-      val: {
-        OM: "Ol Kaayi",
-        AM: "አስቀምጥ",
-        SO: "Kaydi",
-        EN: "Save"
-      }
-    },
-    {
-      keys: ["items", "meeshaalee", "እቃዎች", "alaabta"],
-      val: {
-        OM: "Meeshaalee",
-        AM: "እቃዎች",
-        SO: "Alaabta",
-        EN: "Items"
-      }
-    },
-    {
-      keys: ["stock", "kuusaa", "ክምችት", "መጋዘን", "kaydka"],
-      val: {
-        OM: "Kuusaa",
-        AM: "ክምችት",
-        SO: "Kaydka",
-        EN: "Stock"
-      }
-    },
-    {
-      keys: ["stock (quantity)", "kuusaa (baay'ina)", "ክምችት (ብዛት)", "kaydka (tirada)"],
-      val: {
-        OM: "Kuusaa (Baay'ina)",
-        AM: "ክምችት (ብዛት)",
-        SO: "Kaydka (Tirada)",
-        EN: "Stock (Quantity)"
-      }
-    },
-    {
-      keys: ["sales", "gurgurtaa", "ሽያጭ", "iibka"],
-      val: {
-        OM: "Gurgurtaa",
-        AM: "ሽያጭ",
-        SO: "Iibka",
-        EN: "Sales"
-      }
-    },
-    {
-      keys: ["credits & repayment", "liqii & deebii", "ብድር እና ክፍያ", "amaahda & bixinta"],
-      val: {
-        OM: "Liqii & Deebii",
-        AM: "ብድር እና ክፍያ",
-        SO: "Amaahda & Bixinta",
-        EN: "Credits & Repayment"
-      }
-    },
-    {
-      keys: ["report", "gabaasa", "ሪፖርት", "warbixin"],
-      val: {
-        OM: "Gabaasa",
-        AM: "ሪፖርት",
-        SO: "Warbixin",
-        EN: "Report"
-      }
-    },
-    {
-      keys: ["customer order", "ajaja maamilaa", "የደንበኛ ትዕዛዝ", "dalabka macaamiisha"],
-      val: {
-        OM: "Ajaja Maamilaa",
-        AM: "የደንበኛ ትዕዛዝ",
-        SO: "Dalabka Macaamiisha",
-        EN: "Customer Order"
-      }
-    },
-    {
-      keys: ["chat (chat)", "haasaa (chat)", "ውይይት", "sheeko"],
-      val: {
-        OM: "Haasaa",
-        AM: "ውይይት",
-        SO: "Sheeko",
-        EN: "Chat"
-      }
-    },
-    {
-      keys: ["admin", "bulchiinsa", "አስተዳዳሪ", "maamule"],
-      val: {
-        OM: "Bulchiinsa",
-        AM: "አስተዳዳሪ",
-        SO: "Maamule",
-        EN: "Admin"
-      }
-    },
-    {
-      keys: ["total profit", "bu'aa waliigalaa", "አጠቃላይ ትርፍ", "faa'iidada guud"],
-      val: {
-        OM: "Bu'aa Waliigalaa",
-        AM: "አጠቃላይ ትርፍ",
-        SO: "Faa'iidada Guud",
-        EN: "Total Profit"
-      }
-    },
-    {
-      keys: ["shop", "dukkana", "መደብር", "dukaan"],
-      val: {
-        OM: "Dukkana",
-        AM: "መደብር",
-        SO: "Dukaan",
-        EN: "Shop"
-      }
-    },
-    {
-      keys: ["logout", "ba'i", "ውጣ", "bax"],
-      val: {
-        OM: "Ba'i",
-        AM: "ውጣ",
-        SO: "Bax",
-        EN: "Logout"
-      }
-    },
-    {
-      keys: ["account", "herrega", "ሂሳብ", "xisaab"],
-      val: {
-        OM: "Herrega",
-        AM: "ሂሳብ",
-        SO: "Xisaab",
-        EN: "Account"
-      }
+    "stock xiqqaa (≤ 10.0)": {
+      OM: "Stock Xiqqaa (≤ 10.0)",
+      AM: "አነስተኛ ክምችት (≤ 10.0)",
+      SO: "Kayd Yar (≤ 10.0)",
+      EN: "Low Stock (≤ 10.0)"
     }
-  ];
+  };
 
-  function normalizeCode(raw) {
-    const up = String(raw || "").trim().toUpperCase();
-    return VALID_LANGS.includes(up) ? up : null;
+  function normLang(v) {
+    const u = String(v || "").trim().toUpperCase();
+    return VALID_LANGS.includes(u) ? u : null;
   }
 
-  function getActiveLang() {
-    const urlLang = normalizeCode(new URLSearchParams(window.location.search).get("lang"));
-    const stLang = normalizeCode(localStorage.getItem(LANG_KEY));
+  function getLang() {
+    const q = normLang(new URLSearchParams(window.location.search).get("lang"));
+    const s = normLang(localStorage.getItem(LANG_KEY));
     const sel = document.querySelector("select");
-    const selLang = sel ? normalizeCode(sel.value) : null;
-
-    const chosen = urlLang || stLang || selLang || "OM";
+    const o = sel ? normLang(sel.value) : null;
+    const chosen = q || s || o || "OM";
     localStorage.setItem(LANG_KEY, chosen);
-
-    if (sel && sel.value !== chosen) {
-      const opt = Array.from(sel.options).find((o) => normalizeCode(o.value) === chosen);
-      if (opt) sel.value = opt.value;
-    }
-
-    if (!urlLang) {
-      try {
-        const u = new URL(window.location.href);
-        u.searchParams.set("lang", chosen);
-        window.history.replaceState({}, "", u.toString());
-      } catch (_) {}
-    }
-
     return chosen;
   }
 
-  function propagateLangToLinks(lang) {
+  function cleanBrandString(str, lang) {
+    const brand = BRAND_BY_LANG[lang] || BRAND_BY_LANG.OM;
+    let out = String(str || "");
+    // Collapse repeated SIRNA DALDALA / TRADING SYSTEM chains once
+    out = out.replace(/(?:TRADING SYSTEM\s*(?:·|\(|\))\s*)*(?:SIRNA DALDALA\s*\)?\s*){2,}/gi, brand);
+    out = out.replace(/\(SIRNA DALDALA\)+/gi, "");
+    out = out.replace(/SIRNA DALDALA(?:\s*·\s*SIRNA DALDALA)+/gi, brand);
+    out = out.replace(/ibsa afran qallo(?:\s+system)?/gi, brand);
+    return out.trim();
+  }
+
+  function applyCleanState() {
+    const lang = getLang();
+    document.title = BRAND_BY_LANG[lang] || BRAND_BY_LANG.OM;
+
+    // Keep ?lang= synced on internal links without mutating text repeatedly
     document.querySelectorAll("a[href]").forEach((a) => {
-      const raw = a.getAttribute("href") || "";
-      if (!raw || raw.startsWith("#") || raw.startsWith("javascript:") || raw.startsWith("mailto:") || raw.startsWith("tel:")) {
-        return;
-      }
+      const href = a.getAttribute("href") || "";
+      if (!href || href.startsWith("#") || href.startsWith("javascript:") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
       try {
-        const u = new URL(raw, window.location.origin);
-        if (u.origin === window.location.origin) {
+        const u = new URL(href, window.location.origin);
+        if (u.origin === window.location.origin && u.searchParams.get("lang") !== lang) {
           u.searchParams.set("lang", lang);
           a.setAttribute("href", u.pathname + u.search + u.hash);
         }
       } catch (_) {}
     });
-  }
-
-  function applyTranslations(lang) {
-    document.title = SYS_BRAND[lang] || SYS_BRAND.OM;
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const textNodes = [];
+    const nodes = [];
     let n;
     while ((n = walker.nextNode())) {
       if (!n.parentElement) continue;
       const tag = n.parentElement.tagName;
       if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") continue;
-      if ((n.nodeValue || "").trim()) textNodes.push(n);
+      if ((n.nodeValue || "").trim()) nodes.push(n);
     }
 
-    textNodes.forEach((node) => {
-      const orig = node.nodeValue || "";
-      const trimmed = orig.trim();
+    nodes.forEach((node) => {
+      const raw = node.nodeValue || "";
+      const trimmed = raw.trim();
       const lower = trimmed.toLowerCase();
 
-      for (const item of FULL_MAP) {
-        if (item.keys.includes(lower) && item.val[lang]) {
-          node.nodeValue = orig.replace(trimmed, item.val[lang]);
-          return;
+      if (EXACT_MAP[lower] && EXACT_MAP[lower][lang]) {
+        const nextVal = EXACT_MAP[lower][lang];
+        if (trimmed !== nextVal) {
+          node.nodeValue = raw.replace(trimmed, nextVal);
         }
+        return;
       }
 
-      // Handle compound header like "SIRNA DALDALA • admin"
-      if (lower.includes("sirna daldala") || lower.includes("ibsa afran qallo") || lower.includes("trading system")) {
-        const updated = orig
-          .replace(/sirna daldala/gi, SYS_BRAND[lang] || SYS_BRAND.OM)
-          .replace(/ibsa afran qallo(?:\s+system)?/gi, SYS_BRAND[lang] || SYS_BRAND.OM)
-          .replace(/trading system/gi, SYS_BRAND[lang] || SYS_BRAND.OM);
-        if (updated !== orig) node.nodeValue = updated;
+      if (/sirna daldala|trading system|ibsa afran qallo/i.test(trimmed)) {
+        const cleaned = cleanBrandString(trimmed, lang);
+        if (cleaned && cleaned !== trimmed) {
+          node.nodeValue = raw.replace(trimmed, cleaned);
+        }
       }
     });
   }
 
-  function runSync() {
-    const lang = getActiveLang();
-    propagateLangToLinks(lang);
-    applyTranslations(lang);
-  }
-
   const sel = document.querySelector("select");
-  if (sel && !sel.__ibsaGlobalLangBound) {
-    sel.__ibsaGlobalLangBound = true;
+  if (sel && !sel.__ibsaCleanBound) {
+    sel.__ibsaCleanBound = true;
     sel.addEventListener("change", function () {
-      const next = normalizeCode(sel.value) || "OM";
+      const next = normLang(sel.value) || "OM";
       localStorage.setItem(LANG_KEY, next);
-      const u = new URL(window.location.href);
-      u.searchParams.set("lang", next);
-      window.history.replaceState({}, "", u.toString());
-      runSync();
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set("lang", next);
+        window.history.replaceState({}, "", u.toString());
+      } catch (_) {}
+      applyCleanState();
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runSync);
+    document.addEventListener("DOMContentLoaded", applyCleanState);
   } else {
-    runSync();
+    applyCleanState();
   }
-  setTimeout(runSync, 200);
-  setTimeout(runSync, 700);
 })();
 </script>
 
