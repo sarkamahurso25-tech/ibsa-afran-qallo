@@ -5557,5 +5557,22 @@
 })();
 </script>
 
+
+<script id="ibsaDashboardLiveSyncScript">
+(function () {
+  if (window.__ibsaDashboardLiveSyncBound) return;
+  window.__ibsaDashboardLiveSyncBound = true;
+
+  // Clear stale localStorage keys that might hold old item/sales/dashboard state
+  try {
+    Object.keys(localStorage).forEach((k) => {
+      if (/ibsa.*(items|sales|stock|dash|kpi|store)/i.test(k)) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch (_) {}
+})();
+</script>
+
 </body>
 </html>

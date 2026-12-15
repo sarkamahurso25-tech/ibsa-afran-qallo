@@ -778,8 +778,17 @@ def items():
                 msg = "Gatii bittaa/gurgurtaa fi meeshaan sirreeffameera."
         elif action == "delete":
             iid = int(safe_float(request.form.get("item_id"), 0))
-            it = next((x for x in db["items"] if x.get("id") == iid), None)
+            req_code = (request.form.get("code") or "").strip().lower()
+            req_name = (request.form.get("name") or "").strip().lower()
+            it = next(
+                (x for x in db["items"] if x.get("id") == iid),
+                None
+            ) or next(
+                (x for x in db["items"] if (req_code and str(x.get("code") or "").strip().lower() == req_code) or (req_name and str(x.get("name") or "").strip().lower() == req_name)),
+                None
+            )
             if it:
+                iid = it.get("id")
                 del_code = str(it.get("code") or "").strip().lower()
                 del_name = str(it.get("name") or "").strip().lower()
                 db["items"] = [x for x in db["items"] if x.get("id") != iid]
