@@ -336,6 +336,22 @@ def load_db():
     except Exception:
         return base
 
+
+def _sync_unified_after_item_delete(db):
+    try:
+        data_dir = os.environ.get("IBSA_DATA_DIR") or ("/tmp/ibsa_data" if os.path.isdir("/tmp") else DATA_DIR)
+        os.makedirs(data_dir, exist_ok=True)
+        store_path = os.path.join(data_dir, "unified_commerce_store.json")
+        state = {
+            "items": db.get("items") if isinstance(db.get("items"), list) else [],
+            "stock": db.get("stock_history") if isinstance(db.get("stock_history"), list) else [],
+            "sales": db.get("sales") if isinstance(db.get("sales"), list) else [],
+        }
+        with open(store_path, "w", encoding="utf-8") as sf:
+            json.dump(state, sf, ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+
 def save_db(d):
     with open(DB_FILE, "w", encoding="utf-8") as f:
         json.dump(d, f, indent=2, ensure_ascii=False)
@@ -788,7 +804,10 @@ def items():
                     "note": "Meeshaan haqameera",
                     "timestamp": now_ts(),
                 })
+                if not db.get("items"):
+                    db["sales"] = []
                 save_db(db)
+                _sync_unified_after_item_delete(db)
                 msg = "Meeshaan haqameera."
 
     edit_id = request.args.get("edit_id", type=int)
