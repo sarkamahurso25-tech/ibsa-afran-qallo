@@ -1101,7 +1101,7 @@
               {% endfor %}
             </select>
           </div>
-          <div><label>{{ t.qty }} (+ / -)</label><input type="number" step="any" name="add_qty" value="10" required /></div>
+          <div><label>{{ t.qty }} (+ / -)</label><input type="text" inputmode="decimal" name="add_qty" placeholder="-5 or 10" required /></div>
           <div><label>{{ t.note_lbl }}</label><input name="note" value="{{ t.stock }}" /></div>
         </div>
         <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>

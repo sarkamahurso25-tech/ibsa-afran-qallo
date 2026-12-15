@@ -844,7 +844,7 @@ def stock():
                 "id": next_id(db["stock_history"]),
                 "code": it.get("code", ""),
                 "item_name": it.get("name", ""),
-                "type": "STOCK_IN" if add_q > 0 else "STOCK_ADJ",
+                "type": "STOCK_IN" if add_q > 0 else "STOCK_OUT",
                 "change_qty": add_q,
                 "after_qty": it["qty"],
                 "note": note,
