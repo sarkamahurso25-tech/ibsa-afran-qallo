@@ -5574,5 +5574,21 @@
 })();
 </script>
 
+
+<script id="ibsaNativeItemDeleteFix">
+(function () {
+  if (window.__ibsaNativeItemDeleteFixBound) return;
+  window.__ibsaNativeItemDeleteFixBound = true;
+  document.addEventListener("submit", function (ev) {
+    const form = ev.target;
+    if (!form || form.tagName !== "FORM") return;
+    const act = form.querySelector('input[name="action"][value="delete"]');
+    if (!act) return;
+    // Allow native POST submission to /items so backend deletes from _db.json cleanly
+    ev.stopImmediatePropagation();
+  }, true);
+})();
+</script>
+
 </body>
 </html>
