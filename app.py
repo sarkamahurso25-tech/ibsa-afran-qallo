@@ -352,6 +352,24 @@ def _sync_unified_after_item_delete(db):
     except Exception:
         pass
 
+
+def _record_cashbook_and_sync(db, entry_type, amount, note, ref_code="", ref_item=""):
+    if not isinstance(db.get("cash_book"), list):
+        db["cash_book"] = []
+    db["cash_book"].insert(0, {
+        "id": next_id(db["cash_book"]),
+        "type": entry_type,
+        "amount": round(safe_float(amount, 0.0), 2),
+        "code": ref_code or "",
+        "item_name": ref_item or "",
+        "note": note or "",
+        "timestamp": now_ts(),
+    })
+    try:
+        _sync_unified_after_item_delete(db)
+    except Exception:
+        pass
+
 def save_db(d):
     with open(DB_FILE, "w", encoding="utf-8") as f:
         json.dump(d, f, indent=2, ensure_ascii=False)
@@ -840,16 +858,20 @@ def stock():
             err = "Baay'inni kuusaa zeeroo gadi ta'uu hin danda'u."
         else:
             it["qty"] = round(safe_float(it.get("qty"), 0.0) + add_q, 4)
+            ev_type = "STOCK_IN" if add_q > 0 else "STOCK_OUT"
             db["stock_history"].insert(0, {
                 "id": next_id(db["stock_history"]),
                 "code": it.get("code", ""),
                 "item_name": it.get("name", ""),
-                "type": "STOCK_IN" if add_q > 0 else "STOCK_OUT",
+                "type": ev_type,
                 "change_qty": add_q,
                 "after_qty": it["qty"],
                 "note": note,
                 "timestamp": now_ts(),
             })
+            cb_amt = abs(add_q) * safe_float(it.get("buy_price"), 0.0)
+            cb_type = "CASH_OUT (STOCK_IN)" if add_q > 0 else "CASH_ADJ (STOCK_OUT)"
+            _record_cashbook_and_sync(db, cb_type, cb_amt, note, it.get("code", ""), it.get("name", ""))
             save_db(db)
             msg = "Kuusaan haaromfameera."
     return render_template("index.html", **ui_context(db, "stock", msg, err))
