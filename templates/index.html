@@ -5304,259 +5304,6 @@
 </script>
 
 
-<style id="ibsaDashboardThreeCardsStyle">
-  #ibsaDashThreeStrip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-    gap: 10px;
-    max-width: 780px;
-    margin: 14px auto;
-    justify-content: center;
-    text-align: center;
-  }
-  .ibsa-dash-3-card {
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: #fffdf7;
-    border: 1.5px solid #d69e2e;
-    color: #1b365d;
-  }
-  .ibsa-dash-3-title {
-    font-size: 12.5px;
-    font-weight: 800;
-    color: #1b365d;
-    margin-bottom: 5px;
-  }
-  .ibsa-dash-3-val {
-    font-size: 18px;
-    font-weight: 800;
-    color: #111827;
-  }
-  .ibsa-dash-3-sub {
-    font-size: 11.5px;
-    color: #4a5568;
-    margin-top: 4px;
-  }
-</style>
-
-<script id="ibsaDashboardThreeCardsScript">
-(function () {
-  if (window.__ibsaDashboardThreeCardsBound) return;
-  window.__ibsaDashboardThreeCardsBound = true;
-
-  const LANG_KEY = "ibsa_selected_lang_v1";
-  const LABELS = {
-    OM: {
-      cashBook: "Cash Book",
-      dailySale: "Daily Sales",
-      leftStock: "Remaining Stock",
-      cashSub: "Hafee maallaqa cash / baasii & galii",
-      saleSub: "Waliigala gurgurtaa har'aa",
-      stockSub: "Meeshaa kuusaa keessa jiru"
-    },
-    AM: {
-      cashBook: "Cash Book",
-      dailySale: "Daily Sales",
-      leftStock: "Remaining Stock",
-      cashSub: "ቀሪ የጥሬ ገንዘብ / ገቢ እና ወጪ",
-      saleSub: "የዛሬ ጠቅላላ ሽያጭ",
-      stockSub: "በክምችት ያለ እቃ"
-    },
-    SO: {
-      cashBook: "Cash Book",
-      dailySale: "Daily Sales",
-      leftStock: "Remaining Stock",
-      cashSub: "Hadhaaga lacagta caddaanka / gelid & bixid",
-      saleSub: "Wadarta iibka maanta",
-      stockSub: "Alaabta kaydka ku jirta"
-    },
-    EN: {
-      cashBook: "Cash Book",
-      dailySale: "Daily Sales",
-      leftStock: "Remaining Stock",
-      cashSub: "Cash balance / in & out",
-      saleSub: "Today's total sales",
-      stockSub: "Items left in store"
-    }
-  };
-
-  function isDashboardBottomRoute() {
-    const p = (window.location.pathname || "").toLowerCase().replace(/\/+\$/, "");
-    const hasDashCards = !!document.querySelector(".grid-4 .gold-card");
-    return p === "" || p.endsWith("/dashboard") || hasDashCards;
-  }
-
-  function getLang() {
-    const q = new URLSearchParams(window.location.search).get("lang");
-    if (q && LABELS[q.toUpperCase()]) return q.toUpperCase();
-    const st = localStorage.getItem(LANG_KEY);
-    if (st && LABELS[st.toUpperCase()]) return st.toUpperCase();
-    return "OM";
-  }
-
-  function computeStockFromDom() {
-    let total = 0;
-    const bodyTxt = document.body ? document.body.innerText : "";
-    const m = bodyTxt.match(/(?:Kuusaa\s*\(Baay'ina\)|መጋዘን\s*\(ብዛት\)|Stock\s*\(Quantity\)|Kuusaa)[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i);
-    if (m) total = parseFloat(m[1]) || 0;
-    if (total === 0) {
-      document.querySelectorAll("select").forEach((sel) => {
-        const txtAll = (sel.innerText || "").toLowerCase();
-        if (txtAll.includes("sell price") || txtAll.includes("keesa") || txtAll.includes("pcs") || txtAll.includes("bar")) {
-          Array.from(sel.options || []).forEach((opt) => {
-            const om = (opt.textContent || "").match(/—\s*[^\n(]+?\s*-\s*([0-9]+(?:\.[0-9]+)?)/);
-            if (om) {
-              const val = parseFloat(om[1]);
-              if (!isNaN(val)) total += val;
-            }
-          });
-        }
-      });
-    }
-    return total;
-  }
-
-  function computeSalesFromDom() {
-    let total = 0;
-    const bodyTxt = document.body ? document.body.innerText : "";
-    const m = bodyTxt.match(/(?:Waliigala Bu'aa|Total Profit|ጠቅላላ ትርፍ)[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i);
-    if (m) total = parseFloat(m[1]) || 0;
-    return total;
-  }
-
-  function findDashboardBottomAnchor() {
-    const cards = Array.from(document.querySelectorAll(".gold-card, .card"));
-    for (let i = cards.length - 1; i >= 0; i--) {
-      const c = cards[i];
-      if (c.id === "ibsaDashThreeStrip") continue;
-      if (c.closest("#ibsaDashThreeStrip")) continue;
-      if (c.offsetParent !== null) return c;
-    }
-    return null;
-  }
-
-  function renderDashThree() {
-    const existing = document.getElementById("ibsaDashThreeStrip");
-    if (!isDashboardBottomRoute()) {
-      if (existing) existing.remove();
-      return;
-    }
-
-    const lang = getLang();
-    const t = LABELS[lang] || LABELS.OM;
-    const anchor = findDashboardBottomAnchor();
-    if (!anchor || !anchor.parentNode) return;
-
-    let strip = existing;
-    if (!strip) {
-      strip = document.createElement("div");
-      strip.id = "ibsaDashThreeStrip";
-      strip.style.marginTop = "14px";
-    }
-    if (anchor.nextSibling !== strip) {
-      anchor.parentNode.insertBefore(strip, anchor.nextSibling);
-    }
-
-    const domStock = computeStockFromDom();
-    const domSalesFallback = computeSalesFromDom();
-
-    strip.innerHTML = `
-      <div class="ibsa-dash-3-card">
-        <div class="ibsa-dash-3-title">${t.cashBook}</div>
-        <div class="ibsa-dash-3-val" id="ibsaDashCashVal">0.00 ETB</div>
-        <div class="ibsa-dash-3-sub">${t.cashSub}</div>
-      </div>
-      <div class="ibsa-dash-3-card">
-        <div class="ibsa-dash-3-title">${t.dailySale}</div>
-        <div class="ibsa-dash-3-val" id="ibsaDashDailySaleVal">${domSalesFallback.toFixed(2)} ETB</div>
-        <div class="ibsa-dash-3-sub">${t.saleSub}</div>
-      </div>
-      <div class="ibsa-dash-3-card">
-        <div class="ibsa-dash-3-title">${t.leftStock}</div>
-        <div class="ibsa-dash-3-val" id="ibsaDashLeftStockVal">${domStock}</div>
-        <div class="ibsa-dash-3-sub">${t.stockSub}</div>
-      </div>
-    `;
-
-    fetch("/api/summary/cash-remaining-stock")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        const cEl = document.getElementById("ibsaDashCashVal");
-        const sEl = document.getElementById("ibsaDashDailySaleVal");
-        const kEl = document.getElementById("ibsaDashLeftStockVal");
-
-        let stockSum = domStock;
-        let cashVal = 0;
-
-        if (d) {
-          const netCash = d.net_cash !== undefined ? d.net_cash : (d.cash_remaining !== undefined ? d.cash_remaining : 0);
-          cashVal = Number(netCash || 0) || 0;
-
-          if (Array.isArray(d.remaining_items) && d.remaining_items.length > 0) {
-            stockSum = d.remaining_items.reduce((acc, it) => {
-              if (typeof it === "number") return acc + it;
-              if (it && typeof it === "object") {
-                const q = Number(it.qty ?? it.quantity ?? it.remaining_qty ?? it.stock ?? 0);
-                return acc + (isNaN(q) ? 0 : q);
-              }
-              return acc;
-            }, 0);
-          } else if (d.remaining_stock !== undefined || d.total_stock !== undefined) {
-            const apiStock = Number(d.remaining_stock ?? d.total_stock ?? 0) || 0;
-            if (apiStock > 0 || domStock === 0) stockSum = apiStock;
-          }
-        }
-
-        if (kEl) kEl.textContent = `${stockSum}`;
-
-        fetch("/api/sales")
-          .then((r) => (r.ok ? r.json() : null))
-          .then((sd) => {
-            let dailyTotal = (d && (d.daily_sales !== undefined || d.total_sales !== undefined))
-              ? (Number(d.daily_sales ?? d.total_sales ?? 0) || 0)
-              : domSalesFallback;
-
-            if (sd) {
-              const list = Array.isArray(sd) ? sd : (sd.sales || sd.items || sd.records || []);
-              if (Array.isArray(list) && list.length > 0) {
-                const todayStr = new Date().toISOString().slice(0, 10);
-                let sumToday = 0;
-                let sumAll = 0;
-                list.forEach((row) => {
-                  if (!row || typeof row !== "object") return;
-                  const amt = Number(row.total ?? row.amount ?? row.price ?? 0);
-                  if (isNaN(amt)) return;
-                  sumAll += amt;
-                  const dt = String(row.date || row.created_at || row.timestamp || "");
-                  if (!dt || dt.startsWith(todayStr)) sumToday += amt;
-                });
-                if (sumToday > 0) dailyTotal = sumToday;
-                else if (dailyTotal === 0 && sumAll > 0) dailyTotal = sumAll;
-                if (cashVal === 0 && sumAll > 0) cashVal = sumAll;
-              }
-            }
-
-            if (sEl) sEl.textContent = `${dailyTotal.toFixed(2)} ETB`;
-            if (cEl) cEl.textContent = `${cashVal.toFixed(2)} ETB`;
-          })
-          .catch(() => {
-            if (cEl) cEl.textContent = `${cashVal.toFixed(2)} ETB`;
-          });
-      })
-      .catch(() => {});
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", renderDashThree);
-  } else {
-    renderDashThree();
-  }
-  window.addEventListener("load", renderDashThree);
-})();
-</script>
-
-
-
 <script id="ibsaCleanBrandLangScript">
 (function () {
   if (window.__ibsaCleanBrandLangBound) return;
@@ -5705,23 +5452,6 @@
 </script>
 
 
-<script id="ibsaDashboardLiveSyncScript">
-(function () {
-  if (window.__ibsaDashboardLiveSyncBound) return;
-  window.__ibsaDashboardLiveSyncBound = true;
-
-  // Clear stale localStorage keys that might hold old item/sales/dashboard state
-  try {
-    Object.keys(localStorage).forEach((k) => {
-      if (/ibsa.*(items|sales|stock|dash|kpi|store)/i.test(k)) {
-        localStorage.removeItem(k);
-      }
-    });
-  } catch (_) {}
-})();
-</script>
-
-
 <script id="ibsaNativeItemDeleteFix">
 (function () {
   if (window.__ibsaNativeItemDeleteFixBound) return;
@@ -5863,147 +5593,6 @@
 </script>
 
 
-<script id="ibsaForceItemsAndCalcVisibleScript">
-(function () {
-  if (window.__ibsaForceItemsAndCalcBound) return;
-  window.__ibsaForceItemsAndCalcBound = true;
-
-  function ensureItemsVisible() {
-    const p = (window.location.pathname || "").toLowerCase();
-    if (!p.includes("/items")) return;
-
-    const mainHost = document.querySelector("main, .container, .dashboard-wrap") || document.body;
-    if (mainHost) {
-      mainHost.style.display = "block";
-      mainHost.style.visibility = "visible";
-      mainHost.style.opacity = "1";
-    }
-
-    // Unhide any hidden cards, forms, tables, or sections inside items view
-    document.querySelectorAll(".card, .gold-card, form, table, .grid-2, .grid-3, .grid-4").forEach((el) => {
-      if (!el || el.id === "calcBox" || el.closest("#calcBox")) return;
-      const st = window.getComputedStyle(el);
-      if (st.display === "none") {
-        el.style.setProperty("display", el.tagName === "TABLE" ? "table" : "block", "important");
-      }
-      if (st.visibility === "hidden") {
-        el.style.setProperty("visibility", "visible", "important");
-      }
-      if (parseFloat(st.opacity || "1") === 0) {
-        el.style.setProperty("opacity", "1", "important");
-      }
-    });
-
-    // If items form/table is still missing in DOM, inject fallback from current page state
-    const hasItemInput = !!document.querySelector("input[name='name']");
-    if (!hasItemInput && mainHost) {
-      const existingFallback = document.getElementById("ibsaItemsFallbackCard");
-      if (!existingFallback) {
-        const card = document.createElement("div");
-        card.id = "ibsaItemsFallbackCard";
-        card.className = "card";
-        card.style.cssText = "display:block!important;visibility:visible!important;opacity:1!important;margin-top:12px;";
-        card.innerHTML = `
-          <h3>Items / Meeshaalee Galchuu</h3>
-          <form method="POST">
-            <input type="hidden" name="action" value="add" />
-            <div class="grid-3">
-              <div><label>Code</label><input name="code" placeholder="IAQ-001" /></div>
-              <div><label>Item Name</label><input name="name" required /></div>
-              <div><label>Category</label><input name="category" placeholder="Meeshaa Ijaarsaa" /></div>
-              <div><label>Unit</label><input name="unit" placeholder="Pcs / Keesa" /></div>
-              <div><label>Buy Price</label><input type="number" step="any" name="buy_price" value="0" /></div>
-              <div><label>Sell Price</label><input type="number" step="any" name="sell_price" value="0" /></div>
-              <div><label>Quantity</label><input type="number" step="any" name="qty" value="0" /></div>
-            </div>
-            <div style="margin-top:12px;"><button class="btn" type="submit">Save</button></div>
-          </form>
-        `;
-        const navWrap = mainHost.querySelector(".nav");
-        if (navWrap && navWrap.parentNode) {
-          navWrap.parentNode.insertBefore(card, navWrap.nextSibling);
-        } else {
-          mainHost.appendChild(card);
-        }
-      }
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", ensureItemsVisible);
-  } else {
-    ensureItemsVisible();
-  }
-  window.addEventListener("load", ensureItemsVisible);
-  setTimeout(ensureItemsVisible, 250);
-  setTimeout(ensureItemsVisible, 800);
-})();
-</script>
-
-
-<script id="ibsaLoginPageOnlyGuard">
-(function() {
-  var isLoginPage = {{ 'true' if page == 'login' else 'false' }};
-  function syncLoginView() {
-    var lf = document.getElementById("loginForms");
-    var cov = document.getElementById("ibsaCoverCard");
-    if (!isLoginPage) {
-      if (lf) lf.remove();
-      return;
-    }
-    if (lf && !lf.dataset.openedByUser) {
-      lf.classList.add("login-hidden-init");
-      lf.style.setProperty("display", "none", "important");
-    }
-    if (cov) {
-      cov.style.display = "block";
-      cov.style.visibility = "visible";
-      cov.style.opacity = "1";
-    }
-  }
-  var prevGo = window.goToLoginForm;
-  window.goToLoginForm = function() {
-    var lf = document.getElementById("loginForms");
-    if (lf) {
-      lf.dataset.openedByUser = "1";
-      lf.classList.remove("login-hidden-init");
-      lf.style.setProperty("display", "grid", "important");
-      lf.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    if (typeof prevGo === "function") {
-      try { prevGo(); } catch (e) {}
-    }
-  };
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", syncLoginView);
-  } else {
-    syncLoginView();
-  }
-})();
-</script>
-
-<script id="ibsaLoginCleanTables">
-(function() {
-  var curPage = "{{ page }}";
-  function hideStrayLoginTables() {
-    if (curPage === "login") {
-      document.querySelectorAll("table").forEach(function(tb) {
-        if (!tb.closest("#loginForms") && !tb.closest("#ibsaCoverCard")) {
-          var wrap = tb.closest(".card, .gold-card, .gold-cover");
-          if (wrap) wrap.style.setProperty("display", "none", "important");
-          else tb.style.setProperty("display", "none", "important");
-        }
-      });
-    }
-  }
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideStrayLoginTables);
-  } else {
-    hideStrayLoginTables();
-  }
-})();
-</script>
-
 <script id="ibsaStaticCalcLock">
 (function() {
   function lockCalcBox() {
@@ -6040,80 +5629,24 @@
 })();
 </script>
 
-<script id="ibsaDashboardCardsAndNextNav">
-(function() {
-  var curPage = ("{{ page }}" || "").toLowerCase();
-  var pathLower = (window.location.pathname || "").toLowerCase();
-  var isDash = (curPage === "dashboard") || pathLower.endsWith("/dashboard") || pathLower === "/";
-
-  function enforceDashboardOnlyCards() {
-    if (isDash) return;
-    // Hide stray Meeshaalee / Seenaa Kuusaa cards rendered outside dashboard
-    document.querySelectorAll(".card, .gold-card, .gold-cover").forEach(function(box) {
-      if (!box || box.id === "calcBox" || box.closest("#calcBox")) return;
-      if (box.querySelector('form[action*="items"], input[name="buy_price"], input[name="sell_price"]')) return;
-      var txt = (box.textContent || "").toLowerCase();
-      var hasStockHistory = txt.includes("seenaa kuusaa") || txt.includes("stock history") || txt.includes("new_item");
-      var hasItemsOnlyTable = !box.querySelector("form") && (txt.includes("gatii bittaa") || txt.includes("buy price") || txt.includes("maqaameeshaa") || txt.includes("maqaa meeshaa"));
-      if ((hasStockHistory || hasItemsOnlyTable) && curPage !== "items" && curPage !== "stock") {
-        box.style.setProperty("display", "none", "important");
-      } else if (hasStockHistory && curPage === "items") {
-        box.style.setProperty("display", "none", "important");
-      }
-    });
+<style id="ibsaCleanCoreLayoutStyle">
+  .style-bar {
+    display: none !important;
   }
-
-  function wireNextButton() {
-    var nb = document.getElementById("ibsaNextPageBtn");
-    if (!nb) return;
-    var order = ["dashboard", "items", "stock", "sales", "credits", "reports", "shop", "chat", "admin", "backup"];
-    var idx = order.indexOf(curPage);
-    var nextPage = (idx >= 0 && idx + 1 < order.length) ? order[idx + 1] : "dashboard";
-    var url = new URL(window.location.href);
-    var lang = url.searchParams.get("lang") || "OM";
-    nb.setAttribute("href", "/" + nextPage + "?lang=" + encodeURIComponent(lang) + "&solo=1");
+  .ibsa-dash-back-bar {
+    display: none !important;
   }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function() {
-      enforceDashboardOnlyCards();
-      wireNextButton();
-    });
-  } else {
-    enforceDashboardOnlyCards();
-    wireNextButton();
-  }
-})();
-</script>
-
-
-
-
-<style id="ibsaUnifiedCleanLayoutStyle">
   .nav {
     display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)) !important;
     gap: 6px !important;
     margin-bottom: 12px !important;
-    visibility: visible !important;
-    opacity: 1 !important;
   }
   .nav a {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-  .grid-4, .grid-3, .grid-2, .gold-card, .card {
-    position: relative;
-    box-sizing: border-box;
-  }
-  .grid-4 {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin-bottom: 12px;
+    text-align: center !important;
   }
   .card table {
     min-width: 560px;
@@ -6122,95 +5655,81 @@
     white-space: nowrap;
     padding: 8px 7px;
   }
-  .dock, .no-print.dock {
-    position: relative !important;
-    z-index: 15 !important;
-    margin: 12px 0 16px !important;
-  }
-  #calcBox, .calc-box, [id="calcBox"] {
-    max-width: min(420px, 92vw) !important;
-    width: min(420px, 92vw) !important;
-    max-height: 82vh !important;
-    overflow-y: auto !important;
-    z-index: 9999 !important;
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35) !important;
-  }
 </style>
-<script id="ibsaUnifiedCleanLayoutScript">
+<script id="ibsaCleanCoreLayoutScript">
 (function() {
   var pageName = ("{{ page }}" || "").trim().toLowerCase();
   var pathName = (window.location.pathname || "").trim().toLowerCase();
-  var isDash = (pageName === "dashboard") || /(?:^|\/)dashboard\/?$/.test(pathName) || pathName === "/";
-  var isItems = (pageName === "items") || /(?:^|\/)items\/?$/.test(pathName);
-
-  function keepNavVisible() {
-    document.querySelectorAll(".nav, .nav *").forEach(function(el) {
-      if (el.style && el.style.display === "none") {
-        el.style.display = "";
-      }
-      el.style.visibility = "visible";
-      el.style.opacity = "1";
-    });
+  if (!pageName) {
+    var m = pathName.match(/^\/([a-z0-9_-]+)/i);
+    pageName = (m && m[1]) ? m[1].toLowerCase() : "dashboard";
   }
 
-  function cleanDashboardView() {
-    if (!isDash) return;
-    keepNavVisible();
-    document.querySelectorAll("*").forEach(function(el) {
-      var txt = (el.textContent || "").trim();
-      if (txt === "Ol Kaayi" && el.children.length === 0) {
-        var box = el.closest("button, a, div, span") || el;
-        box.style.display = "none";
+  var isItems = (pageName === "items");
+
+  function hideStyleBarAndDashNavBar() {
+    document.querySelectorAll(".style-bar, .ibsa-dash-back-bar").forEach(function(el) {
+      el.style.setProperty("display", "none", "important");
+    });
+
+    document.querySelectorAll(".card, .gold-card").forEach(function(card) {
+      if (!card || card.id === "calcBox" || card.closest("#calcBox")) return;
+      var hasColorInput = !!card.querySelector('input[type="color"]');
+      var txt = ((card.innerText || card.textContent) || "").toLowerCase();
+      if (hasColorInput && (txt.includes("sirna daldala") || txt.includes("halluu button") || txt.includes("ol kaayi"))) {
+        card.style.setProperty("display", "none", "important");
       }
     });
-    document.querySelectorAll(".ibsa-dash-back-bar").forEach(function(bar) {
-      bar.style.display = "none";
-    });
+
+    var nav = document.querySelector(".nav");
+    if (nav) {
+      nav.querySelectorAll("a, button").forEach(function(el) {
+        var txt = (el.textContent || "").trim();
+        if (/^Haasaa\s*\(Haasaa\)$/i.test(txt)) {
+          el.textContent = "Haasaa";
+        }
+      });
+    }
   }
 
-  function orderItemsView() {
+  function orderItemsCards() {
     if (!isItems) return;
-    keepNavVisible();
-    var seenichuCard = null;
-    var historyCard = null;
-
-    document.querySelectorAll(".card, .gold-card").forEach(function(box) {
-      if (!box || box.id === "calcBox" || box.closest("#calcBox") || box.closest(".ibsa-dash-back-bar")) return;
-      var txt = (box.innerText || "").toLowerCase();
-      if (box.querySelector("form") && (txt.includes("seenichuu") || box.querySelector('input[name="buy_price"]') || box.querySelector('input[name="sell_price"]'))) {
-        seenichuCard = box;
-      } else if (txt.includes("seenaa kuusaa") || txt.includes("stock history")) {
-        historyCard = box;
-      }
-    });
-
-    if (seenichuCard && seenichuCard.parentElement) {
-      var parent = seenichuCard.parentElement;
+    var addCard = document.getElementById("ibsaSeenichuCard");
+    if (!addCard) {
+      document.querySelectorAll(".card, .gold-card").forEach(function(card) {
+        if (addCard) return;
+        var txt = ((card.innerText || card.textContent) || "").toLowerCase();
+        if (card.querySelector("form") && (
+          txt.includes("seenichuu") ||
+          card.querySelector('input[name="buy_price"]') ||
+          card.querySelector('input[name="sell_price"]')
+        )) {
+          addCard = card;
+        }
+      });
+    }
+    if (addCard && addCard.parentElement) {
+      var parent = addCard.parentElement;
       var firstCard = parent.querySelector(".card, .gold-card");
-      if (firstCard && firstCard !== seenichuCard) {
-        parent.insertBefore(seenichuCard, firstCard);
-      }
-      if (historyCard && historyCard.parentElement === parent) {
-        parent.appendChild(historyCard);
+      if (firstCard && firstCard !== addCard) {
+        parent.insertBefore(addCard, firstCard);
       }
     }
   }
 
-  function runAll() {
-    keepNavVisible();
-    cleanDashboardView();
-    orderItemsView();
+  function run() {
+    hideStyleBarAndDashNavBar();
+    orderItemsCards();
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runAll);
+    document.addEventListener("DOMContentLoaded", run);
   } else {
-    runAll();
+    run();
   }
-  window.addEventListener("load", runAll);
-  setTimeout(runAll, 200);
+  window.addEventListener("load", run);
+  setTimeout(run, 150);
 })();
 </script>
-
 </body>
 </html>
