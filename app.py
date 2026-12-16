@@ -166,67 +166,9 @@ DEFAULT_DB = {
         "btn_color": "#d97706",
         "text_color": "",
     },
-    "items": [
-        {
-            "id": 1,
-            "code": "IAQ-001",
-            "name": "Siminto (Dangote)",
-            "category": "Meeshaa Ijaarsaa",
-            "unit": "Keesa",
-            "buy_price": 1550.0,
-            "sell_price": 1700.0,
-            "qty": 180.0,
-        },
-        {
-            "id": 2,
-            "code": "IAQ-002",
-            "name": "Sibiila / Rebar 12mm",
-            "category": "Meeshaa Ijaarsaa",
-            "unit": "Bar",
-            "buy_price": 820.0,
-            "sell_price": 910.0,
-            "qty": 8.0,
-        },
-        {
-            "id": 3,
-            "code": "IAQ-003",
-            "name": "Biriqii / Hollow Block",
-            "category": "Meeshaa Ijaarsaa",
-            "unit": "Pcs",
-            "buy_price": 35.0,
-            "sell_price": 45.0,
-            "qty": 650.0,
-        },
-    ],
-    "stock_history": [
-        {
-            "id": 1,
-            "code": "IAQ-001",
-            "item_name": "Siminto (Dangote)",
-            "type": "INITIAL",
-            "change_qty": 180.0,
-            "after_qty": 180.0,
-            "note": "Galmee jalqabaa",
-            "timestamp": "2026-12-14 08:00:00",
-        }
-    ],
-    "sales": [
-        {
-            "id": 1,
-            "code": "IAQ-001",
-            "item_name": "Siminto (Dangote)",
-            "customer": "Maamila Waliigalaa",
-            "seller": "seller1",
-            "location": "Garaa / Damee 1",
-            "qty": 10.0,
-            "unit": "Keesa",
-            "unit_price": 1700.0,
-            "buy_price": 1550.0,
-            "total": 17000.0,
-            "profit": 1500.0,
-            "timestamp": "2026-12-14 09:15:00",
-        }
-    ],
+    "items": [],
+    "stock_history": [],
+    "sales": [],
     "orders": [],
     "credits": [
         {
@@ -332,7 +274,7 @@ def load_db():
         for list_key in ("customers", "items", "stock_history", "sales", "orders", "credits", "chat_messages", "notifications", "gps_logs"):
             if not isinstance(d.get(list_key), list):
                 d[list_key] = base[list_key]
-        return d
+            return _strip_default_seed_if_unrequested(d)
     except Exception:
         return base
 
@@ -369,6 +311,15 @@ def _record_cashbook_and_sync(db, entry_type, amount, note, ref_code="", ref_ite
         _sync_unified_after_item_delete(db)
     except Exception:
         pass
+
+
+def _strip_default_seed_if_unrequested(d):
+    if not isinstance(d, dict):
+        return d
+    for k in ("items", "sales", "stock_history"):
+        if not isinstance(d.get(k), list):
+            d[k] = []
+    return d
 
 def save_db(d):
     with open(DB_FILE, "w", encoding="utf-8") as f:
