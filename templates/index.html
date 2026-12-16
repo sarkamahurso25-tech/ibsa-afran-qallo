@@ -899,7 +899,7 @@
   </div>
   {% endif %}
   {% endif %}
-  <div class="ibsa-dash-back-bar no-print"><div class="ibsa-dash-back-group"><a class="ibsa-nav-pill ibsa-back-btn" href="{{ url_for(prev_page, lang=cur_lang, solo=1) }}">&larr; Back</a>{% if page != 'dashboard' and page != 'login' %}<a class="ibsa-nav-pill ibsa-dash-btn" href="{{ url_for('dashboard', lang=cur_lang) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a>{% endif %}</div><span class="ibsa-page-tag">{{ page|upper }}</span></div>
+  <div class="ibsa-dash-back-bar no-print"><div class="ibsa-dash-back-group"><a class="ibsa-nav-pill ibsa-back-btn" href="{{ url_for(prev_page, lang=cur_lang, solo=1) }}">&larr; Back</a>{% if page != 'dashboard' and page != 'login' %}<a class="ibsa-nav-pill ibsa-dash-btn" href="{{ url_for('dashboard', lang=cur_lang) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a>{% endif %}</div><a class="ibsa-nav-pill ibsa-dash-btn" id="ibsaNextPageBtn" href="{{ url_for('items', lang=cur_lang, solo=1) }}">Next &rarr;</a><span class="ibsa-page-tag">{{ page|upper }}</span></div>
 
       {% if page == 'login' %}
       <div class="gold-cover" id="ibsaCoverCard" style="margin-bottom:18px;padding:20px;border-radius:18px;">
@@ -5988,6 +5988,52 @@
   };
   window.addEventListener("scroll", lockCalcBox, { passive: true });
   window.addEventListener("resize", lockCalcBox, { passive: true });
+})();
+</script>
+
+<script id="ibsaDashboardCardsAndNextNav">
+(function() {
+  var curPage = ("{{ page }}" || "").toLowerCase();
+  var pathLower = (window.location.pathname || "").toLowerCase();
+  var isDash = (curPage === "dashboard") || pathLower.endsWith("/dashboard") || pathLower === "/";
+
+  function enforceDashboardOnlyCards() {
+    if (isDash) return;
+    // Hide stray Meeshaalee / Seenaa Kuusaa cards rendered outside dashboard
+    document.querySelectorAll(".card, .gold-card, .gold-cover").forEach(function(box) {
+      if (!box || box.id === "calcBox" || box.closest("#calcBox")) return;
+      if (box.querySelector('form[action*="items"], input[name="buy_price"], input[name="sell_price"]')) return;
+      var txt = (box.textContent || "").toLowerCase();
+      var hasStockHistory = txt.includes("seenaa kuusaa") || txt.includes("stock history") || txt.includes("new_item");
+      var hasItemsOnlyTable = !box.querySelector("form") && (txt.includes("gatii bittaa") || txt.includes("buy price") || txt.includes("maqaameeshaa") || txt.includes("maqaa meeshaa"));
+      if ((hasStockHistory || hasItemsOnlyTable) && curPage !== "items" && curPage !== "stock") {
+        box.style.setProperty("display", "none", "important");
+      } else if (hasStockHistory && curPage === "items") {
+        box.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  function wireNextButton() {
+    var nb = document.getElementById("ibsaNextPageBtn");
+    if (!nb) return;
+    var order = ["dashboard", "items", "stock", "sales", "credits", "reports", "shop", "chat", "admin", "backup"];
+    var idx = order.indexOf(curPage);
+    var nextPage = (idx >= 0 && idx + 1 < order.length) ? order[idx + 1] : "dashboard";
+    var url = new URL(window.location.href);
+    var lang = url.searchParams.get("lang") || "OM";
+    nb.setAttribute("href", "/" + nextPage + "?lang=" + encodeURIComponent(lang) + "&solo=1");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function() {
+      enforceDashboardOnlyCards();
+      wireNextButton();
+    });
+  } else {
+    enforceDashboardOnlyCards();
+    wireNextButton();
+  }
 })();
 </script>
 </body>
