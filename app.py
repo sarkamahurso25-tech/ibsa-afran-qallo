@@ -147,6 +147,7 @@ DEFAULT_DB = {
             "location": "Garaa / Damee 1",
             "active": True,
         },
+    ],
     "customers": [
         {
             "id": 1,
