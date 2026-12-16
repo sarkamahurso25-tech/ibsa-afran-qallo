@@ -1919,8 +1919,10 @@ def backup_download():
 
 
 
-@app.route("/upload_cover", methods=["POST"])
+@app.route("/upload_cover", methods=["GET", "POST"])
 def upload_cover():
+    if request.method == "GET":
+        return redirect("/cover")
     f = request.files.get("cover_file")
     url = save_cover_upload_file(f) if "save_cover_upload_file" in globals() else None
     form_url = (request.form.get("cover_url") or "").strip()
