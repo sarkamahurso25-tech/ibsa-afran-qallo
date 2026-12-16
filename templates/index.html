@@ -849,20 +849,26 @@
   {% endif %}
   <div class="ibsa-dash-back-bar no-print"><div class="ibsa-dash-back-group"><a class="ibsa-nav-pill ibsa-back-btn" href="{{ url_for(prev_page, lang=cur_lang, solo=1) }}">&larr; Back</a>{% if page != 'dashboard' and page != 'login' %}<a class="ibsa-nav-pill ibsa-dash-btn" href="{{ url_for('dashboard', lang=cur_lang) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a>{% endif %}</div><span class="ibsa-page-tag">{{ page|upper }}</span></div>
 
-      <div class="cover-footer">
-        <div>
-          <strong style="font-size:17px;">{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</strong>
-          <div class="muted" style="font-size:12px;font-weight:800;">{{ t.login_hdr }} &bull; {{ t.cust_sub }}</div>
+      {% if page == 'login' %}
+      <div class="gold-cover" id="ibsaCoverCard" style="margin-bottom:18px;padding:20px;border-radius:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.6px;padding:4px 12px;border-radius:999px;background:rgba(217,119,6,0.16);color:#b45309;">SIRNA DALDALA</span>
+          <span style="font-size:12px;font-weight:700;opacity:0.75;">{{ cur }}</span>
         </div>
-        <button type="button" class="btn-inline" onclick="goToLoginForm()">{{ t.login_btn }} &rarr;</button>
+        <h1 style="margin:0 0 6px 0;font-size:26px;line-height:1.2;">{{ db['config']['org_name'] if db.get('config') and db.get('config').get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</h1>
+        <p class="muted" style="margin:0 0 16px 0;font-size:14px;font-weight:600;">{{ t.login_hdr }} &bull; {{ t.cust_sub }}</p>
+        <div class="cover-footer" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:12px;border-top:1px solid rgba(217,119,6,0.22);">
+          <div>
+            <strong style="font-size:15px;">{{ t.login_btn }}</strong>
+            <div class="muted" style="font-size:12px;">Admin / Seller &amp; {{ t.cust_sub }}</div>
+          </div>
+          <button type="button" class="btn-gold" onclick="goToLoginForm()" style="padding:10px 18px;font-weight:800;cursor:pointer;">{{ t.login_btn }} &rarr;</button>
+        </div>
+        <div class="cover-progress-track" style="margin-top:14px;">
+          <div class="cover-progress-bar"></div>
+        </div>
       </div>
-
-      <div class="cover-progress-track">
-        <div class="cover-progress-bar"></div>
-      </div>
-    </div>
-  </div>
-
+      {% endif %}
   <div id="loginForms" style="display:none;">
 
     <div class="grid-2" style="max-width:860px;margin:16px auto;">
