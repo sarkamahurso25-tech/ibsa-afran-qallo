@@ -388,6 +388,28 @@
   margin-bottom: 24px !important;
 }
 </style>
+<style id="ibsaCenteredCalcFix">
+#calcBox, .calc-box, .calculator-box, [id="calcBox"] {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  translate: none !important;
+  width: min(92vw, 400px) !important;
+  max-width: 400px !important;
+  max-height: 86vh !important;
+  overflow-y: auto !important;
+  z-index: 9999 !important;
+  margin: 0 !important;
+  padding: 16px !important;
+  border-radius: 18px !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35) !important;
+  box-sizing: border-box !important;
+}
+#calcBox input, #calcBox button, .calc-box input, .calc-box button {
+  box-sizing: border-box !important;
+}
+</style>
 </head>
 <body class="{{ 'dark' if theme == 'dark' else '' }}">
 {% set T = {
@@ -5878,6 +5900,33 @@
   } else {
     syncLoginView();
   }
+})();
+</script>
+
+<script id="ibsaCenteredCalcToggle">
+(function() {
+  var prevToggle = window.toggleCalc;
+  window.toggleCalc = function(forceState) {
+    var box = document.getElementById("calcBox");
+    if (!box) {
+      if (typeof prevToggle === "function") return prevToggle(forceState);
+      return;
+    }
+    var curHidden = (window.getComputedStyle(box).display === "none");
+    var nextShow = (typeof forceState === "boolean") ? forceState : curHidden;
+    if (nextShow) {
+      box.style.setProperty("display", "block", "important");
+      box.style.setProperty("visibility", "visible", "important");
+      box.style.setProperty("opacity", "1", "important");
+      box.style.setProperty("position", "fixed", "important");
+      box.style.setProperty("top", "50%", "important");
+      box.style.setProperty("left", "50%", "important");
+      box.style.setProperty("transform", "translate(-50%, -50%)", "important");
+      box.style.setProperty("z-index", "9999", "important");
+    } else {
+      box.style.setProperty("display", "none", "important");
+    }
+  };
 })();
 </script>
 </body>
