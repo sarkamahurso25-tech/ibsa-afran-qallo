@@ -5253,24 +5253,24 @@
   const LABELS = {
     OM: {
       cashBook: "Cash Book",
-      dailySale: "Gurgurtaa Guyyaa",
-      leftStock: "Meeshaa Mana Keessatti Hafe",
+      dailySale: "Daily Sales",
+      leftStock: "Remaining Stock",
       cashSub: "Hafee maallaqa cash / baasii & galii",
       saleSub: "Waliigala gurgurtaa har'aa",
       stockSub: "Meeshaa kuusaa keessa jiru"
     },
     AM: {
       cashBook: "Cash Book",
-      dailySale: "የቀን ሽያጭ",
-      leftStock: "በመጋዘን የቀረ እቃ",
+      dailySale: "Daily Sales",
+      leftStock: "Remaining Stock",
       cashSub: "ቀሪ የጥሬ ገንዘብ / ገቢ እና ወጪ",
       saleSub: "የዛሬ ጠቅላላ ሽያጭ",
       stockSub: "በክምችት ያለ እቃ"
     },
     SO: {
       cashBook: "Cash Book",
-      dailySale: "Iibka Maalinta",
-      leftStock: "Alaabta Bakhaarka Ku Hadhay",
+      dailySale: "Daily Sales",
+      leftStock: "Remaining Stock",
       cashSub: "Hadhaaga lacagta caddaanka / gelid & bixid",
       saleSub: "Wadarta iibka maanta",
       stockSub: "Alaabta kaydka ku jirta"
@@ -5286,8 +5286,8 @@
   };
 
   function isDashboardRoute() {
-    const p = (window.location.pathname || "").toLowerCase().replace(/\/+$/, "");
-    return p.endsWith("/sales");
+    const p = (window.location.pathname || "").toLowerCase().replace(/\/+\$/, "");
+    return p.endsWith("/sales") || p.endsWith("/dashboard") || p === "";
   }
 
   function getLang() {
@@ -5296,6 +5296,29 @@
     const st = localStorage.getItem(LANG_KEY);
     if (st && LABELS[st.toUpperCase()]) return st.toUpperCase();
     return "OM";
+  }
+
+  function computeStockFromDom() {
+    let total = 0;
+    const selects = document.querySelectorAll("select");
+    selects.forEach((sel) => {
+      const txtAll = (sel.innerText || "").toLowerCase();
+      if (txtAll.includes("sell price") || txtAll.includes("keesa") || txtAll.includes("pcs") || txtAll.includes("bar")) {
+        Array.from(sel.options || []).forEach((opt) => {
+          const m = (opt.textContent || "").match(/—\s*[^\n(]+?\s*-\s*([0-9]+(?:\.[0-9]+)?)/);
+          if (m) {
+            const val = parseFloat(m[1]);
+            if (!isNaN(val)) total += val;
+          }
+        });
+      }
+    });
+    if (total === 0) {
+      const bodyTxt = document.body ? document.body.innerText : "";
+      const m = bodyTxt.match(/(?:መጋዘን\s*\(ብዛት\)|Stock\s*\(Quantity\)|Kuusaa)[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i);
+      if (m) total = parseFloat(m[1]) || 0;
+    }
+    return total;
   }
 
   function renderDashThree() {
@@ -5321,6 +5344,8 @@
       }
     }
 
+    const domStock = computeStockFromDom();
+
     strip.innerHTML = `
       <div class="ibsa-dash-3-card">
         <div class="ibsa-dash-3-title">${t.cashBook}</div>
@@ -5334,7 +5359,7 @@
       </div>
       <div class="ibsa-dash-3-card">
         <div class="ibsa-dash-3-title">${t.leftStock}</div>
-        <div class="ibsa-dash-3-val" id="ibsaDashLeftStockVal">0</div>
+        <div class="ibsa-dash-3-val" id="ibsaDashLeftStockVal">${domStock}</div>
         <div class="ibsa-dash-3-sub">${t.stockSub}</div>
       </div>
     `;
@@ -5342,60 +5367,67 @@
     fetch("/api/summary/cash-remaining-stock")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (!d) return;
         const cEl = document.getElementById("ibsaDashCashVal");
         const sEl = document.getElementById("ibsaDashDailySaleVal");
         const kEl = document.getElementById("ibsaDashLeftStockVal");
 
-        const netCash = d.net_cash !== undefined ? d.net_cash : (d.cash_remaining !== undefined ? d.cash_remaining : 0);
-        if (cEl) cEl.textContent = `${Number(netCash || 0).toFixed(2)} ETB`;
+        let stockSum = domStock;
+        let cashVal = 0;
 
-        let stockSum = 0;
-        if (Array.isArray(d.remaining_items) && d.remaining_items.length > 0) {
-          stockSum = d.remaining_items.reduce((acc, it) => {
-            if (typeof it === "number") return acc + it;
-            if (it && typeof it === "object") {
-              const q = Number(it.qty ?? it.quantity ?? it.remaining_qty ?? it.stock ?? 0);
-              return acc + (isNaN(q) ? 0 : q);
-            }
-            return acc;
-          }, 0);
-        } else if (d.remaining_stock !== undefined || d.total_stock !== undefined) {
-          stockSum = Number(d.remaining_stock ?? d.total_stock ?? 0) || 0;
-        } else {
-          // Fallback: read existing stock number shown in dashboard cards if present
-          const bodyTxt = document.body ? document.body.innerText : "";
-          const m = bodyTxt.match(/መጋዘን\s*\(ብዛት\)[\s\S]{0,60}?([0-9]+(?:\.[0-9]+)?)/);
-          if (m) stockSum = parseFloat(m[1]) || 0;
-        }
-        if (kEl) kEl.textContent = `${stockSum}`;
+        if (d) {
+          const netCash = d.net_cash !== undefined ? d.net_cash : (d.cash_remaining !== undefined ? d.cash_remaining : 0);
+          cashVal = Number(netCash || 0) || 0;
 
-        if (sEl) {
-          if (d.daily_sales !== undefined || d.total_sales !== undefined) {
-            const sv = Number(d.daily_sales ?? d.total_sales ?? 0) || 0;
-            sEl.textContent = `${sv.toFixed(2)} ETB`;
-          } else {
-            fetch("/api/sales")
-              .then((r) => (r.ok ? r.json() : null))
-              .then((sd) => {
-                if (!sd) return;
-                const list = Array.isArray(sd) ? sd : (sd.sales || sd.items || sd.records || []);
-                if (!Array.isArray(list)) return;
-                const todayStr = new Date().toISOString().slice(0, 10);
-                let total = 0;
-                list.forEach((row) => {
-                  if (!row || typeof row !== "object") return;
-                  const dt = String(row.date || row.created_at || row.timestamp || "");
-                  if (!dt || dt.startsWith(todayStr) || list.length <= 20) {
-                    const amt = Number(row.total ?? row.amount ?? row.price ?? 0);
-                    if (!isNaN(amt)) total += amt;
-                  }
-                });
-                sEl.textContent = `${total.toFixed(2)} ETB`;
-              })
-              .catch(() => {});
+          if (Array.isArray(d.remaining_items) && d.remaining_items.length > 0) {
+            stockSum = d.remaining_items.reduce((acc, it) => {
+              if (typeof it === "number") return acc + it;
+              if (it && typeof it === "object") {
+                const q = Number(it.qty ?? it.quantity ?? it.remaining_qty ?? it.stock ?? 0);
+                return acc + (isNaN(q) ? 0 : q);
+              }
+              return acc;
+            }, 0);
+          } else if (d.remaining_stock !== undefined || d.total_stock !== undefined) {
+            const apiStock = Number(d.remaining_stock ?? d.total_stock ?? 0) || 0;
+            if (apiStock > 0 || domStock === 0) stockSum = apiStock;
           }
         }
+
+        if (kEl) kEl.textContent = `${stockSum}`;
+
+        fetch("/api/sales")
+          .then((r) => (r.ok ? r.json() : null))
+          .then((sd) => {
+            let dailyTotal = (d && (d.daily_sales !== undefined || d.total_sales !== undefined))
+              ? (Number(d.daily_sales ?? d.total_sales ?? 0) || 0)
+              : 0;
+
+            if (sd) {
+              const list = Array.isArray(sd) ? sd : (sd.sales || sd.items || sd.records || []);
+              if (Array.isArray(list) && list.length > 0) {
+                const todayStr = new Date().toISOString().slice(0, 10);
+                let sumToday = 0;
+                let sumAll = 0;
+                list.forEach((row) => {
+                  if (!row || typeof row !== "object") return;
+                  const amt = Number(row.total ?? row.amount ?? row.price ?? 0);
+                  if (isNaN(amt)) return;
+                  sumAll += amt;
+                  const dt = String(row.date || row.created_at || row.timestamp || "");
+                  if (!dt || dt.startsWith(todayStr)) sumToday += amt;
+                });
+                if (sumToday > 0) dailyTotal = sumToday;
+                else if (dailyTotal === 0 && sumAll > 0) dailyTotal = sumAll;
+                if (cashVal === 0 && sumAll > 0) cashVal = sumAll;
+              }
+            }
+
+            if (sEl) sEl.textContent = `${dailyTotal.toFixed(2)} ETB`;
+            if (cEl) cEl.textContent = `${cashVal.toFixed(2)} ETB`;
+          })
+          .catch(() => {
+            if (cEl) cEl.textContent = `${cashVal.toFixed(2)} ETB`;
+          });
       })
       .catch(() => {});
   }
@@ -5405,6 +5437,7 @@
   } else {
     renderDashThree();
   }
+  window.addEventListener("load", renderDashThree);
 })();
 </script>
 
