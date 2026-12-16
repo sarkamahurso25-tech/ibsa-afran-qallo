@@ -965,14 +965,14 @@
   </div>
   {% endif %}
 {% if page == 'dashboard' %}
-    <div class="grid-4">
+    <div class="grid-4" id="ibsaDashMainCards" style="display:grid;visibility:visible;opacity:1;">
       <div class="gold-card"><div class="kpi-lbl">{{ t.items_lbl }}</div><div class="kpi-num">{{ db['items']|length }}</div></div>
       <div class="gold-card"><div class="kpi-lbl">{{ t.stock }} ({{ t.qty }})</div><div class="kpi-num">{{ total_stock_qty }}</div></div>
       <div class="gold-card"><div class="kpi-lbl">{{ t.tot_val }}</div><div class="kpi-num">{{ total_stock_buy_val }} {{ cur }}</div></div>
       <div class="gold-card"><div class="kpi-lbl">{{ t.tot_prof }}</div><div class="kpi-num pos">{{ total_profit_amt }} {{ cur }}</div></div>
     </div>
 
-    <div class="gold-card" style="margin-top:12px;">
+    <div class="gold-card" id="ibsaDashNotifCard" style="margin-top:12px;display:block;visibility:visible;opacity:1;">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
         <h3 style="margin:0;">{{ t.notif }} ({{ unread_count }} {{ t.new_lbl }})</h3>
         <form method="POST" action="{{ url_for('notifications_read') }}" style="margin:0;">
@@ -5499,7 +5499,7 @@
       ) {
         const card = el.closest(".gold-card, .card");
         const isDash = ("{{ page }}" || "").toLowerCase() === "dashboard";
-        if (card && !card.id && !isDash && !card.closest("#ibsaDashMainCards")) {
+        if (card && !card.id && !isDash && !card.closest("#ibsaDashMainCards") && !card.closest("#ibsaDashNotifCard") && !card.closest(".grid-4")) {
           card.remove();
         }
       }
