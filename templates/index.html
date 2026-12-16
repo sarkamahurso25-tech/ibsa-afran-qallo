@@ -6148,5 +6148,101 @@
   setTimeout(moveSeenichuToTop, 80);
 })();
 </script>
+
+<script id="ibsaFixDashboardAndItemsPages">
+(function() {
+  var pageName = ("{{ page }}" || "").trim().toLowerCase();
+  var pathName = (window.location.pathname || "").trim().toLowerCase();
+  var isDash = (pageName === "dashboard") || /(?:^|\/)dashboard\/?$/.test(pathName) || pathName === "/";
+  var isItems = (pageName === "items") || /(?:^|\/)items\/?$/.test(pathName);
+
+  function cleanDashboardLayout() {
+    if (!isDash) return;
+
+    // 1. Hide Meeshaalee catalog table and Seenaa Kuusaa table on /dashboard
+    document.querySelectorAll(".card, .gold-card, .gold-cover").forEach(function(box) {
+      if (!box || box.id === "calcBox" || box.closest("#calcBox") || box.closest(".ibsa-dash-back-bar")) return;
+      var txt = (box.innerText || "").toLowerCase();
+      var hasTable = !!box.querySelector("table");
+      var isStockHistory = txt.includes("seenaa kuusaa") || txt.includes("stock history") || txt.includes("new_item");
+      var isItemsCatalog = hasTable && (txt.includes("gatii bittaa") || txt.includes("buy price") || txt.includes("gatii gurgurtaa") || txt.includes("sell price"));
+      if (isStockHistory || isItemsCatalog) {
+        box.style.setProperty("display", "none", "important");
+      }
+    });
+
+    // 2. Keep KPI cards clean and prevent any button overlap
+    document.querySelectorAll(".kpi, .kpi-grid, .cards-grid").forEach(function(g) {
+      g.style.setProperty("position", "relative", "important");
+      g.style.setProperty("z-index", "1", "important");
+      g.style.setProperty("margin-bottom", "10px", "important");
+    });
+  }
+
+  function cleanItemsPageOrder() {
+    if (!isItems) return;
+
+    var seenichuCard = null;
+    var itemsTableCard = null;
+    var historyCard = null;
+
+    document.querySelectorAll(".card, .gold-card, .gold-cover").forEach(function(box) {
+      if (!box || box.id === "calcBox" || box.closest("#calcBox") || box.closest(".ibsa-dash-back-bar")) return;
+      var txt = (box.innerText || "").toLowerCase();
+      var hasTable = !!box.querySelector("table");
+      var hasForm = !!box.querySelector("form");
+
+      if (hasForm && (txt.includes("seenichuu") || box.querySelector('input[name="buy_price"]') || box.querySelector('input[name="sell_price"]'))) {
+        seenichuCard = box;
+      } else if (txt.includes("seenaa kuusaa") || txt.includes("stock history")) {
+        historyCard = box;
+      } else if (hasTable && (txt.includes("meeshaalee") || txt.includes("gatii bittaa") || txt.includes("buy price"))) {
+        itemsTableCard = box;
+      }
+    });
+
+    var parent = (seenichuCard && seenichuCard.parentElement) ||
+                 (itemsTableCard && itemsTableCard.parentElement) ||
+                 (historyCard && historyCard.parentElement);
+
+    if (parent) {
+      if (seenichuCard && seenichuCard.parentElement === parent) {
+        var firstCard = parent.querySelector(".card, .gold-card");
+        if (firstCard && firstCard !== seenichuCard) {
+          parent.insertBefore(seenichuCard, firstCard);
+        }
+        seenichuCard.style.setProperty("display", "block", "important");
+        seenichuCard.style.setProperty("order", "-20", "important");
+      }
+      if (itemsTableCard && itemsTableCard.parentElement === parent) {
+        if (seenichuCard && seenichuCard.nextSibling) {
+          parent.insertBefore(itemsTableCard, seenichuCard.nextSibling);
+        }
+        itemsTableCard.style.setProperty("display", "block", "important");
+        itemsTableCard.style.setProperty("overflow-x", "auto", "important");
+        itemsTableCard.style.setProperty("order", "-10", "important");
+      }
+      if (historyCard && historyCard.parentElement === parent) {
+        parent.appendChild(historyCard);
+        historyCard.style.setProperty("display", "block", "important");
+        historyCard.style.setProperty("overflow-x", "auto", "important");
+        historyCard.style.setProperty("order", "0", "important");
+      }
+    }
+  }
+
+  function runBothFixes() {
+    cleanDashboardLayout();
+    cleanItemsPageOrder();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runBothFixes);
+  } else {
+    runBothFixes();
+  }
+  setTimeout(runBothFixes, 80);
+})();
+</script>
 </body>
 </html>
