@@ -850,7 +850,7 @@
     </div>
   </div>
 
-  {% if logged_in and page != 'login' %}
+  {% if logged_in and page == 'dashboard' %}
   <div class="card style-bar no-print" style="padding:10px 14px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div class="row">
@@ -899,7 +899,9 @@
   </div>
   {% endif %}
   {% endif %}
-  <div class="ibsa-dash-back-bar no-print"><div class="ibsa-dash-back-group"><a class="ibsa-nav-pill ibsa-back-btn" href="{{ url_for(prev_page, lang=cur_lang, solo=1) }}">&larr; Back</a>{% if page != 'dashboard' and page != 'login' %}<a class="ibsa-nav-pill ibsa-dash-btn" href="{{ url_for('dashboard', lang=cur_lang) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a>{% endif %}</div><a class="ibsa-nav-pill ibsa-dash-btn" id="ibsaNextPageBtn" href="{{ url_for('items', lang=cur_lang, solo=1) }}">Next &rarr;</a><span class="ibsa-page-tag">{{ page|upper }}</span></div>
+  {% if page not in ['dashboard', 'login'] %}
+  <div class="ibsa-dash-back-bar no-print"><div class="ibsa-dash-back-group"><a class="ibsa-nav-pill ibsa-back-btn" href="{{ url_for(prev_page, lang=cur_lang, solo=1) }}">&larr; Back</a><a class="ibsa-nav-pill ibsa-dash-btn" href="{{ url_for('dashboard', lang=cur_lang) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a></div><a class="ibsa-nav-pill ibsa-dash-btn" id="ibsaNextPageBtn" href="{{ url_for('items', lang=cur_lang, solo=1) }}">Next &rarr;</a><span class="ibsa-page-tag">{{ page|upper }}</span></div>
+  {% endif %}
 
       {% if page == 'login' %}
       <div class="gold-cover" id="ibsaCoverCard" style="margin-bottom:18px;padding:20px;border-radius:18px;">
