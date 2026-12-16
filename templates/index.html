@@ -953,68 +953,7 @@
       {% endif %}
     </div>
 
-    <div class="gold-card" style="margin-top:12px;">
-      <h3 style="margin-top:0;">{{ t.gps_track }}</h3>
-      {% if enriched_gps %}
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>{{ t.seller }}</th><th>{{ t.phone }}</th><th>{{ t.location }}</th>
-                <th>GPS (Lat, Lon)</th><th>{{ t.time }}</th><th>{{ t.earth_open }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for g in enriched_gps %}
-                <tr>
-                  <td><strong>{{ g.get('user', '') }}</strong> <span class="muted">({{ g.get('full_name', '') }})</span></td>
-                  <td>{{ g.get('phone') or '-' }}</td>
-                  <td>{{ g.get('location') or '-' }}</td>
-                  <td><strong>{{ g.get('lat') }}, {{ g.get('lon') }}</strong></td>
-                  <td class="muted">{{ g.get('timestamp', '') }}</td>
-                  <td><a class="btn-inline" href="{{ g.get('earth_url') }}" target="_blank" rel="noopener">{{ t.earth_open }}</a></td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-      {% else %}
-        <p class="muted" style="margin:0;">{{ t.gps_empty }}</p>
-      {% endif %}
-    </div>
-
-    <div class="gold-card" style="margin-top:12px;">
-      <h3 style="margin-top:0;">{{ t.low_stock }} (&le; {{ low_th }})</h3>
-      {% if low_items %}
-        <table>
-          <thead><tr><th>{{ t.code }}</th><th>{{ t.item_name }}</th><th>{{ t.qty }}</th><th>{{ t.unit }}</th></tr></thead>
-          <tbody>
-            {% for it in low_items %}
-              <tr>
-                <td>{{ it['code'] }}</td>
-                <td><strong>{{ it['name'] }}</strong></td>
-                <td><span class="low-badge">{{ it['qty'] }}</span></td>
-                <td>{{ it['unit'] }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      {% else %}
-        <p class="muted" style="margin:0;">0</p>
-      {% endif %}
-    </div>
-
-  {% elif page == 'items' %}
-    <div class="card">
-      <h3>{{ t.edit_item if edit_item else t.add_item }}</h3>
-      <form method="POST">
-        <input type="hidden" name="action" value="{{ 'edit' if edit_item else 'add' }}" />
-        {% if edit_item %}<input type="hidden" name="item_id" value="{{ edit_item['id'] }}" />{% endif %}
-        <div class="grid-3">
-          <div><label>{{ t.code }}</label><input name="code" value="{{ edit_item['code'] if edit_item else '' }}" placeholder="IAQ-004" /></div>
-          <div><label>{{ t.item_name }}</label><input name="name" value="{{ edit_item['name'] if edit_item else '' }}" required /></div>
-          <div><label>{{ t.cat }}</label><input name="category" value="{{ edit_item['category'] if edit_item else t.items_lbl }}" /></div>
-        </div>
+    
         <div class="grid-4">
           <div><label>{{ t.unit }}</label><input name="unit" value="{{ edit_item['unit'] if edit_item else 'Pcs' }}" /></div>
           <div><label>{{ t.buy_p }}</label><input type="number" step="any" name="buy_price" value="{{ edit_item['buy_price'] if edit_item else 0 }}" required /></div>
@@ -5639,6 +5578,48 @@
     // Allow native POST submission to /items so backend deletes from _db.json cleanly
     ev.stopImmediatePropagation();
   }, true);
+})();
+</script>
+
+
+<script id="ibsaRemoveGpsUiScript">
+(function () {
+  if (window.__ibsaRemoveGpsUiBound) return;
+  window.__ibsaRemoveGpsUiBound = true;
+
+  function cleanGps() {
+    const targets = document.querySelectorAll("button, a, div, h3, h4, span");
+    targets.forEach((el) => {
+      if (el.closest("#ibsaDashThreeStrip")) return;
+      const txt = (el.textContent || "").trim().toLowerCase();
+      if (!txt) return;
+      const isGpsLabel =
+        txt.includes("gps tracking") ||
+        txt.includes("to'annoo iddoo gps") ||
+        txt.includes("የgps ክትትል") ||
+        txt === "open gps" ||
+        txt === "gps bani" ||
+        txt === "gps ክፈት" ||
+        txt === "google earth" ||
+        txt.startsWith("gps:");
+      if (isGpsLabel) {
+        const card = el.closest(".gold-card, .card");
+        if (card && !card.id && card.querySelectorAll("button, a, div, h3, h4, span").length < 15) {
+          card.remove();
+        } else if (el.tagName === "BUTTON" || el.tagName === "A") {
+          el.remove();
+        }
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", cleanGps);
+  } else {
+    cleanGps();
+  }
+  window.addEventListener("load", cleanGps);
+  setTimeout(cleanGps, 300);
 })();
 </script>
 
