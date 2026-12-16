@@ -853,7 +853,7 @@
       <div class="gold-cover" id="ibsaCoverCard" style="margin-bottom:18px;padding:20px;border-radius:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
           <span style="font-size:12px;font-weight:800;letter-spacing:0.6px;padding:4px 12px;border-radius:999px;background:rgba(217,119,6,0.16);color:#b45309;">SIRNA DALDALA</span>
-          <span style="font-size:12px;font-weight:700;opacity:0.75;">{{ cur }}</span>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;opacity:0.75;">{{ cur }}</span><a href="/merchants" style="font-size:12px;font-weight:800;color:#92400e;text-decoration:none;padding:6px 10px;border:1px solid #d97706;border-radius:8px;background:#fef3c7;">Daldalttoota / Link</a></div>
         </div>
         <h1 style="margin:0 0 6px 0;font-size:26px;line-height:1.2;">{{ db['config']['org_name'] if db.get('config') and db.get('config').get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</h1>
         <p class="muted" style="margin:0 0 16px 0;font-size:14px;font-weight:600;">{{ t.login_hdr }} &bull; {{ t.cust_sub }}</p>

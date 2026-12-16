@@ -223,13 +223,64 @@ def safe_float(val, default=0.0):
 def earth_url(lat, lon):
     return f"https://earth.google.com/web/@{lat},{lon},300a,35y,0h,0t,0r"
 
+MERCHANTS_DIR = os.path.join(DATA_DIR, "merchants")
+os.makedirs(MERCHANTS_DIR, exist_ok=True)
+MERCHANTS_INDEX = os.path.join(DATA_DIR, "_merchants.json")
+
+def _slugify_merchant(val):
+    s = "".join(ch.lower() if ch.isalnum() else "-" for ch in (val or "").strip())
+    while "--" in s:
+        s = s.replace("--", "-")
+    s = s.strip("-")
+    return s[:48] or "default-shop"
+
+def load_merchants_index():
+    default_idx = [{
+        "slug": "main",
+        "name": "SIRNA DALDALA",
+        "owner": "admin",
+        "created_at": now_ts() if "now_ts" in globals() else "2026-01-01 00:00:00",
+    }]
+    if not os.path.exists(MERCHANTS_INDEX):
+        with open(MERCHANTS_INDEX, "w", encoding="utf-8") as f:
+            json.dump(default_idx, f, indent=2, ensure_ascii=False)
+        return default_idx
+    try:
+        with open(MERCHANTS_INDEX, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, list) and data:
+            return data
+    except Exception:
+        pass
+    return default_idx
+
+def save_merchants_index(rows):
+    with open(MERCHANTS_INDEX, "w", encoding="utf-8") as f:
+        json.dump(rows, f, indent=2, ensure_ascii=False)
+
+def get_merchant_slug():
+    try:
+        slug = (session.get("merchant_slug") or "").strip()
+    except Exception:
+        slug = ""
+    return _slugify_merchant(slug) if slug else "main"
+
+def get_merchant_db_file(slug=None):
+    m_slug = _slugify_merchant(slug or get_merchant_slug())
+    if m_slug == "main":
+        return DB_FILE
+    m_dir = os.path.join(MERCHANTS_DIR, m_slug)
+    os.makedirs(m_dir, exist_ok=True)
+    return os.path.join(m_dir, "_db.json")
+
 def load_db():
     base = deep_default()
-    if not os.path.exists(DB_FILE):
+    db_path = get_merchant_db_file()
+    if not os.path.exists(db_path):
         save_db(base)
         return base
     try:
-        with open(DB_FILE, "r", encoding="utf-8") as f:
+        with open(db_path, "r", encoding="utf-8") as f:
             d = json.load(f)
         if not isinstance(d, dict):
             return base
@@ -296,7 +347,8 @@ def _strip_default_seed_if_unrequested(d):
     return d
 
 def save_db(d):
-    with open(DB_FILE, "w", encoding="utf-8") as f:
+    db_path = get_merchant_db_file()
+    with open(db_path, "w", encoding="utf-8") as f:
         json.dump(d, f, indent=2, ensure_ascii=False)
 
 def next_id(rows):
@@ -510,6 +562,119 @@ def staff_photo(filename):
 @any_login_required
 def chat_media(filename):
     return send_from_directory(CHAT_DIR, os.path.basename(filename))
+
+@app.route("/m/<slug>")
+def open_merchant_link(slug):
+    clean_slug = _slugify_merchant(slug)
+    rows = load_merchants_index()
+    m_rec = next((r for r in rows if r.get("slug") == clean_slug), None)
+    if not m_rec:
+        m_rec = {
+            "slug": clean_slug,
+            "name": clean_slug.replace("-", " ").upper(),
+            "owner": "admin",
+            "created_at": now_ts(),
+        }
+        rows.append(m_rec)
+        save_merchants_index(rows)
+    session.clear()
+    session["merchant_slug"] = clean_slug
+    db = load_db()
+    if not db.get("config", {}).get("org_name") or db["config"]["org_name"] == "System":
+        db.setdefault("config", {})["org_name"] = m_rec["name"]
+        save_db(db)
+    lang = get_lang()
+    return redirect(url_for("login", lang=lang))
+
+@app.route("/merchants", methods=["GET", "POST"])
+def merchants_portal():
+    rows = load_merchants_index()
+    msg = None
+    err = None
+    if request.method == "POST":
+        m_name = (request.form.get("merchant_name") or "").strip()
+        m_slug_raw = (request.form.get("merchant_slug") or m_name).strip()
+        m_slug = _slugify_merchant(m_slug_raw)
+        m_admin_u = (request.form.get("merchant_admin_user") or "admin").strip()
+        m_admin_p = (request.form.get("merchant_admin_pass") or "123").strip()
+        if not m_name:
+            err = "Maqaa daldalaa galchi."
+        elif any(r.get("slug") == m_slug for r in rows):
+            err = f"Link '{m_slug}' duraan jira. Maqaa/slug biraa filadhu."
+        else:
+            rec = {
+                "slug": m_slug,
+                "name": m_name,
+                "owner": m_admin_u,
+                "created_at": now_ts(),
+            }
+            rows.append(rec)
+            save_merchants_index(rows)
+            m_db = deep_default()
+            m_db["config"]["org_name"] = m_name
+            m_db["auth"]["username"] = m_admin_u
+            m_db["auth"]["password"] = m_admin_p
+            m_db["users"] = [{
+                "id": 1,
+                "username": m_admin_u,
+                "password": m_admin_p,
+                "full_name": m_name,
+                "phone": "",
+                "photo": "",
+                "location": m_name,
+                "role": "admin",
+                "active": True,
+            }]
+            save_m = os.path.join(MERCHANTS_DIR, m_slug)
+            os.makedirs(save_m, exist_ok=True)
+            with open(os.path.join(save_m, "_db.json"), "w", encoding="utf-8") as mf:
+                json.dump(m_db, mf, indent=2, ensure_ascii=False)
+            msg = f"Daldalaa '{m_name}' linkii '/m/{m_slug}' wajjin uumameera!"
+    base_url = request.host_url.rstrip("/")
+    html_rows = ""
+    for r in rows:
+        s_val = r.get("slug", "main")
+        n_val = r.get("name", s_val)
+        link_full = f"{base_url}/m/{s_val}"
+        html_rows += f"""
+        <div style="padding:12px 14px;border:1px solid rgba(217,119,6,0.35);border-radius:12px;margin-bottom:10px;background:#fffbeb;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong style="font-size:15px;color:#78350f;">{n_val}</strong>
+            <div style="font-size:12px;color:#92400e;">Link: <code>{link_full}</code></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('{link_full}')" style="padding:7px 12px;border-radius:8px;border:1px solid #d97706;background:#fef3c7;color:#78350f;font-weight:700;cursor:pointer;">Copy Link</button>
+            <a href="/m/{s_val}" style="padding:7px 14px;border-radius:8px;background:#d97706;color:#fff;font-weight:800;text-decoration:none;">Open Shop &rarr;</a>
+          </div>
+        </div>"""
+    status_banner = ""
+    if msg:
+        status_banner = f'<div style="padding:10px 14px;border-radius:10px;background:#dcfce7;color:#166534;font-weight:700;margin-bottom:12px;">{msg}</div>'
+    if err:
+        status_banner = f'<div style="padding:10px 14px;border-radius:10px;background:#fee2e2;color:#991b1b;font-weight:700;margin-bottom:12px;">{err}</div>'
+    page_html = f"""<!doctype html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daldalttoota — SIRNA DALDALA</title>
+<style>body{{font-family:sans-serif;background:#fef9e7;color:#1f2937;margin:0;padding:16px;}}.box{{max-width:780px;margin:0 auto;background:#fff;border:1.5px solid #f59e0b;border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(180,83,9,0.08);}}input{{width:100%;padding:10px;margin:6px 0 12px;border:1px solid #d97706;border-radius:8px;box-sizing:border-box;}}button.sub{{background:#d97706;color:#fff;border:none;padding:11px 18px;border-radius:10px;font-weight:800;cursor:pointer;width:100%;}}</style></head>
+<body><div class="box">
+<h2 style="margin:0 0 6px 0;color:#92400e;">SIRNA DALDALA — Link Addaa Daldalttootaa</h2>
+<p style="margin:0 0 14px 0;font-size:13px;color:#4b5563;">Daldalaan hunduu linkii fi data mataa isaa qabaata. Daldalaa haaraa uumi ykn linkii daldalaa keetii bani.</p>
+{status_banner}
+<form method="POST">
+  <label><strong>Maqaa Daldalaa / Suuqii</strong></label>
+  <input name="merchant_name" placeholder="Fakkeenya: Suuqii Diree / Abdi Mart" required />
+  <label><strong>Link Slug (Afaan Ingiliffaa / Lakkoofsa)</strong></label>
+  <input name="merchant_slug" placeholder="Fakkeenya: dire-mart (duwwaa yoo dhiiste maqaa irraa uuma)" />
+  <label><strong>Admin Username Daldala Kanaa</strong></label>
+  <input name="merchant_admin_user" placeholder="admin" value="admin" required />
+  <label><strong>Admin Password Daldala Kanaa</strong></label>
+  <input type="password" name="merchant_admin_pass" placeholder="Password" required />
+  <button type="submit" class="sub">+ Daldalaa Haaraa Uumi &amp; Linkii Maddisiisi</button>
+</form>
+<hr style="margin:20px 0;border:none;border-top:1px solid #fde68a;">
+<h3 style="margin:0 0 10px 0;color:#78350f;">Daldalttoota Galmaa'an ({len(rows)})</h3>
+{html_rows}
+</div></body></html>"""
+    return page_html
 
 @app.route("/cover")
 def cover():
