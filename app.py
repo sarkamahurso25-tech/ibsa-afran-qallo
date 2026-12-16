@@ -599,12 +599,12 @@ def merchants_portal():
             err = "Hayyama hin qabdu! Link nama biraaf uumuuf Super Admin Key sirrii galchi."
             m_name = ""
         if not err and not m_name:
-        m_slug_raw = (request.form.get("merchant_slug") or m_name).strip()
-        m_slug = _slugify_merchant(m_slug_raw)
-        m_admin_u = (request.form.get("merchant_admin_user") or "admin").strip()
-        m_admin_p = (request.form.get("merchant_admin_pass") or "123").strip()
-        if not m_name:
             err = "Maqaa daldalaa galchi."
+        if not err:
+            m_slug_raw = (request.form.get('merchant_slug') or m_name).strip()
+            m_slug = _slugify_merchant(m_slug_raw)
+            m_admin_u = (request.form.get('merchant_admin_user') or 'admin').strip()
+            m_admin_p = (request.form.get('merchant_admin_pass') or '123').strip()
         if not err and any(r.get("slug") == m_slug for r in rows):
             err = f"Link '{m_slug}' duraan jira. Maqaa/slug biraa filadhu."
         elif not err:
