@@ -198,7 +198,7 @@
     }
 
     @media print {
-      .no-print, .dock, .calc-box, .top-bar, .nav, .style-bar, .staff-summary-card { display: none !important; }
+      .no-print, .dock, .calc-box, .top-bar, .style-bar, .staff-summary-card { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
       .card, .gold-card, .gold-cover {
         border: 1px solid #000000 !important;
@@ -6154,6 +6154,17 @@
   .card th, .card td {
     white-space: nowrap;
     padding: 8px 7px;
+  }
+</style>
+
+<style id="ibsaNavVisibleFix">
+  .nav {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 12px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
   }
 </style>
 </body>
