@@ -816,7 +816,7 @@
 
   <div class="nav no-print">
     {% if is_manager %}
-      <a class="{{ 'active' if page == 'dashboard' else '' }}" href="{{ url_for('dashboard', lang=cur_lang, solo=1) }}">{{ t.dash }} ({{ unread_count }})</a>
+      <a class="{{ 'active' if page == 'dashboard' else '' }}" href="{{ url_for('dashboard', lang=cur_lang, solo=1) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a>
       <a class="{{ 'active' if page == 'items' else '' }}" href="{{ url_for('items', lang=cur_lang, solo=1) }}">{{ t.items_lbl }}</a>
       <a class="{{ 'active' if page == 'stock' else '' }}" href="{{ url_for('stock', lang=cur_lang, solo=1) }}">{{ t.stock }}</a>
     {% endif %}
