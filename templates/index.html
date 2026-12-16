@@ -388,52 +388,55 @@
   margin-bottom: 24px !important;
 }
 </style>
-<style id="ibsaMediumFullCalculator">
+<style id="ibsaStaticFullCalculator">
 #calcBox, .calc-box, .calculator-box, [id="calcBox"] {
   position: fixed !important;
   top: 50% !important;
   left: 50% !important;
   transform: translate(-50%, -50%) !important;
   translate: none !important;
-  width: min(90vw, 360px) !important;
+  width: min(92vw, 360px) !important;
   max-width: 360px !important;
   height: auto !important;
-  max-height: 96vh !important;
-  overflow-y: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  touch-action: manipulation !important;
+  user-select: none !important;
   z-index: 9999 !important;
   margin: 0 !important;
-  padding: 10px 12px !important;
+  padding: 9px 11px !important;
   border-radius: 16px !important;
   background: var(--card, #fffbeb) !important;
   border: 1.5px solid #d97706 !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42) !important;
   box-sizing: border-box !important;
 }
 #calcBox h3, #calcBox h4, .calc-box h3, .calc-box h4 {
-  margin: 0 0 6px 0 !important;
-  font-size: 15px !important;
+  margin: 0 0 5px 0 !important;
+  font-size: 14.5px !important;
 }
 #calcBox input, .calc-box input {
   width: 100% !important;
-  padding: 6px 9px !important;
+  padding: 5px 8px !important;
   font-size: 14px !important;
-  line-height: 1.25 !important;
-  margin-top: 3px !important;
-  margin-bottom: 5px !important;
+  line-height: 1.2 !important;
+  margin-top: 2px !important;
+  margin-bottom: 4px !important;
   border-radius: 8px !important;
   box-sizing: border-box !important;
 }
 #calcBox .grid-4, #calcBox .grid-3, #calcBox .grid-2,
 .calc-box .grid-4, .calc-box .grid-3, .calc-box .grid-2 {
-  gap: 5px !important;
-  margin-top: 4px !important;
+  gap: 4px !important;
+  margin-top: 3px !important;
 }
 #calcBox button, .calc-box button {
-  padding: 7px 4px !important;
+  padding: 6px 4px !important;
   font-size: 13px !important;
-  line-height: 1.2 !important;
+  line-height: 1.15 !important;
   margin: 0 !important;
   border-radius: 8px !important;
+  touch-action: manipulation !important;
   box-sizing: border-box !important;
 }
 </style>
@@ -5930,33 +5933,6 @@
 })();
 </script>
 
-<script id="ibsaCenteredCalcToggle">
-(function() {
-  var prevToggle = window.toggleCalc;
-  window.toggleCalc = function(forceState) {
-    var box = document.getElementById("calcBox");
-    if (!box) {
-      if (typeof prevToggle === "function") return prevToggle(forceState);
-      return;
-    }
-    var curHidden = (window.getComputedStyle(box).display === "none");
-    var nextShow = (typeof forceState === "boolean") ? forceState : curHidden;
-    if (nextShow) {
-      box.style.setProperty("display", "block", "important");
-      box.style.setProperty("visibility", "visible", "important");
-      box.style.setProperty("opacity", "1", "important");
-      box.style.setProperty("position", "fixed", "important");
-      box.style.setProperty("top", "50%", "important");
-      box.style.setProperty("left", "50%", "important");
-      box.style.setProperty("transform", "translate(-50%, -50%)", "important");
-      box.style.setProperty("z-index", "9999", "important");
-    } else {
-      box.style.setProperty("display", "none", "important");
-    }
-  };
-})();
-</script>
-
 <script id="ibsaLoginCleanTables">
 (function() {
   var curPage = "{{ page }}";
@@ -5976,6 +5952,42 @@
   } else {
     hideStrayLoginTables();
   }
+})();
+</script>
+
+<script id="ibsaStaticCalcLock">
+(function() {
+  function lockCalcBox() {
+    var box = document.getElementById("calcBox");
+    if (!box) return;
+    box.style.setProperty("position", "fixed", "important");
+    box.style.setProperty("top", "50%", "important");
+    box.style.setProperty("left", "50%", "important");
+    box.style.setProperty("transform", "translate(-50%, -50%)", "important");
+    box.style.setProperty("translate", "none", "important");
+    box.style.setProperty("overflow", "visible", "important");
+    box.style.setProperty("z-index", "9999", "important");
+  }
+  var prevToggle = window.toggleCalc;
+  window.toggleCalc = function(forceState) {
+    var box = document.getElementById("calcBox");
+    if (!box) {
+      if (typeof prevToggle === "function") return prevToggle(forceState);
+      return;
+    }
+    var curHidden = (window.getComputedStyle(box).display === "none");
+    var nextShow = (typeof forceState === "boolean") ? forceState : curHidden;
+    if (nextShow) {
+      box.style.setProperty("display", "block", "important");
+      box.style.setProperty("visibility", "visible", "important");
+      box.style.setProperty("opacity", "1", "important");
+      lockCalcBox();
+    } else {
+      box.style.setProperty("display", "none", "important");
+    }
+  };
+  window.addEventListener("scroll", lockCalcBox, { passive: true });
+  window.addEventListener("resize", lockCalcBox, { passive: true });
 })();
 </script>
 </body>
