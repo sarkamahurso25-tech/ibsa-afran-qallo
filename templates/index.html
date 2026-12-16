@@ -5263,7 +5263,12 @@
     const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
     Array.from(host.children).forEach((child) => {
       if (child.tagName === "SCRIPT" || child.tagName === "STYLE") return;
-      if (child.classList && child.classList.contains("nav")) return;
+      if (child.classList && (child.classList.contains("nav") || child.querySelector(".nav"))) {
+        child.style.display = "";
+        child.style.visibility = "visible";
+        child.style.opacity = "1";
+        return;
+      }
       if (!keepSet.has(child)) {
         child.style.display = "none";
       }
@@ -6157,12 +6162,20 @@
   }
 </style>
 
+
 <style id="ibsaNavVisibleFix">
   .nav {
     display: grid !important;
     grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
     gap: 6px !important;
     margin-bottom: 12px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .nav a {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     visibility: visible !important;
     opacity: 1 !important;
   }
