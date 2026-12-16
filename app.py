@@ -147,7 +147,6 @@ DEFAULT_DB = {
             "location": "Garaa / Damee 1",
             "active": True,
         },
-    ],
     "customers": [
         {
             "id": 1,
@@ -171,8 +170,6 @@ DEFAULT_DB = {
     "sales": [],
     "orders": [],
     "credits": [],
-        }
-    ],
     "chat_messages": [
         {
             "id": 1,
