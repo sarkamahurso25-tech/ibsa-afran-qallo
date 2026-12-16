@@ -6037,32 +6037,63 @@
 })();
 </script>
 
-<script id="ibsaEnsureItemsListCard">
-(function() {
-  var curPage = ("{{ page }}" || "").toLowerCase();
-  var pathLower = (window.location.pathname || "").toLowerCase();
-  var isItemsPage = (curPage === "items") || pathLower.endsWith("/items");
 
-  function showItemsListCard() {
-    if (!isItemsPage) return;
-    document.querySelectorAll(".card, .gold-card, .gold-cover").forEach(function(box) {
-      if (!box || box.id === "calcBox" || box.closest("#calcBox")) return;
-      var txt = (box.textContent || "").toLowerCase();
-      var hasItemsTable = !!box.querySelector("table");
-      if (hasItemsTable && (txt.includes("meeshaalee") || txt.includes("items") || txt.includes("gatii bittaa") || txt.includes("buy price"))) {
-        box.style.setProperty("display", "block", "important");
-        box.style.setProperty("visibility", "visible", "important");
-        box.style.setProperty("opacity", "1", "important");
-        box.style.setProperty("overflow-x", "auto", "important");
+<script id="ibsaStrictItemsCardGuard">
+(function() {
+  var pageAttr = ("{{ page }}" || "").trim().toLowerCase();
+  var pathStr = (window.location.pathname || "").trim().toLowerCase();
+  var onItemsPage = (pageAttr === "items") || /(?:^|\/)items\/?$/.test(pathStr);
+
+  function hideItemsListOutsideItems() {
+    if (onItemsPage) return;
+
+    // 1. Hide cards that contain the Items catalog table (Koodii / Maqaa Meeshaa / Gatii Bittaa / Gatii Gurgurtaa)
+    document.querySelectorAll(".card, .gold-card, .gold-cover, section, div").forEach(function(el) {
+      if (!el || el.id === "calcBox" || el.closest("#calcBox") || el.closest(".ibsa-dash-back-bar")) return;
+      // Do not hide a wrapper that holds the whole page main content
+      if (el.tagName === "BODY" || el.id === "app" || el.classList.contains("ibsa-solo-shell")) return;
+
+      var tbl = el.querySelector("table");
+      if (!tbl) return;
+
+      var headText = (tbl.tHead ? tbl.tHead.innerText : (tbl.querySelector("tr") ? tbl.querySelector("tr").innerText : "")).toLowerCase();
+      var boxText = (el.innerText || "").toLowerCase();
+
+      var isItemsCatalogTable =
+        (headText.includes("gatii bittaa") || headText.includes("buy price") || headText.includes("gatii gurgurtaa") || headText.includes("sell price")) &&
+        (headText.includes("maqaa meeshaa") || headText.includes("item") || boxText.includes("meeshaalee"));
+
+      if (isItemsCatalogTable) {
+        // Target the closest card/panel box rather than the entire page
+        var targetBox = el.closest(".card, .gold-card, .gold-cover") || tbl.parentElement || el;
+        if (targetBox && targetBox.tagName !== "BODY") {
+          targetBox.style.setProperty("display", "none", "important");
+        }
+      }
+    });
+
+    // 2. Also hide standalone headings saying "Meeshaalee" or "Items" if followed directly by an items table
+    document.querySelectorAll("h1, h2, h3, h4").forEach(function(h) {
+      if (h.closest("#calcBox")) return;
+      var ht = (h.textContent || "").trim().toLowerCase();
+      if (ht === "meeshaalee" || ht === "items") {
+        var box = h.closest(".card, .gold-card, .gold-cover");
+        if (box && box.querySelector("table")) {
+          var btxt = (box.innerText || "").toLowerCase();
+          if (btxt.includes("gatii bittaa") || btxt.includes("buy price") || btxt.includes("gatii gurgurtaa")) {
+            box.style.setProperty("display", "none", "important");
+          }
+        }
       }
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", showItemsListCard);
+    document.addEventListener("DOMContentLoaded", hideItemsListOutsideItems);
   } else {
-    showItemsListCard();
+    hideItemsListOutsideItems();
   }
+  setTimeout(hideItemsListOutsideItems, 80);
 })();
 </script>
 </body>
