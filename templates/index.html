@@ -942,15 +942,7 @@
     </div>
 
     
-        <div class="grid-4">
-          <div><label>{{ t.unit }}</label><input name="unit" value="{{ edit_item['unit'] if edit_item else 'Pcs' }}" /></div>
-          <div><label>{{ t.buy_p }}</label><input type="number" step="any" name="buy_price" value="{{ edit_item['buy_price'] if edit_item else 0 }}" required /></div>
-          <div><label>{{ t.sell_p }}</label><input type="number" step="any" name="sell_price" value="{{ edit_item['sell_price'] if edit_item else 0 }}" required /></div>
-          <div><label>{{ t.qty }}</label><input type="number" step="any" name="qty" value="{{ edit_item['qty'] if edit_item else 0 }}" required /></div>
-        </div>
-        <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-      </form>
-    </div>
+  {% endif %}
 
     <div class="card">
       <h3>{{ t.items_lbl }}</h3>
