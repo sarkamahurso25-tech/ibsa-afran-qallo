@@ -170,31 +170,7 @@ DEFAULT_DB = {
     "stock_history": [],
     "sales": [],
     "orders": [],
-    "credits": [
-        {
-            "id": 1,
-            "credit_type": "CASH",
-            "party_name": "Maamila Waliigalaa",
-            "phone": "+251911000000",
-            "item_name": "",
-            "qty": 0.0,
-            "unit": "",
-            "principal_amount": 5000.0,
-            "paid_amount": 1500.0,
-            "remaining_amount": 3500.0,
-            "status": "PARTIAL",
-            "note": "Liqii birrii jalqabaa",
-            "created_by": "admin",
-            "timestamp": "2026-12-14 10:00:00",
-            "repayments": [
-                {
-                    "amount": 1500.0,
-                    "qty_returned": 0.0,
-                    "note": "Kaffaltii jalqabaa",
-                    "recorded_by": "admin",
-                    "timestamp": "2026-12-14 11:30:00",
-                }
-            ],
+    "credits": [],
         }
     ],
     "chat_messages": [
