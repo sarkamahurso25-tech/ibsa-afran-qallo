@@ -5587,26 +5587,37 @@
   if (window.__ibsaRemoveGpsUiBound) return;
   window.__ibsaRemoveGpsUiBound = true;
 
+  function isGpsText(raw) {
+    const txt = (raw || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (!txt) return false;
+    return (
+      txt.includes("gps tracking") ||
+      txt.includes("to'annoo iddoo gps") ||
+      txt.includes("የgps ክትትል") ||
+      txt === "open gps" ||
+      txt === "gps bani" ||
+      txt === "gps ክፈት" ||
+      txt === "google earth" ||
+      txt === "gps: light" ||
+      txt === "gps:ifa" ||
+      txt === "gps: ifa" ||
+      txt.startsWith("gps:")
+    );
+  }
+
   function cleanGps() {
-    const targets = document.querySelectorAll("button, a, div, h3, h4, span");
+    const targets = Array.from(document.querySelectorAll("button, a, div, h3, h4, span, label"));
     targets.forEach((el) => {
+      if (!el || !el.isConnected) return;
       if (el.closest("#ibsaDashThreeStrip")) return;
-      const txt = (el.textContent || "").trim().toLowerCase();
-      if (!txt) return;
-      const isGpsLabel =
-        txt.includes("gps tracking") ||
-        txt.includes("to'annoo iddoo gps") ||
-        txt.includes("የgps ክትትል") ||
-        txt === "open gps" ||
-        txt === "gps bani" ||
-        txt === "gps ክፈት" ||
-        txt === "google earth" ||
-        txt.startsWith("gps:");
-      if (isGpsLabel) {
+      if (isGpsText(el.textContent || "")) {
         const card = el.closest(".gold-card, .card");
-        if (card && !card.id && card.querySelectorAll("button, a, div, h3, h4, span").length < 15) {
+        const isSmallCard = card && !card.id && card.querySelectorAll("button, a, div, h3, h4, span").length < 15;
+        if (isSmallCard && (el.textContent || "").toLowerCase().includes("gps tracking")) {
           card.remove();
-        } else if (el.tagName === "BUTTON" || el.tagName === "A") {
+        } else if (["BUTTON", "A", "SPAN", "LABEL"].includes(el.tagName)) {
+          el.remove();
+        } else if (el.children.length === 0) {
           el.remove();
         }
       }
@@ -5619,7 +5630,8 @@
     cleanGps();
   }
   window.addEventListener("load", cleanGps);
-  setTimeout(cleanGps, 300);
+  setTimeout(cleanGps, 200);
+  setTimeout(cleanGps, 800);
 })();
 </script>
 
