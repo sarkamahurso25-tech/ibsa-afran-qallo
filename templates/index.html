@@ -410,6 +410,39 @@
   box-sizing: border-box !important;
 }
 </style>
+<style id="ibsaFullCalculatorFit">
+#calcBox, .calc-box, .calculator-box, [id="calcBox"] {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  translate: none !important;
+  width: min(94vw, 390px) !important;
+  max-width: 390px !important;
+  max-height: 94vh !important;
+  overflow-y: auto !important;
+  z-index: 9999 !important;
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  border-radius: 18px !important;
+  background: var(--card, #fffbeb) !important;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.42) !important;
+  box-sizing: border-box !important;
+}
+#calcBox input, .calc-box input {
+  padding: 7px 10px !important;
+  font-size: 16px !important;
+  margin-top: 4px !important;
+  margin-bottom: 6px !important;
+  box-sizing: border-box !important;
+}
+#calcBox button, .calc-box button {
+  padding: 9px 6px !important;
+  font-size: 14px !important;
+  margin: 2px !important;
+  box-sizing: border-box !important;
+}
+</style>
 </head>
 <body class="{{ 'dark' if theme == 'dark' else '' }}">
 {% set T = {
@@ -5927,6 +5960,28 @@
       box.style.setProperty("display", "none", "important");
     }
   };
+})();
+</script>
+
+<script id="ibsaLoginCleanTables">
+(function() {
+  var curPage = "{{ page }}";
+  function hideStrayLoginTables() {
+    if (curPage === "login") {
+      document.querySelectorAll("table").forEach(function(tb) {
+        if (!tb.closest("#loginForms") && !tb.closest("#ibsaCoverCard")) {
+          var wrap = tb.closest(".card, .gold-card, .gold-cover");
+          if (wrap) wrap.style.setProperty("display", "none", "important");
+          else tb.style.setProperty("display", "none", "important");
+        }
+      });
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", hideStrayLoginTables);
+  } else {
+    hideStrayLoginTables();
+  }
 })();
 </script>
 </body>
