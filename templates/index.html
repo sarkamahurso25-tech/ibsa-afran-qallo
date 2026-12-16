@@ -4040,9 +4040,20 @@
     if (!delSet.size) return;
 
     document.querySelectorAll("[data-msg-id], [data-id]").forEach((el) => {
+      if (
+        el.id === "ibsaCoverCard" ||
+        el.id === "ibsaCoverPhotoImg" ||
+        el.closest("#ibsaCoverCard, .cover-photo-wrap") ||
+        el.querySelector("#ibsaCoverPhotoImg, .cover-real-img")
+      ) return;
       const val = String(el.getAttribute("data-msg-id") || el.getAttribute("data-id") || "").trim();
       if (val && delSet.has(val)) {
         const bubble = el.closest(".ibsa-uc-item, .ibsa-cr-msg-item, div, li, article, tr") || el;
+        if (
+          bubble.id === "ibsaCoverCard" ||
+          bubble.closest("#ibsaCoverCard, .cover-photo-wrap") ||
+          bubble.querySelector("#ibsaCoverPhotoImg, .cover-real-img")
+        ) return;
         bubble.classList.add("ibsa-perm-hidden");
         bubble.remove();
       }
