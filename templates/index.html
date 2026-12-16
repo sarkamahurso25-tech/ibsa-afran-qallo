@@ -5498,7 +5498,8 @@
         txt.includes("የgps ክትትል")
       ) {
         const card = el.closest(".gold-card, .card");
-        if (card && !card.id) {
+        const isDash = ("{{ page }}" || "").toLowerCase() === "dashboard";
+        if (card && !card.id && !isDash && !card.closest("#ibsaDashMainCards")) {
           card.remove();
         }
       }
@@ -5900,6 +5901,7 @@
     if (existing) existing.remove();
     if (!allowKpi) return;
 
+    if (isDashboardPage) return;
     var stats = computeItemsStats();
     var bar = document.createElement("div");
     bar.id = "ibsaTopKpiBar";
