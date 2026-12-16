@@ -1,0 +1,65 @@
+{
+  "auth": {
+    "username": "admin",
+    "password": "4895"
+  },
+  "users": [
+    {
+      "id": 1,
+      "username": "admin",
+      "password": "4895",
+      "full_name": "/Jamaal Market",
+      "phone": "",
+      "photo": "",
+      "location": "/Jamaal Market",
+      "role": "admin",
+      "active": true
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Maamila Waliigalaa",
+      "phone": "+251911000000",
+      "location": "Dire Dawa",
+      "pin": "1111"
+    }
+  ],
+  "config": {
+    "org_name": "/Jamaal Market",
+    "cover_url": "",
+    "admin_title": "Bulchaa / Manager",
+    "currency": "ETB",
+    "low_stock_threshold": 10.0,
+    "btn_color": "#d97706",
+    "text_color": ""
+  },
+  "items": [],
+  "stock_history": [],
+  "sales": [],
+  "orders": [],
+  "credits": [],
+  "chat_messages": [
+    {
+      "id": 1,
+      "sender": "admin",
+      "sender_role": "admin",
+      "text": "Baga nagaan dhuftan! Gurgurtaa, ajaja maamilaa, fi liqii asirratti wal-qunnamuu dandeessu.",
+      "media_file": "",
+      "media_type": "text",
+      "media_name": "",
+      "timestamp": "2026-12-14 12:00:00"
+    }
+  ],
+  "notifications": [
+    {
+      "id": 1,
+      "kind": "SALE",
+      "title": "Gurgurtaa Jalqabaa",
+      "detail": "seller1 (Garaa / Damee 1) -> Siminto (Dangote) x10.0 = 17000.0 ETB (Bu'aa: 1500.0 ETB)",
+      "read": false,
+      "timestamp": "2026-12-14 09:15:00"
+    }
+  ],
+  "gps_logs": []
+}
