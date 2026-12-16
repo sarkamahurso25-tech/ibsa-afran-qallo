@@ -6040,229 +6040,71 @@
 </script>
 
 
-<script id="ibsaStrictItemsCardGuard">
-(function() {
-  var pageAttr = ("{{ page }}" || "").trim().toLowerCase();
-  var pathStr = (window.location.pathname || "").trim().toLowerCase();
-  var onItemsPage = (pageAttr === "items") || /(?:^|\/)items\/?$/.test(pathStr);
 
-  function hideItemsListOutsideItems() {
-    if (onItemsPage) return;
-
-    // 1. Hide cards that contain the Items catalog table (Koodii / Maqaa Meeshaa / Gatii Bittaa / Gatii Gurgurtaa)
-    document.querySelectorAll(".card, .gold-card, .gold-cover, section, div").forEach(function(el) {
-      if (!el || el.id === "calcBox" || el.closest("#calcBox") || el.closest(".ibsa-dash-back-bar")) return;
-      // Do not hide a wrapper that holds the whole page main content
-      if (el.tagName === "BODY" || el.id === "app" || el.classList.contains("ibsa-solo-shell")) return;
-
-      var tbl = el.querySelector("table");
-      if (!tbl) return;
-
-      var headText = (tbl.tHead ? tbl.tHead.innerText : (tbl.querySelector("tr") ? tbl.querySelector("tr").innerText : "")).toLowerCase();
-      var boxText = (el.innerText || "").toLowerCase();
-
-      var isItemsCatalogTable =
-        (headText.includes("gatii bittaa") || headText.includes("buy price") || headText.includes("gatii gurgurtaa") || headText.includes("sell price")) &&
-        (headText.includes("maqaa meeshaa") || headText.includes("item") || boxText.includes("meeshaalee"));
-
-      if (isItemsCatalogTable) {
-        // Target the closest card/panel box rather than the entire page
-        var targetBox = el.closest(".card, .gold-card, .gold-cover") || tbl.parentElement || el;
-        if (targetBox && targetBox.tagName !== "BODY") {
-          targetBox.style.setProperty("display", "none", "important");
-        }
-      }
-    });
-
-    // 2. Also hide standalone headings saying "Meeshaalee" or "Items" if followed directly by an items table
-    document.querySelectorAll("h1, h2, h3, h4").forEach(function(h) {
-      if (h.closest("#calcBox")) return;
-      var ht = (h.textContent || "").trim().toLowerCase();
-      if (ht === "meeshaalee" || ht === "items") {
-        var box = h.closest(".card, .gold-card, .gold-cover");
-        if (box && box.querySelector("table")) {
-          var btxt = (box.innerText || "").toLowerCase();
-          if (btxt.includes("gatii bittaa") || btxt.includes("buy price") || btxt.includes("gatii gurgurtaa")) {
-            box.style.setProperty("display", "none", "important");
-          }
-        }
-      }
-    });
+<style id="ibsaCleanPageLayoutStyle">
+  .grid-4, .grid-3, .grid-2, .gold-card, .card {
+    position: relative;
+    box-sizing: border-box;
   }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", hideItemsListOutsideItems);
-  } else {
-    hideItemsListOutsideItems();
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
   }
-  setTimeout(hideItemsListOutsideItems, 80);
-})();
-</script>
-
-<script id="ibsaSeenichuCardTop">
+  .dock, .no-print.dock {
+    position: relative !important;
+    z-index: 15 !important;
+    margin: 12px 0 16px !important;
+  }
+  #calcBox, .calc-box, [id="calcBox"] {
+    max-width: min(420px, 92vw) !important;
+    width: min(420px, 92vw) !important;
+    max-height: 82vh !important;
+    overflow-y: auto !important;
+    z-index: 9999 !important;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35) !important;
+  }
+</style>
+<script id="ibsaCleanPageLayoutScript">
 (function() {
-  function moveSeenichuToTop() {
-    var formInput = document.querySelector('input[name="buy_price"], input[name="sell_price"], input[name="code"]');
+  var pageName = ("{{ page }}" || "").trim().toLowerCase();
+  var pathName = (window.location.pathname || "").trim().toLowerCase();
+  var isItems = (pageName === "items") || /(?:^|\/)items\/?$/.test(pathName);
+
+  function orderItemsPageOnce() {
+    if (!isItems) return;
     var seenichuCard = null;
-    document.querySelectorAll(".card, .gold-card, .gold-cover").forEach(function(box) {
-      if (!box || box.id === "calcBox" || box.closest("#calcBox")) return;
+    var historyCard = null;
+
+    document.querySelectorAll(".card, .gold-card").forEach(function(box) {
+      if (!box || box.id === "calcBox" || box.closest("#calcBox") || box.closest(".ibsa-dash-back-bar")) return;
       var txt = (box.innerText || "").toLowerCase();
-      if (txt.includes("seenichuu") || (box.querySelector("form") && (txt.includes("gatii bittaa") || txt.includes("buy price") || box.querySelector('input[name="buy_price"]')))) {
+      if (box.querySelector("form") && (txt.includes("seenichuu") || box.querySelector('input[name="buy_price"]') || box.querySelector('input[name="sell_price"]'))) {
         seenichuCard = box;
-      }
-    });
-    if (!seenichuCard && formInput) {
-      seenichuCard = formInput.closest(".card, .gold-card, .gold-cover");
-    }
-    if (!seenichuCard || !seenichuCard.parentElement) return;
-
-    var parent = seenichuCard.parentElement;
-    // Move ahead of Seenaa Kuusaa / stock history card if inside same container
-    var targetBefore = null;
-    Array.from(parent.children).forEach(function(child) {
-      if (targetBefore || child === seenichuCard) return;
-      if (child.classList && (child.classList.contains("card") || child.classList.contains("gold-card"))) {
-        var ctxt = (child.innerText || "").toLowerCase();
-        if (ctxt.includes("seenaa kuusaa") || ctxt.includes("stock history") || child.querySelector("table")) {
-          targetBefore = child;
-        }
+      } else if (txt.includes("seenaa kuusaa") || txt.includes("stock history")) {
+        historyCard = box;
       }
     });
 
-    if (targetBefore) {
-      parent.insertBefore(seenichuCard, targetBefore);
-    } else {
+    if (seenichuCard && seenichuCard.parentElement) {
+      var parent = seenichuCard.parentElement;
       var firstCard = parent.querySelector(".card, .gold-card");
       if (firstCard && firstCard !== seenichuCard) {
         parent.insertBefore(seenichuCard, firstCard);
       }
-    }
-    seenichuCard.style.setProperty("order", "-10", "important");
-    seenichuCard.style.setProperty("margin-top", "0", "important");
-    seenichuCard.style.setProperty("margin-bottom", "12px", "important");
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", moveSeenichuToTop);
-  } else {
-    moveSeenichuToTop();
-  }
-  setTimeout(moveSeenichuToTop, 80);
-})();
-</script>
-
-<script id="ibsaFixDashboardAndItemsPages">
-(function() {
-  var pageName = ("{{ page }}" || "").trim().toLowerCase();
-  var pathName = (window.location.pathname || "").trim().toLowerCase();
-  var isDash = (pageName === "dashboard") || /(?:^|\/)dashboard\/?$/.test(pathName) || pathName === "/";
-  var isItems = (pageName === "items") || /(?:^|\/)items\/?$/.test(pathName);
-
-  function cleanDashboardLayout() {
-    if (!isDash) return;
-
-    // 1. Hide Meeshaalee catalog table and Seenaa Kuusaa table on /dashboard
-    document.querySelectorAll(".card, .gold-card, .gold-cover").forEach(function(box) {
-      if (!box || box.id === "calcBox" || box.closest("#calcBox") || box.closest(".ibsa-dash-back-bar")) return;
-      var txt = (box.innerText || "").toLowerCase();
-      var hasTable = !!box.querySelector("table");
-      var isStockHistory = txt.includes("seenaa kuusaa") || txt.includes("stock history") || txt.includes("new_item");
-      var isItemsCatalog = hasTable && (txt.includes("gatii bittaa") || txt.includes("buy price") || txt.includes("gatii gurgurtaa") || txt.includes("sell price"));
-      if (isStockHistory || isItemsCatalog) {
-        box.style.setProperty("display", "none", "important");
-      }
-    });
-
-    // 2. Keep KPI cards clean and prevent any button overlap
-    document.querySelectorAll(".kpi, .kpi-grid, .cards-grid").forEach(function(g) {
-      g.style.setProperty("position", "relative", "important");
-      g.style.setProperty("z-index", "1", "important");
-      g.style.setProperty("margin-bottom", "10px", "important");
-    });
-  }
-
-  function cleanItemsPageOrder() {
-    if (!isItems) return;
-
-    var seenichuCard = null;
-    var itemsTableCard = null;
-    var historyCard = null;
-
-    document.querySelectorAll(".card, .gold-card, .gold-cover").forEach(function(box) {
-      if (!box || box.id === "calcBox" || box.closest("#calcBox") || box.closest(".ibsa-dash-back-bar")) return;
-      var txt = (box.innerText || "").toLowerCase();
-      var hasTable = !!box.querySelector("table");
-      var hasForm = !!box.querySelector("form");
-
-      if (hasForm && (txt.includes("seenichuu") || box.querySelector('input[name="buy_price"]') || box.querySelector('input[name="sell_price"]'))) {
-        seenichuCard = box;
-      } else if (txt.includes("seenaa kuusaa") || txt.includes("stock history")) {
-        historyCard = box;
-      } else if (hasTable && (txt.includes("meeshaalee") || txt.includes("gatii bittaa") || txt.includes("buy price"))) {
-        itemsTableCard = box;
-      }
-    });
-
-    var parent = (seenichuCard && seenichuCard.parentElement) ||
-                 (itemsTableCard && itemsTableCard.parentElement) ||
-                 (historyCard && historyCard.parentElement);
-
-    if (parent) {
-      if (seenichuCard && seenichuCard.parentElement === parent) {
-        var firstCard = parent.querySelector(".card, .gold-card");
-        if (firstCard && firstCard !== seenichuCard) {
-          parent.insertBefore(seenichuCard, firstCard);
-        }
-        seenichuCard.style.setProperty("display", "block", "important");
-        seenichuCard.style.setProperty("order", "-20", "important");
-      }
-      if (itemsTableCard && itemsTableCard.parentElement === parent) {
-        if (seenichuCard && seenichuCard.nextSibling) {
-          parent.insertBefore(itemsTableCard, seenichuCard.nextSibling);
-        }
-        itemsTableCard.style.setProperty("display", "block", "important");
-        itemsTableCard.style.setProperty("overflow-x", "auto", "important");
-        itemsTableCard.style.setProperty("order", "-10", "important");
-      }
       if (historyCard && historyCard.parentElement === parent) {
         parent.appendChild(historyCard);
-        historyCard.style.setProperty("display", "block", "important");
-        historyCard.style.setProperty("overflow-x", "auto", "important");
-        historyCard.style.setProperty("order", "0", "important");
       }
     }
   }
 
-  function runBothFixes() {
-    cleanDashboardLayout();
-    cleanItemsPageOrder();
-  }
-
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runBothFixes);
+    document.addEventListener("DOMContentLoaded", orderItemsPageOnce);
   } else {
-    runBothFixes();
+    orderItemsPageOnce();
   }
-  setTimeout(runBothFixes, 80);
 })();
 </script>
-
-<style id="ibsaCalcCenteredAndDockClean">
-#calcBox, .calc-box, [id="calcBox"] {
-  max-width: min(420px, 92vw) !important;
-  width: min(420px, 92vw) !important;
-  max-height: 82vh !important;
-  overflow-y: auto !important;
-  box-sizing: border-box !important;
-  z-index: 9999 !important;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35) !important;
-}
-.dock, .no-print.dock {
-  position: relative !important;
-  z-index: 20 !important;
-  margin: 12px 0 16px !important;
-  clear: both !important;
-}
-</style>
 </body>
 </html>
