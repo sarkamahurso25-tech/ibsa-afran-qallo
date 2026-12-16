@@ -850,7 +850,7 @@
     </div>
   </div>
 
-  {% if logged_in and page == 'dashboard' %}
+  {% if logged_in and page != 'login' and page != 'dashboard' %}
   <div class="card style-bar no-print" style="padding:10px 14px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div class="row">
