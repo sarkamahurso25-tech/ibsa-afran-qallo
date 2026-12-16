@@ -1658,9 +1658,9 @@
 </div>
 
 <div class="dock no-print">
-  <span id="gpsStatus">GPS: {{ t.dark if theme == 'dark' else t.light }}</span>
-  <button onclick="openEmployeeGps()">{{ t.gps_open }}</button>
-  <a id="earthLink" href="https://earth.google.com/web/" target="_blank" rel="noopener">{{ t.earth_open }}</a>
+  
+  
+  
   <button onclick="toggleCalc()" style="background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg);">{{ t.calc }}</button>
 </div>
 
@@ -5587,51 +5587,122 @@
   if (window.__ibsaRemoveGpsUiBound) return;
   window.__ibsaRemoveGpsUiBound = true;
 
-  function isGpsText(raw) {
-    const txt = (raw || "").trim().toLowerCase().replace(/\s+/g, " ");
-    if (!txt) return false;
-    return (
-      txt.includes("gps tracking") ||
-      txt.includes("to'annoo iddoo gps") ||
-      txt.includes("የgps ክትትል") ||
-      txt === "open gps" ||
-      txt === "gps bani" ||
-      txt === "gps ክፈት" ||
-      txt === "google earth" ||
-      txt === "gps: light" ||
-      txt === "gps:ifa" ||
-      txt === "gps: ifa" ||
-      txt.startsWith("gps:")
-    );
-  }
-
-  function cleanGps() {
-    const targets = Array.from(document.querySelectorAll("button, a, div, h3, h4, span, label"));
-    targets.forEach((el) => {
-      if (!el || !el.isConnected) return;
-      if (el.closest("#ibsaDashThreeStrip")) return;
-      if (isGpsText(el.textContent || "")) {
-        const card = el.closest(".gold-card, .card");
-        const isSmallCard = card && !card.id && card.querySelectorAll("button, a, div, h3, h4, span").length < 15;
-        if (isSmallCard && (el.textContent || "").toLowerCase().includes("gps tracking")) {
-          card.remove();
-        } else if (["BUTTON", "A", "SPAN", "LABEL"].includes(el.tagName)) {
-          el.remove();
-        } else if (el.children.length === 0) {
+  function cleanGpsOnly() {
+    document.querySelectorAll("#gpsStatus, #earthLink, [onclick*='openEmployeeGps']").forEach((el) => {
+      el.remove();
+    });
+    document.querySelectorAll("button, a, h3, span").forEach((el) => {
+      if (el.closest("#calcBox") || el.closest("#ibsaDashThreeStrip")) return;
+      const txt = (el.textContent || "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (!txt) return;
+      if (
+        txt === "open gps" ||
+        txt === "gps bani" ||
+        txt === "gps ክፈት" ||
+        txt === "google earth" ||
+        txt.startsWith("gps:")
+      ) {
+        if (el.tagName === "BUTTON" || el.tagName === "A" || el.tagName === "SPAN") {
           el.remove();
         }
+      }
+      if (
+        txt.includes("gps tracking") ||
+        txt.includes("to'annoo iddoo gps") ||
+        txt.includes("የgps ክትትል")
+      ) {
+        const card = el.closest(".gold-card, .card");
+        if (card && !card.id) {
+          card.remove();
+        }
+      }
+    });
+    // Ensure page sections / items page are visible
+    document.querySelectorAll(".page, [data-page], main, .container").forEach((sec) => {
+      if (sec.style && sec.style.display === "none" && sec.id !== "calcBox") {
+        sec.style.display = "";
       }
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", cleanGps);
+    document.addEventListener("DOMContentLoaded", cleanGpsOnly);
   } else {
-    cleanGps();
+    cleanGpsOnly();
   }
-  window.addEventListener("load", cleanGps);
-  setTimeout(cleanGps, 200);
-  setTimeout(cleanGps, 800);
+  window.addEventListener("load", cleanGpsOnly);
+})();
+</script>
+
+
+<script id="ibsaCalcEngineScript">
+(function () {
+  let expr = "";
+
+  function syncDisp(valText) {
+    const disp = document.getElementById("calcDisp");
+    const exEl = document.getElementById("calcExpr");
+    if (exEl) exEl.textContent = expr || "0";
+    if (disp) disp.textContent = valText !== undefined ? String(valText) : (expr || "0");
+  }
+
+  window.toggleCalc = function () {
+    const box = document.getElementById("calcBox");
+    if (!box) return;
+    const cur = window.getComputedStyle(box).display;
+    if (cur === "none" || !box.style.display) {
+      box.style.display = "block";
+      box.style.position = "fixed";
+      box.style.right = "14px";
+      box.style.bottom = "68px";
+      box.style.zIndex = "9999";
+      syncDisp(expr || "0");
+    } else {
+      box.style.display = "none";
+    }
+  };
+
+  window.cClr = function () {
+    expr = "";
+    syncDisp("0");
+  };
+
+  window.cDel = function () {
+    expr = expr.slice(0, -1);
+    syncDisp(expr || "0");
+  };
+
+  window.cOp = function (ch) {
+    if (ch === "%") {
+      try {
+        const v = Function('"use strict";return (' + (expr || "0") + ')')();
+        const pct = v / 100;
+        expr = String(pct);
+        syncDisp(pct);
+      } catch (e) {
+        syncDisp("Err");
+      }
+      return;
+    }
+    expr += String(ch);
+    syncDisp(expr);
+  };
+
+  window.cEq = function () {
+    try {
+      const cleaned = expr.replace(/[^0-9.+\-*/()]/g, "");
+      if (!cleaned) return;
+      const res = Function('"use strict";return (' + cleaned + ')')();
+      const out = (typeof res === "number" && Number.isFinite(res))
+        ? Math.round(res * 1000000) / 1000000
+        : "Err";
+      syncDisp(out);
+      expr = out === "Err" ? "" : String(out);
+    } catch (e) {
+      syncDisp("Err");
+      expr = "";
+    }
+  };
 })();
 </script>
 
