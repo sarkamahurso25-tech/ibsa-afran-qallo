@@ -6036,5 +6036,34 @@
   }
 })();
 </script>
+
+<script id="ibsaEnsureItemsListCard">
+(function() {
+  var curPage = ("{{ page }}" || "").toLowerCase();
+  var pathLower = (window.location.pathname || "").toLowerCase();
+  var isItemsPage = (curPage === "items") || pathLower.endsWith("/items");
+
+  function showItemsListCard() {
+    if (!isItemsPage) return;
+    document.querySelectorAll(".card, .gold-card, .gold-cover").forEach(function(box) {
+      if (!box || box.id === "calcBox" || box.closest("#calcBox")) return;
+      var txt = (box.textContent || "").toLowerCase();
+      var hasItemsTable = !!box.querySelector("table");
+      if (hasItemsTable && (txt.includes("meeshaalee") || txt.includes("items") || txt.includes("gatii bittaa") || txt.includes("buy price"))) {
+        box.style.setProperty("display", "block", "important");
+        box.style.setProperty("visibility", "visible", "important");
+        box.style.setProperty("opacity", "1", "important");
+        box.style.setProperty("overflow-x", "auto", "important");
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", showItemsListCard);
+  } else {
+    showItemsListCard();
+  }
+})();
+</script>
 </body>
 </html>
