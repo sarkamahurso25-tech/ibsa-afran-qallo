@@ -5262,6 +5262,16 @@
       el.querySelectorAll("*").forEach((c) => keepSet.add(c));
     });
 
+    const isDashboardPage = ("{{ page }}" || "").toLowerCase() === "dashboard";
+    if (isDashboardPage) {
+      document.querySelectorAll("#ibsaDashMainCards, #ibsaDashNotifCard, .grid-4, .gold-card").forEach((el) => {
+        if (el.closest("#calcBox")) return;
+        el.style.display = el.classList.contains("grid-4") ? "grid" : "";
+        el.style.visibility = "visible";
+        el.style.opacity = "1";
+      });
+      return;
+    }
     const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
     Array.from(host.children).forEach((child) => {
       if (child.tagName === "SCRIPT" || child.tagName === "STYLE") return;
