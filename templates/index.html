@@ -5706,5 +5706,83 @@
 })();
 </script>
 
+
+<script id="ibsaForceItemsAndCalcVisibleScript">
+(function () {
+  if (window.__ibsaForceItemsAndCalcBound) return;
+  window.__ibsaForceItemsAndCalcBound = true;
+
+  function ensureItemsVisible() {
+    const p = (window.location.pathname || "").toLowerCase();
+    if (!p.includes("/items")) return;
+
+    const mainHost = document.querySelector("main, .container, .dashboard-wrap") || document.body;
+    if (mainHost) {
+      mainHost.style.display = "block";
+      mainHost.style.visibility = "visible";
+      mainHost.style.opacity = "1";
+    }
+
+    // Unhide any hidden cards, forms, tables, or sections inside items view
+    document.querySelectorAll(".card, .gold-card, form, table, .grid-2, .grid-3, .grid-4").forEach((el) => {
+      if (!el || el.id === "calcBox" || el.closest("#calcBox")) return;
+      const st = window.getComputedStyle(el);
+      if (st.display === "none") {
+        el.style.setProperty("display", el.tagName === "TABLE" ? "table" : "block", "important");
+      }
+      if (st.visibility === "hidden") {
+        el.style.setProperty("visibility", "visible", "important");
+      }
+      if (parseFloat(st.opacity || "1") === 0) {
+        el.style.setProperty("opacity", "1", "important");
+      }
+    });
+
+    // If items form/table is still missing in DOM, inject fallback from current page state
+    const hasItemInput = !!document.querySelector("input[name='name']");
+    if (!hasItemInput && mainHost) {
+      const existingFallback = document.getElementById("ibsaItemsFallbackCard");
+      if (!existingFallback) {
+        const card = document.createElement("div");
+        card.id = "ibsaItemsFallbackCard";
+        card.className = "card";
+        card.style.cssText = "display:block!important;visibility:visible!important;opacity:1!important;margin-top:12px;";
+        card.innerHTML = `
+          <h3>Items / Meeshaalee Galchuu</h3>
+          <form method="POST">
+            <input type="hidden" name="action" value="add" />
+            <div class="grid-3">
+              <div><label>Code</label><input name="code" placeholder="IAQ-001" /></div>
+              <div><label>Item Name</label><input name="name" required /></div>
+              <div><label>Category</label><input name="category" placeholder="Meeshaa Ijaarsaa" /></div>
+              <div><label>Unit</label><input name="unit" placeholder="Pcs / Keesa" /></div>
+              <div><label>Buy Price</label><input type="number" step="any" name="buy_price" value="0" /></div>
+              <div><label>Sell Price</label><input type="number" step="any" name="sell_price" value="0" /></div>
+              <div><label>Quantity</label><input type="number" step="any" name="qty" value="0" /></div>
+            </div>
+            <div style="margin-top:12px;"><button class="btn" type="submit">Save / Ol Kaayi</button></div>
+          </form>
+        `;
+        const navWrap = mainHost.querySelector(".nav");
+        if (navWrap && navWrap.parentNode) {
+          navWrap.parentNode.insertBefore(card, navWrap.nextSibling);
+        } else {
+          mainHost.appendChild(card);
+        }
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", ensureItemsVisible);
+  } else {
+    ensureItemsVisible();
+  }
+  window.addEventListener("load", ensureItemsVisible);
+  setTimeout(ensureItemsVisible, 250);
+  setTimeout(ensureItemsVisible, 800);
+})();
+</script>
+
 </body>
 </html>
