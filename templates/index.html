@@ -3975,8 +3975,18 @@
       }
     });
 
+    const isDashPage = ("{{ page }}" || "").trim().toLowerCase() === "dashboard";
+    if (isDashPage) return;
+
     document.querySelectorAll("div, li, article, tr").forEach((el) => {
-      if (el.id === "ibsaUnifiedChatCard" || el.closest("#ibsaUnifiedChatCard")) return;
+      if (
+        el.id === "ibsaUnifiedChatCard" ||
+        el.closest("#ibsaUnifiedChatCard") ||
+        el.id === "ibsaDashMainCards" ||
+        el.id === "ibsaDashNotifCard" ||
+        el.closest("#ibsaDashMainCards, #ibsaDashNotifCard, .grid-4, .gold-card, .card, .nav") ||
+        el.querySelector("#ibsaDashMainCards, #ibsaDashNotifCard, .grid-4, .gold-card, .card")
+      ) return;
       const sig = String((el.innerText || "").trim()).slice(0, 240);
       if (sig && delSet.has(sig)) {
         el.classList.add("ibsa-perm-hidden");
