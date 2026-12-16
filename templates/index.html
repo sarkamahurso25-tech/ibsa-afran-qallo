@@ -5731,5 +5731,243 @@
   setTimeout(run, 150);
 })();
 </script>
+<style id="ibsaItemsKpiLangStyle">
+  .ibsa-top-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 8px;
+    margin: 0 0 12px 0;
+  }
+  .ibsa-top-kpi-card {
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 3px 10px rgba(180, 83, 9, 0.06);
+  }
+  .ibsa-top-kpi-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #92400e;
+    margin-bottom: 4px;
+  }
+  .ibsa-top-kpi-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1f2937;
+    word-break: break-word;
+  }
+</style>
+<script id="ibsaItemsKpiLangScript">
+(function() {
+  var params = new URLSearchParams(window.location.search || "");
+  var qLang = (params.get("lang") || "").trim().toUpperCase();
+  var pageName = ("{{ page }}" || "").trim().toLowerCase();
+  var pathName = (window.location.pathname || "").trim().toLowerCase();
+
+  var lang = "OM";
+  if (["OM", "AM", "SO", "EN"].indexOf(qLang) !== -1) {
+    lang = qLang;
+  } else {
+    var htmlLang = ((document.documentElement && document.documentElement.lang) || "").trim().toUpperCase();
+    if (["OM", "AM", "SO", "EN"].indexOf(htmlLang) !== -1) {
+      lang = htmlLang;
+    } else {
+      var bodyTxt = ((document.body && document.body.innerText) || "");
+      if (/[\u1200-\u137F]/.test(bodyTxt)) lang = "AM";
+    }
+  }
+
+  var dict = {
+    AM: {
+      cardDashboard: "ዳሽቦርድ",
+      cardItems: "ዕቃዎች",
+      cardStore: "መጋዘን",
+      cardSale: "ሽያጭ",
+      kpiCount: "ጠቅላላ እቃዎች",
+      kpiBuyVal: "የግዢ ዋጋ ድምር",
+      kpiSellVal: "የመሸጫ ዋጋ ድምር",
+      kpiMargin: "ጠቅላላ ትርፍ ግምት",
+      addTitle: "ዕቃዎች / አዲስ ዕቃ መዝግብ",
+      typePh: "የግንባታ / የሸቀጥ ዕቃ",
+      unitPh: "ፍሬ / ኩንታል / ኬሻ"
+    },
+    OM: {
+      cardDashboard: "Dashboard",
+      cardItems: "Meesha",
+      cardStore: "Store",
+      cardSale: "Sale",
+      kpiCount: "Meeshaalee Walii Galaa",
+      kpiBuyVal: "Gatii Bitannaa Walii Galaa",
+      kpiSellVal: "Gatii Gurgurtaa Walii Galaa",
+      kpiMargin: "Tilmaama Bu'aa",
+      addTitle: "Meeshaalee / Meeshaa Haaraa Galchi",
+      typePh: "Meeshaa Ijaarsaa / Daldalaa",
+      unitPh: "Pcs / Keesa / Kuntala"
+    },
+    SO: {
+      cardDashboard: "Dashboard",
+      cardItems: "Alaabta",
+      cardStore: "Store",
+      cardSale: "Iibka",
+      kpiCount: "Wadarta Alaabta",
+      kpiBuyVal: "Wadarta Qiimaha Iibsiga",
+      kpiSellVal: "Wadarta Qiimaha Iibka",
+      kpiMargin: "Qiyaasta Faa'iidada",
+      addTitle: "Alaabta / Ku Dar Alaab Cusub",
+      typePh: "Alaabta Dhismaha / Ganacsiga",
+      unitPh: "Xabbo / Kiish / Kuntaal"
+    },
+    EN: {
+      cardDashboard: "Dashboard",
+      cardItems: "Items",
+      cardStore: "Store",
+      cardSale: "Sale",
+      kpiCount: "Total Items",
+      kpiBuyVal: "Total Buy Value",
+      kpiSellVal: "Total Sell Value",
+      kpiMargin: "Est. Profit Margin",
+      addTitle: "Items / Add New Item",
+      typePh: "Building / Retail Item",
+      unitPh: "Pcs / Bag / Quintal"
+    }
+  };
+  var t = dict[lang] || dict.OM;
+
+  var isDashboardPage = (pageName === "dashboard" || pageName === "index" || pathName === "/" || pathName === "/dashboard");
+  var isItemsPage = (pageName === "items" || pathName.indexOf("/items") !== -1);
+  var allowKpi = isDashboardPage || isItemsPage;
+
+  function parseNum(str) {
+    var cleaned = String(str || "").replace(/[^0-9.-]+/g, "");
+    var n = parseFloat(cleaned);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function computeItemsStats() {
+    var rows = document.querySelectorAll("table tbody tr");
+    var itemCount = 0;
+    var sumBuy = 0;
+    var sumSell = 0;
+    rows.forEach(function(tr) {
+      var tds = tr.querySelectorAll("td");
+      if (tds.length >= 5) {
+        var b = parseNum(tds[3].textContent);
+        var s = parseNum(tds[4].textContent);
+        if (tds[1] && tds[1].textContent.trim() !== "") {
+          itemCount += 1;
+          sumBuy += b;
+          sumSell += s;
+        }
+      }
+    });
+    return {
+      count: itemCount,
+      buy: sumBuy,
+      sell: sumSell,
+      profit: sumSell - sumBuy
+    };
+  }
+
+  function fmtMoney(num) {
+    return num.toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  }
+
+  function moveNavToTop() {
+    if (!isItemsPage) return null;
+    var navEl = document.querySelector(".nav");
+    if (!navEl) return null;
+
+    navEl.querySelectorAll("a[href]").forEach(function(a) {
+      var h = (a.getAttribute("href") || "").toLowerCase();
+      if (/\/dashboard/.test(h)) a.textContent = t.cardDashboard;
+      else if (/\/items/.test(h)) a.textContent = t.cardItems;
+      else if (/\/stock/.test(h)) a.textContent = t.cardStore;
+      else if (/\/sales/.test(h)) a.textContent = t.cardSale;
+    });
+
+    var formEl = document.querySelector("form[action*='items'], form");
+    var targetCard = formEl ? formEl.closest(".card, .gold-card") : document.querySelector(".card, .gold-card");
+    if (targetCard && targetCard.parentElement) {
+      targetCard.parentElement.insertBefore(navEl, targetCard);
+      navEl.style.margin = "0 0 10px 0";
+    }
+    return navEl;
+  }
+
+  function renderTopKpi(navEl) {
+    var existing = document.getElementById("ibsaTopKpiBar");
+    if (existing) existing.remove();
+    if (!allowKpi) return;
+
+    var stats = computeItemsStats();
+    var bar = document.createElement("div");
+    bar.id = "ibsaTopKpiBar";
+    bar.className = "ibsa-top-kpi-grid";
+
+    var cards = [
+      { label: t.kpiCount, val: String(stats.count) },
+      { label: t.kpiBuyVal, val: fmtMoney(stats.buy) },
+      { label: t.kpiSellVal, val: fmtMoney(stats.sell) },
+      { label: t.kpiMargin, val: fmtMoney(stats.profit) }
+    ];
+
+    cards.forEach(function(c) {
+      var d = document.createElement("div");
+      d.className = "ibsa-top-kpi-card";
+      d.innerHTML = '<div class="ibsa-top-kpi-label"></div><div class="ibsa-top-kpi-val"></div>';
+      d.querySelector(".ibsa-top-kpi-label").textContent = c.label;
+      d.querySelector(".ibsa-top-kpi-val").textContent = c.val;
+      bar.appendChild(d);
+    });
+
+    if (navEl && navEl.parentElement) {
+      navEl.parentElement.insertBefore(bar, navEl.nextSibling || navEl);
+    } else {
+      var mainCard = document.querySelector(".card, .gold-card, main, .container") || document.body;
+      if (mainCard && mainCard.parentElement) {
+        mainCard.parentElement.insertBefore(bar, mainCard);
+      }
+    }
+  }
+
+  function fixLabelsAndTitles() {
+    var walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT, null, false);
+    var node;
+    while ((node = walker.nextNode())) {
+      var raw = node.nodeValue || "";
+      var trimmed = raw.trim();
+      if (!trimmed) continue;
+      if (lang === "AM") {
+        if (/ዕቃዎች\s*\/\s*ዕቃዎች/i.test(trimmed)) {
+          node.nodeValue = raw.replace(trimmed, t.addTitle);
+        }
+      }
+    }
+
+    document.querySelectorAll("input[placeholder]").forEach(function(inp) {
+      var ph = (inp.getAttribute("placeholder") || "").trim();
+      if (lang === "AM") {
+        if (/meeshaa\s*ijaarsaa/i.test(ph)) inp.setAttribute("placeholder", t.typePh);
+        if (/pcs\s*\/\s*keesa\s*\/\s*kuntala/i.test(ph)) inp.setAttribute("placeholder", t.unitPh);
+      }
+    });
+  }
+
+  function runAll() {
+    fixLabelsAndTitles();
+    var navEl = moveNavToTop();
+    renderTopKpi(navEl);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runAll);
+  } else {
+    runAll();
+  }
+  window.addEventListener("load", runAll);
+  setTimeout(runAll, 200);
+})();
+</script>
 </body>
 </html>
