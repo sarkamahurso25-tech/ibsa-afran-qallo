@@ -999,6 +999,46 @@
   {% endif %}
 
   {% if page == 'items' %}
+    <div class="card" id="ibsaSeenichuCard">
+      <h3>{{ t.items_lbl }} / Meeshaalee Seenichuu</h3>
+      <form method="POST">
+        <input type="hidden" name="action" value="add" />
+        <div class="grid-3">
+          <div>
+            <label>{{ t.code }}</label>
+            <input name="code" placeholder="IAQ-001" />
+          </div>
+          <div>
+            <label>{{ t.item_name }}</label>
+            <input name="name" required />
+          </div>
+          <div>
+            <label>{{ t.cat if t.get('cat') else 'Category' }}</label>
+            <input name="category" placeholder="Meeshaa Ijaarsaa" />
+          </div>
+          <div>
+            <label>{{ t.unit }}</label>
+            <input name="unit" placeholder="Pcs / Keesa / Kuntala" />
+          </div>
+          <div>
+            <label>{{ t.buy_p }}</label>
+            <input type="number" step="any" name="buy_price" value="0" />
+          </div>
+          <div>
+            <label>{{ t.sell_p }}</label>
+            <input type="number" step="any" name="sell_price" value="0" />
+          </div>
+          <div>
+            <label>{{ t.qty }}</label>
+            <input type="number" step="any" name="qty" value="0" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <button class="btn" type="submit">{{ t.save }}</button>
+        </div>
+      </form>
+    </div>
+
     <div class="card">
       <h3>{{ t.items_lbl }}</h3>
       <div style="overflow-x:auto;">
@@ -6108,5 +6148,15 @@
   }
 })();
 </script>
+
+<style id="ibsaItemsTablesCleanStyle">
+  .card table {
+    min-width: 560px;
+  }
+  .card th, .card td {
+    white-space: nowrap;
+    padding: 8px 7px;
+  }
+</style>
 </body>
 </html>
