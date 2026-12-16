@@ -225,6 +225,7 @@ def earth_url(lat, lon):
 
 MERCHANTS_DIR = os.path.join(DATA_DIR, "merchants")
 os.makedirs(MERCHANTS_DIR, exist_ok=True)
+SUPER_MERCHANT_KEY = os.environ.get("IBSA_SUPER_KEY", "ibsa-super-2026")
 MERCHANTS_INDEX = os.path.join(DATA_DIR, "_merchants.json")
 
 def _slugify_merchant(val):
@@ -592,16 +593,21 @@ def merchants_portal():
     msg = None
     err = None
     if request.method == "POST":
+        s_key = (request.form.get("super_key") or "").strip()
         m_name = (request.form.get("merchant_name") or "").strip()
+        if s_key != SUPER_MERCHANT_KEY:
+            err = "Hayyama hin qabdu! Link nama biraaf uumuuf Super Admin Key sirrii galchi."
+            m_name = ""
+        if not err and not m_name:
         m_slug_raw = (request.form.get("merchant_slug") or m_name).strip()
         m_slug = _slugify_merchant(m_slug_raw)
         m_admin_u = (request.form.get("merchant_admin_user") or "admin").strip()
         m_admin_p = (request.form.get("merchant_admin_pass") or "123").strip()
         if not m_name:
             err = "Maqaa daldalaa galchi."
-        elif any(r.get("slug") == m_slug for r in rows):
+        if not err and any(r.get("slug") == m_slug for r in rows):
             err = f"Link '{m_slug}' duraan jira. Maqaa/slug biraa filadhu."
-        else:
+        elif not err:
             rec = {
                 "slug": m_slug,
                 "name": m_name,
@@ -660,6 +666,8 @@ def merchants_portal():
 <p style="margin:0 0 14px 0;font-size:13px;color:#4b5563;">Daldalaan hunduu linkii fi data mataa isaa qabaata. Daldalaa haaraa uumi ykn linkii daldalaa keetii bani.</p>
 {status_banner}
 <form method="POST">
+  <label><strong>Super Admin Key (Link Uumuuf Qofa)</strong></label>
+  <input type="password" name="super_key" placeholder="Super Admin Key" required />
   <label><strong>Maqaa Daldalaa / Suuqii</strong></label>
   <input name="merchant_name" placeholder="Fakkeenya: Suuqii Diree / Abdi Mart" required />
   <label><strong>Link Slug (Afaan Ingiliffaa / Lakkoofsa)</strong></label>
