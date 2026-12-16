@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ lang|lower }}">
+<html lang="om">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,7 +12,7 @@
       --text: #1c1917;
       --muted: #78350f;
       --border: #eab308;
-      --btn-bg: {{ btn_color or '#d97706' }};
+      --btn-bg: #d97706;
       --btn-fg: #ffffff;
     }
     body:not(.dark) {
@@ -53,11 +53,9 @@
       --text: #fef9c3;
       --muted: #fcd34d;
       --border: #ca8a04;
-      --btn-bg: {{ btn_color or '#d97706' }};
+      --btn-bg: #d97706;
       --btn-fg: #ffffff;
-      {% if text_color %}
-      --text: {{ text_color }};
-      {% endif %}
+      
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -441,520 +439,98 @@
 }
 </style>
 </head>
-<body class="{{ 'dark' if theme == 'dark' else '' }}">
-{% set T = {
-  'OM': {
-    'login_hdr': 'Seensa & Galmee',
-    'staff_portal': 'Bulchaa / Gurgurtaa',
-    'logout': 'Ba\'i',
-    'user': 'Maqaa Fayyadamaa',
-    'pass': 'Jecha Darbii',
-    'login_btn': 'Seeni',
-    'cust_login': 'Seensa Maamilaa (Ajajachuu & Haasaa)',
-    'cust_sub': 'Iddoo jirtanii meeshaa ajajadhaa & Haasaa godhaa',
-    'dash': 'Cuunfaa Olaanaa',
-    'items_lbl': 'Meeshaalee',
-    'item_name': 'Maqaa Meeshaa',
-    'stock': 'Kuusaa',
-    'sales': 'Gurgurtaa',
-    'shop': 'Ajaja Maamilaa',
-    'credits': 'Liqii & Deebii',
-    'chat': 'Haasaa (Chat)',
-    'reports': 'Gabaasa',
-    'admin': 'Bulchiinsa',
-    'backup': 'Kuusaa Eegumsaa',
-    'add_item': 'Meeshaa fi Gatii Galchuu',
-    'edit_item': 'Meeshaa fi Gatii Sirreessuu',
-    'delete': 'Haqi',
-    'edit': 'Sirreessi',
-    'cat': 'Gosa',
-    'unit': 'Safartuu',
-    'code': 'Koodii',
-    'buy_p': 'Gatii Bittaa',
-    'sell_p': 'Gatii Gurgurtaa',
-    'qty': 'Baay\'ina',
-    'hist': 'Seenaa Kuusaa',
-    'rem_item': 'Meeshaa Hafe',
-    'low_stock': 'Kuusaa Xiqqaa',
-    'customer': 'Maamila',
-    'seller': 'Hojjetaa',
-    'full_name': 'Maqaa Guutuu',
-    'role': 'Gahee Hojii',
-    'phone': 'Bilbila',
-    'photo': 'Suuraa',
-    'location': 'Iddoo / Bakka',
-    'total': 'Waliigala',
-    'profit': 'Bu\'aa',
-    'time': 'Yeroo',
-    'day': 'Guyyaa',
-    'week': 'Torban',
-    'month': 'Ji\'a',
-    'year': 'Waggaa',
-    'all': 'Hunda',
-    'sales_sum': 'Cuunfaa Gurgurtaa',
-    'staff_rep': 'Gabaasa Hojjettootaa (Adda Addaan)',
-    'gps_track': 'To\'annoo Iddoo GPS (Google Earth)',
-    'gps_empty': 'Hojjetaan yeroo GPS Bani cuqaasu iddoon isaa asitti galmaa\'ee Google Earth irratti mul\'ata.',
-    'tot_val': 'Gatii Waliigalaa',
-    'tot_prof': 'Bu\'aa Waliigalaa',
-    'print': 'Maxxansi (Print)',
-    'excel': 'Excel (.csv)',
-    'staff_acc': 'Account Hojjettoota Galmeessuu (Suuraa, Bilbila & Bakka)',
-    'change_auth': 'Maqaa & Jecha Darbii Bulchaa',
-    'config': 'Qindaa\'ina Sirnaa',
-    'org_lbl': 'Maqaa Dhaabbataa',
-    'admin_title_lbl': 'Maqaa Bulchaa / Itti Gaafatamaa',
-    'curr_lbl': 'Maallaqa',
-    'clear_sales': 'Gurgurtaa Qulqulleessuu',
-    'reset_all': 'Hunda Jalqabaatti Deebisi',
-    'mark_read': 'Hunda Dubbifame Jedhi',
-    'new_lbl': 'HAARAA',
-    'subject_lbl': 'Mata-duree',
-    'detail_lbl': 'Ibsa',
-    'save': 'Ol Kaayi',
-    'send': 'Ergi',
-    'btn_col': 'Halluu Button',
-    'txt_col': 'Halluu Barreeffamaa',
-    'light': 'Ifa',
-    'dark': 'Dukkana',
-    'calc': 'Herrega',
-    'gps_open': 'GPS Bani',
-    'earth_open': 'Google Earth',
-    'notif': 'Beeksisa',
-    'orders_list': 'Ajajawwan Galmaa\'an',
-    'note_lbl': 'Yaada',
-    'delivery_loc': 'Iddoo Geessisuu',
-    'credit_add': 'Liqii Haaraa Galchuu (Birrii ykn Meeshaa)',
-    'credit_repay': 'Deebii Liqii Galchuu',
-    'credit_hist': 'Galmee Liqii & Seenaa Deebisaa',
-    'credit_rem': 'Hafe Waliigala',
-    'chat_title': 'Haasaa — Bulchaa, Gurguraa & Maamila (Barreeffama, Suuraa, Viidiyoo, Faayila)',
-    'msg_text': 'Ergaa Barreeffamaa',
-    'msg_media': 'Suuraa / Viidiyoo / Faayila',
-    'snapshot': 'Kuusaa Yeroo',
-    'restore': 'Deebisi',
-    'default_cust': 'Maamila Waliigalaa',
-    'default_loc': ''
-  },
-  'AM': {
-    'login_hdr': 'መግቢያ እና ምዝገባ',
-    'staff_portal': 'አስተዳዳሪ / ሻጭ',
-    'logout': 'ውጣ',
-    'user': 'የተጠቃሚ ስም',
-    'pass': 'የይለፍ ቃል',
-    'login_btn': 'ግባ',
-    'cust_login': 'የደንበኛ መግቢያ (ማዘዝ እና ውይይት)',
-    'cust_sub': 'ባሉበት ቦታ እቃ ይዘዙ እና ውይይት ያድርጉ',
-    'dash': 'ዳሽቦርድ',
-    'items_lbl': 'እቃዎች',
-    'item_name': 'የእቃ ስም',
-    'stock': 'መጋዘን',
-    'sales': 'ሽያጭ',
-    'shop': 'የደንበኛ ትዕዛዝ',
-    'credits': 'ብድር እና ክፍያ',
-    'chat': 'ውይይት',
-    'reports': 'ሪፖርት',
-    'admin': 'አስተዳደር',
-    'backup': 'መጠባበቂያ',
-    'add_item': 'እቃ እና ዋጋ ማስገባት',
-    'edit_item': 'እቃ እና ዋጋ ማስተካከል',
-    'delete': 'ሰርዝ',
-    'edit': 'አስተካክል',
-    'cat': 'አይነት',
-    'unit': 'መለኪያ',
-    'code': 'ኮድ',
-    'buy_p': 'የግዢ ዋጋ',
-    'sell_p': 'የመሸጫ ዋጋ',
-    'qty': 'ብዛት',
-    'hist': 'የመጋዘን ታሪክ',
-    'rem_item': 'የቀረ እቃ',
-    'low_stock': 'አነስተኛ ክምችት',
-    'customer': 'ደንበኛ',
-    'seller': 'ሰራተኛ',
-    'full_name': 'ሙሉ ስም',
-    'role': 'የስራ ድርሻ',
-    'phone': 'ስልክ',
-    'photo': 'ፎቶ',
-    'location': 'ቦታ / ቅርንጫፍ',
-    'total': 'ድምር',
-    'profit': 'ትርፍ',
-    'time': 'ሰዓት',
-    'day': 'ቀን',
-    'week': 'ሳምንት',
-    'month': 'ወር',
-    'year': 'አመት',
-    'all': 'ሁሉም',
-    'sales_sum': 'የሽያጭ ማጠቃለያ',
-    'staff_rep': 'የሰራተኞች ሪፖርት (በተናጠል)',
-    'gps_track': 'የGPS ክትትል (Google Earth)',
-    'gps_empty': 'ሰራተኛው GPS ክፈት ሲጫን ቦታው እዚህ ተመዝግቦ በGoogle Earth ይታያል።',
-    'tot_val': 'አጠቃላይ ዋጋ',
-    'tot_prof': 'አጠቃላይ ትርፍ',
-    'print': 'አትም',
-    'excel': 'Excel (.csv)',
-    'staff_acc': 'ሰራተኛ መመዝገብ (ፎቶ፣ ስልክ እና ቦታ)',
-    'change_auth': 'የአስተዳዳሪ ስም እና የይለፍ ቃል',
-    'config': 'የስርዓት ቅንብር',
-    'org_lbl': 'የድርጅት ስም',
-    'admin_title_lbl': 'የአስተዳዳሪ / ኃላፊ ስም',
-    'curr_lbl': 'ገንዘብ',
-    'clear_sales': 'ሽያጭ ማጽዳት',
-    'reset_all': 'ሁሉንም ወደ መጀመሪያ መልስ',
-    'mark_read': 'ሁሉንም የተነበበ አድርግ',
-    'new_lbl': 'አዲስ',
-    'subject_lbl': 'ርዕስ',
-    'detail_lbl': 'ዝርዝር',
-    'save': 'አስቀምጥ',
-    'send': 'ላክ',
-    'btn_col': 'የቁልፍ ቀለም',
-    'txt_col': 'የጽሁፍ ቀለም',
-    'light': 'ብርሃን',
-    'dark': 'ጨለማ',
-    'calc': 'ማስያ',
-    'gps_open': 'GPS ክፈት',
-    'earth_open': 'Google Earth',
-    'notif': 'ማሳወቂያ',
-    'orders_list': 'የተመዘገቡ ትዕዛዞች',
-    'note_lbl': 'ማስታወሻ',
-    'delivery_loc': 'የማድረሻ ቦታ',
-    'credit_add': 'አዲስ ብድር መመዝገብ (ገንዘብ ወይም እቃ)',
-    'credit_repay': 'የብድር ክፍያ / መመለስ መመዝገብ',
-    'credit_hist': 'የብድር መዝገብ እና የክፍያ ታሪክ',
-    'credit_rem': 'ጠቅላላ ቀሪ',
-    'chat_title': 'ውይይት — አስተዳዳሪ፣ ሻጭ እና ደንበኛ (ጽሁፍ፣ ፎቶ፣ ቪዲዮ፣ ፋይል)',
-    'msg_text': 'የጽሁፍ መልዕክት',
-    'msg_media': 'ፎቶ / ቪዲዮ / ሰነድ',
-    'snapshot': 'ጊዜያዊ ቅጂ',
-    'restore': 'መልስ',
-    'default_cust': 'ጠቅላላ ደንበኛ',
-    'default_loc': 'ዋና ቢሮ'
-  },
-  'SO': {
-    'login_hdr': 'Gelitaan & Diiwaangelin',
-    'staff_portal': 'Maamule / Iibiye',
-    'logout': 'Ka Bax',
-    'user': 'Magaca Isticmaalaha',
-    'pass': 'Furaha Sirta',
-    'login_btn': 'Gal',
-    'cust_login': 'Gelitaanka Macmiilka (Dalab & Sheeko)',
-    'cust_sub': 'Halka aad joogto alaab ka dalbo & Sheeko samee',
-    'dash': 'Guudmar',
-    'items_lbl': 'Alaabta',
-    'item_name': 'Magaca Alaabta',
-    'stock': 'Bakhaarka',
-    'sales': 'Iibka',
-    'shop': 'Dalabka Macmiilka',
-    'credits': 'Amaah & Celin',
-    'chat': 'Sheeko',
-    'reports': 'Warbixin',
-    'admin': 'Maamul',
-    'backup': 'Kaydka Xogta',
-    'add_item': 'Gali Alaab & Qiime',
-    'edit_item': 'Beddel Alaab & Qiime',
-    'delete': 'Tirtir',
-    'edit': 'Beddel',
-    'cat': 'Nooca',
-    'unit': 'Halbeegga',
-    'code': 'Koodh',
-    'buy_p': 'Qiimaha Iibsashada',
-    'sell_p': 'Qiimaha Iibka',
-    'qty': 'Tirada',
-    'hist': 'Taariikhda Bakhaarka',
-    'rem_item': 'Alaabta Hadhay',
-    'low_stock': 'Bakhaar Yar',
-    'customer': 'Macmiilka',
-    'seller': 'Shaqaale',
-    'full_name': 'Magaca Oo Buuxa',
-    'role': 'Doorka Shaqada',
-    'phone': 'Telefoon',
-    'photo': 'Sawir',
-    'location': 'Goobta / Laanta',
-    'total': 'Wadarta',
-    'profit': 'Faa\'iidada',
-    'time': 'Waqtiga',
-    'day': 'Maalin',
-    'week': 'Toddobaad',
-    'month': 'Bil',
-    'year': 'Sanad',
-    'all': 'Dhammaan',
-    'sales_sum': 'Koobidda Iibka',
-    'staff_rep': 'Warbixinta Shaqaalaha (Mid Mid)',
-    'gps_track': 'Kormeerka Goobta GPS (Google Earth)',
-    'gps_empty': 'Marka shaqaaluhu riixo Fur GPS, goobtiisa ayaa halkan lagu kaydiyaa waxaana laga arkaa Google Earth.',
-    'tot_val': 'Qiimaha Guud',
-    'tot_prof': 'Faa\'iidada Guud',
-    'print': 'Daabac',
-    'excel': 'Excel (.csv)',
-    'staff_acc': 'Diiwaangeli Shaqaale (Sawir, Telefoon & Goob)',
-    'change_auth': 'Magaca & Furaha Maamulaha',
-    'config': 'Habaynta Nidaamka',
-    'org_lbl': 'Magaca Hay\'adda',
-    'admin_title_lbl': 'Magaca Maareeyaha',
-    'curr_lbl': 'Lacagta',
-    'clear_sales': 'Nadiifi Iibka',
-    'reset_all': 'Dib U Dhig Dhammaan',
-    'mark_read': 'Dhammaan Akhris Ka Dhig',
-    'new_lbl': 'CUSUB',
-    'subject_lbl': 'Cinwaan',
-    'detail_lbl': 'Faahfaahin',
-    'save': 'Kaydi',
-    'send': 'Dir',
-    'btn_col': 'Midabka Badhanka',
-    'txt_col': 'Midabka Qoraalka',
-    'light': 'Iftiin',
-    'dark': 'Madow',
-    'calc': 'Xisaabiye',
-    'gps_open': 'Fur GPS',
-    'earth_open': 'Google Earth',
-    'notif': 'Ogeysiis',
-    'orders_list': 'Dalabyada La Diiwaangeliyay',
-    'note_lbl': 'Xusuus',
-    'delivery_loc': 'Goobta La Geynayo',
-    'credit_add': 'Diiwaangeli Amaah Cusub (Lacag ama Alaab)',
-    'credit_repay': 'Diiwaangeli Celinta Amaahda',
-    'credit_hist': 'Diiwaanka Amaahda & Taariikhda Celinta',
-    'credit_rem': 'Hadhaaga Guud',
-    'chat_title': 'Sheeko — Maamule, Iibiye & Macmiil (Qoraal, Sawir, Muuqaal, Fayl)',
-    'msg_text': 'Fariin Qoraal Ah',
-    'msg_media': 'Sawir / Muuqaal / Fayl',
-    'snapshot': 'Nuqul Waqti',
-    'restore': 'Soo Celi',
-    'default_cust': 'Macmiil Guud',
-    'default_loc': 'Xarunta Dhexe'
-  },
-  'EN': {
-    'login_hdr': 'Login & Access',
-    'staff_portal': 'Admin / Seller',
-    'logout': 'Logout',
-    'user': 'Username',
-    'pass': 'Password',
-    'login_btn': 'Login',
-    'cust_login': 'Customer Login (Order & Chat)',
-    'cust_sub': 'Order items from your location & Chat',
-    'dash': 'Dashboard',
-    'items_lbl': 'Items',
-    'item_name': 'Item Name',
-    'stock': 'Stock',
-    'sales': 'Sales',
-    'shop': 'Customer Order',
-    'credits': 'Loans & Repay',
-    'chat': 'Chat',
-    'reports': 'Reports',
-    'admin': 'Admin',
-    'backup': 'Backup/Restore',
-    'add_item': 'Add Item & Prices',
-    'edit_item': 'Edit Item & Prices',
-    'delete': 'Delete',
-    'edit': 'Edit',
-    'cat': 'Category',
-    'unit': 'Unit',
-    'code': 'Code',
-    'buy_p': 'Buy Price',
-    'sell_p': 'Sell Price',
-    'qty': 'Quantity',
-    'hist': 'Stock History',
-    'rem_item': 'Remaining Item',
-    'low_stock': 'Low Stock',
-    'customer': 'Customer',
-    'seller': 'Staff',
-    'full_name': 'Full Name',
-    'role': 'Role',
-    'phone': 'Phone',
-    'photo': 'Photo',
-    'location': 'Location',
-    'total': 'Total',
-    'profit': 'Profit',
-    'time': 'Time',
-    'day': 'Day',
-    'week': 'Week',
-    'month': 'Month',
-    'year': 'Year',
-    'all': 'All',
-    'sales_sum': 'Sales Summary',
-    'staff_rep': 'Staff Reports (Individual)',
-    'gps_track': 'GPS Tracking (Google Earth)',
-    'gps_empty': 'When staff taps Open GPS, their location is logged here and can be viewed on Google Earth.',
-    'tot_val': 'Total Value',
-    'tot_prof': 'Total Profit',
-    'print': 'Print',
-    'excel': 'Excel (.csv)',
-    'staff_acc': 'Register Staff (Photo, Phone & Location)',
-    'change_auth': 'Manager Username/Password',
-    'config': 'Configuration',
-    'org_lbl': 'Organization',
-    'admin_title_lbl': 'Admin / Manager Title',
-    'curr_lbl': 'Currency',
-    'clear_sales': 'Clear Sales',
-    'reset_all': 'Reset All',
-    'mark_read': 'Mark All Read',
-    'new_lbl': 'NEW',
-    'subject_lbl': 'Subject',
-    'detail_lbl': 'Details',
-    'save': 'Save',
-    'send': 'Send',
-    'btn_col': 'Button Color',
-    'txt_col': 'Text Color',
-    'light': 'Light',
-    'dark': 'Dark',
-    'calc': 'Calculator',
-    'gps_open': 'Open GPS',
-    'earth_open': 'Google Earth',
-    'notif': 'Notification',
-    'orders_list': 'Submitted Orders',
-    'note_lbl': 'Note',
-    'delivery_loc': 'Delivery Location',
-    'credit_add': 'Record New Loan (Cash or Item)',
-    'credit_repay': 'Record Loan Repayment',
-    'credit_hist': 'Loans Ledger & Repayment History',
-    'credit_rem': 'Total Remaining',
-    'chat_title': 'Chat — Admin, Seller & Customer (Text, Photo, Video, Doc)',
-    'msg_text': 'Message (Text)',
-    'msg_media': 'Photo / Video / Document',
-    'snapshot': 'Snapshot',
-    'restore': 'Restore',
-    'default_cust': 'General Customer',
-    'default_loc': 'Head Office'
-  }
-} %}
-{% set t = T[lang] %}
-{% set cur = db['config']['currency'] %}
-{% set next_theme = 'dark' if theme == 'light' else 'light' %}
+<body class="">
 
 
-{% set is_solo = request.args.get('solo') == '1' and page != 'login' %}
-{% if is_manager %}
-  {% set pages_flow = ['dashboard', 'items', 'stock', 'sales', 'credits', 'reports', 'shop', 'chat', 'admin', 'backup'] %}
-{% elif staff_logged %}
-  {% set pages_flow = ['sales', 'credits', 'reports', 'shop', 'chat'] %}
-{% else %}
-  {% set pages_flow = ['shop', 'chat'] %}
-{% endif %}
-{% set cur_idx = pages_flow.index(page) if page in pages_flow else 0 %}
-{% set prev_page = pages_flow[cur_idx - 1] if cur_idx > 0 else pages_flow[-1] %}
-{% set next_page = pages_flow[cur_idx + 1] if cur_idx + 1 < pages_flow|length else pages_flow[0] %}
+
+
+
+
+
+
+  
+
+
+
+
 
 <div class="wrap">
   <div class="top-bar no-print">
     <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLang(this.value)">
-      {% for c in ['OM', 'AM', 'SO', 'EN'] %}
-        <option value="{{ c }}" {{ 'selected' if cur_lang == c else '' }}>{{ c }}</option>
-      {% endfor %}
+      
+        <option value="OM" >OM</option>
+      
+        <option value="AM" >AM</option>
+      
+        <option value="SO" >SO</option>
+      
+        <option value="EN" >EN</option>
+      
     </select>
 
     <div class="row">
-      <a class="pill active" href="?lang={{ cur_lang }}&theme={{ next_theme }}">{{ t.dark if theme == 'light' else t.light }}</a>
-      {% if logged_in %}
-        <a class="pill" href="{{ url_for('logout', lang=cur_lang) }}">{{ t.logout }}</a>
-      {% endif %}
+      <a class="pill active" href="?lang=&theme=dark">Dukkana</a>
+      
     </div>
   </div>
 
-  {% if logged_in and page != 'login' and page != 'dashboard' %}
-  <div class="card style-bar no-print" style="padding:10px 14px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div class="row">
-        {% if current_photo %}
-          <img class="avatar" src="{{ url_for('staff_photo', filename=current_photo) }}" alt="{{ current_user }}" />
-        {% else %}
-          <div class="avatar-ph">{{ (current_user[:1] or 'U')|upper }}</div>
-        {% endif %}
-        <div>
-          <strong>{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</strong> &bull;
-          <strong>{{ current_user }}</strong>
-          <div class="muted" style="font-size:12px;">
-            {{ current_location if current_location != '' else t.default_loc }}{% if current_phone %} &bull; {{ t.phone }}: {{ current_phone }}{% endif %}
-          </div>
-        </div>
-      </div>
-      {% if is_manager %}
-      <form method="POST" action="{{ url_for('style_quick') }}" class="row" style="margin:0;">
-        <span style="font-size:12px;">{{ t.btn_col }}</span>
-        <input type="color" name="btn_color" value="{{ btn_color }}" />
-        <span style="font-size:12px;">{{ t.txt_col }}</span>
-        <input type="color" name="text_color" value="{{ text_color or ('#fef9c3' if theme == 'dark' else '#1c1917') }}" />
-        <button type="submit" class="btn-inline">{{ t.save }}</button>
-      </form>
-      {% endif %}
-    </div>
-  </div>
-  {% endif %}
+  
 
-  {% if logged_in and page != 'login' %}
-  <div class="nav no-print">
-    {% if is_manager %}
-      <a class="{{ 'active' if page == 'dashboard' else '' }}" href="{{ url_for('dashboard', lang=cur_lang, solo=1) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a>
-      <a class="{{ 'active' if page == 'items' else '' }}" href="{{ url_for('items', lang=cur_lang, solo=1) }}">{{ t.items_lbl }}</a>
-      <a class="{{ 'active' if page == 'stock' else '' }}" href="{{ url_for('stock', lang=cur_lang, solo=1) }}">{{ t.stock }}</a>
-    {% endif %}
-    {% if staff_logged %}
-      <a class="{{ 'active' if page == 'sales' else '' }}" href="{{ url_for('sales', lang=cur_lang, solo=1) }}">{{ t.sales }}</a>
-      <a class="{{ 'active' if page == 'credits' else '' }}" href="{{ url_for('credits', lang=cur_lang, solo=1) }}">{{ t.credits }}</a>
-      <a class="{{ 'active' if page == 'reports' else '' }}" href="{{ url_for('reports', lang=cur_lang, solo=1) }}">{{ t.reports }}</a>
-    {% endif %}
-    <a class="{{ 'active' if page == 'shop' else '' }}" href="{{ url_for('shop', lang=cur_lang, solo=1) }}">{{ t.shop }}</a>
-    <a class="{{ 'active' if page == 'chat' else '' }}" href="{{ url_for('chat', lang=cur_lang, solo=1) }}">{{ t.chat }}</a>
-    {% if is_manager %}
-      <a class="{{ 'active' if page == 'admin' else '' }}" href="{{ url_for('admin', lang=cur_lang, solo=1) }}">{{ t.admin }}</a>
-      <a class="{{ 'active' if page == 'backup' else '' }}" href="{{ url_for('backup', lang=cur_lang, solo=1) }}">{{ t.backup }}</a>
-    {% endif %}
-  </div>
-  {% endif %}
-  {% if page not in ['dashboard', 'login'] %}
-  <div class="ibsa-dash-back-bar no-print"><div class="ibsa-dash-back-group"><a class="ibsa-nav-pill ibsa-back-btn" href="{{ url_for(prev_page, lang=cur_lang, solo=1) }}">&larr; Back</a><a class="ibsa-nav-pill ibsa-dash-btn" href="{{ url_for('dashboard', lang=cur_lang) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a></div><a class="ibsa-nav-pill ibsa-dash-btn" id="ibsaNextPageBtn" href="{{ url_for('items', lang=cur_lang, solo=1) }}">Next &rarr;</a><span class="ibsa-page-tag">{{ page|upper }}</span></div>
-  {% endif %}
+  
+  
 
-      {% if page == 'login' %}
+      
       <div class="gold-cover" id="ibsaCoverCard" style="margin-bottom:18px;padding:20px;border-radius:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
           <span style="font-size:12px;font-weight:800;letter-spacing:0.6px;padding:4px 12px;border-radius:999px;background:rgba(217,119,6,0.16);color:#b45309;">SIRNA DALDALA</span>
-          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;opacity:0.75;">{{ cur }}</span><a href="/merchants" style="font-size:12px;font-weight:800;color:#92400e;text-decoration:none;padding:6px 10px;border:1px solid #d97706;border-radius:8px;background:#fef3c7;">Daldalttoota / Link</a></div>
+          <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:12px;font-weight:700;opacity:0.75;">ETB</span><a href="/merchants" style="font-size:12px;font-weight:800;color:#92400e;text-decoration:none;padding:6px 10px;border:1px solid #d97706;border-radius:8px;background:#fef3c7;">Daldalttoota / Link</a></div>
         </div>
-        <h1 style="margin:0 0 6px 0;font-size:26px;line-height:1.2;">{{ db['config']['org_name'] if db.get('config') and db.get('config').get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</h1>
-        <p class="muted" style="margin:0 0 16px 0;font-size:14px;font-weight:600;">{{ t.login_hdr }} &bull; {{ t.cust_sub }}</p>
+        <h1 style="margin:0 0 6px 0;font-size:26px;line-height:1.2;">SIRNA DALDALA</h1>
+        <p class="muted" style="margin:0 0 16px 0;font-size:14px;font-weight:600;">Seensa &amp; Galmee &bull; Iddoo jirtanii meeshaa ajajadhaa &amp; Haasaa godhaa</p>
         <div class="cover-footer" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-top:12px;border-top:1px solid rgba(217,119,6,0.22);">
           <div>
-            <strong style="font-size:15px;">{{ t.login_btn }}</strong>
-            <div class="muted" style="font-size:12px;">Admin / Seller &amp; {{ t.cust_sub }}</div>
+            <strong style="font-size:15px;">Seeni</strong>
+            <div class="muted" style="font-size:12px;">Admin / Seller &amp; Iddoo jirtanii meeshaa ajajadhaa &amp; Haasaa godhaa</div>
           </div>
-          <button type="button" class="btn-gold" onclick="goToLoginForm()" style="padding:10px 18px;font-weight:800;cursor:pointer;">{{ t.login_btn }} &rarr;</button>
+          <button type="button" class="btn-gold" onclick="goToLoginForm()" style="padding:10px 18px;font-weight:800;cursor:pointer;">Seeni &rarr;</button>
         </div>
         <div class="cover-progress-track" style="margin-top:14px;">
           <div class="cover-progress-bar"></div>
         </div>
       </div>
-      {% endif %}
-  {% if page == 'login' %}
+      
+  
   <div id="loginForms" style="display:none;">
 
     <div class="grid-2" style="max-width:860px;margin:16px auto;">
       <div class="gold-cover">
-        <h1 style="margin:0 0 6px 0;font-size:22px;">{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}</h1>
-        <div class="muted" style="margin-bottom:12px;font-weight:800;">{{ t.login_hdr }} ({{ t.staff_portal }})</div>
+        <h1 style="margin:0 0 6px 0;font-size:22px;">SIRNA DALDALA</h1>
+        <div class="muted" style="margin-bottom:12px;font-weight:800;">Seensa &amp; Galmee (Bulchaa / Gurgurtaa)</div>
         <form method="POST">
           <input type="hidden" name="login_mode" value="staff" />
-          <label>{{ t.user }}</label>
+          <label>Maqaa Fayyadamaa</label>
           <input name="username" value="" placeholder="Username" required />
-          <label>{{ t.pass }}</label>
+          <label>Jecha Darbii</label>
           <input type="password" name="password" placeholder="••••••••" required />
           <div style="margin-top:14px;">
-            <button class="btn-gold" type="submit">{{ t.login_btn }}</button>
+            <button class="btn-gold" type="submit">Seeni</button>
           </div>
         </form>
       </div>
 
       <div class="gold-cover">
-        <h2 style="margin:0 0 6px 0;font-size:20px;">{{ t.cust_login }}</h2>
-        <div class="muted" style="margin-bottom:12px;font-weight:800;">{{ t.cust_sub }}</div>
+        <h2 style="margin:0 0 6px 0;font-size:20px;">Seensa Maamilaa (Ajajachuu &amp; Haasaa)</h2>
+        <div class="muted" style="margin-bottom:12px;font-weight:800;">Iddoo jirtanii meeshaa ajajadhaa &amp; Haasaa godhaa</div>
         <form method="POST">
           <input type="hidden" name="login_mode" value="customer" />
-          <label>{{ t.customer }}</label>
-          <input name="cust_name" placeholder="{{ t.customer }}" required />
-          <label>{{ t.phone }}</label>
+          <label>Maamila</label>
+          <input name="cust_name" placeholder="Maamila" required />
+          <label>Bilbila</label>
           <input type="tel" name="cust_phone" placeholder="+2519..." required />
-          <label>{{ t.delivery_loc }}</label>
-          <input name="cust_location" placeholder="{{ t.location }}" required />
+          <label>Iddoo Geessisuu</label>
+          <input name="cust_location" placeholder="Iddoo / Bakka" required />
           <div style="margin-top:14px;">
-            <button class="btn-gold" type="submit">{{ t.shop }} &amp; {{ t.chat }}</button>
+            <button class="btn-gold" type="submit">Ajaja Maamilaa &amp; Haasaa (Chat)</button>
           </div>
         </form>
       </div>
@@ -963,824 +539,17 @@
   
   </div>
   </div>
-  {% endif %}
-{% if page == 'dashboard' %}
-    <div class="grid-4" id="ibsaDashMainCards" style="display:grid;visibility:visible;opacity:1;">
-      <div class="gold-card"><div class="kpi-lbl">{{ t.items_lbl }}</div><div class="kpi-num">{{ db['items']|length }}</div></div>
-      <div class="gold-card"><div class="kpi-lbl">{{ t.stock }} ({{ t.qty }})</div><div class="kpi-num">{{ total_stock_qty }}</div></div>
-      <div class="gold-card"><div class="kpi-lbl">{{ t.tot_val }}</div><div class="kpi-num">{{ total_stock_buy_val }} {{ cur }}</div></div>
-      <div class="gold-card"><div class="kpi-lbl">{{ t.tot_prof }}</div><div class="kpi-num pos">{{ total_profit_amt }} {{ cur }}</div></div>
-    </div>
+  
 
-    <div class="gold-card" id="ibsaDashNotifCard" style="margin-top:12px;display:block;visibility:visible;opacity:1;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-        <h3 style="margin:0;">{{ t.notif }} ({{ unread_count }} {{ t.new_lbl }})</h3>
-        <form method="POST" action="{{ url_for('notifications_read') }}" style="margin:0;">
-          <button type="submit" class="btn-inline">{{ t.mark_read }}</button>
-        </form>
-      </div>
-      {% if notifications %}
-        <table>
-          <thead><tr><th>{{ t.time }}</th><th>{{ t.subject_lbl }}</th><th>{{ t.detail_lbl }}</th></tr></thead>
-          <tbody>
-            {% for n in notifications[:10] %}
-              <tr>
-                <td class="muted">{{ n.get('timestamp', '') }}</td>
-                <td><strong>{{ n.get('title', '') }}</strong> {% if not n.get('read') %}<span class="ok-badge">{{ t.new_lbl }}</span>{% endif %}</td>
-                <td>{{ n.get('detail', '') }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      {% endif %}
-    </div>
 
-    
-  {% endif %}
+  
 
-  {% if page == 'items' %}
-    <div class="card" id="ibsaSeenichuCard">
-      <h3>{{ t.items_lbl }} / Meeshaalee Seenichuu</h3>
-      <form method="POST">
-        <input type="hidden" name="action" value="add" />
-        <div class="grid-3">
-          <div>
-            <label>{{ t.code }}</label>
-            <input name="code" placeholder="IAQ-001" />
-          </div>
-          <div>
-            <label>{{ t.item_name }}</label>
-            <input name="name" required />
-          </div>
-          <div>
-            <label>{{ t.cat if t.get('cat') else 'Category' }}</label>
-            <input name="category" placeholder="Meeshaa Ijaarsaa" />
-          </div>
-          <div>
-            <label>{{ t.unit }}</label>
-            <input name="unit" placeholder="Pcs / Keesa / Kuntala" />
-          </div>
-          <div>
-            <label>{{ t.buy_p }}</label>
-            <input type="number" step="any" name="buy_price" value="0" />
-          </div>
-          <div>
-            <label>{{ t.sell_p }}</label>
-            <input type="number" step="any" name="sell_price" value="0" />
-          </div>
-          <div>
-            <label>{{ t.qty }}</label>
-            <input type="number" step="any" name="qty" value="0" />
-          </div>
-        </div>
-        <div style="margin-top:12px;">
-          <button class="btn" type="submit">{{ t.save }}</button>
-        </div>
-      </form>
-    </div>
-
-    <div class="card">
-      <h3>{{ t.items_lbl }}</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ t.code }}</th><th>{{ t.item_name }}</th><th>{{ t.unit }}</th>
-              <th>{{ t.buy_p }}</th><th>{{ t.sell_p }}</th><th>{{ t.profit }}/1</th><th>{{ t.qty }}</th><th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for it in db['items'] %}
-              {% set unit_prof = (it['sell_price'] - it['buy_price'])|round(2) %}
-              <tr>
-                <td>{{ it['code'] }}</td>
-                <td><strong>{{ it['name'] }}</strong></td>
-                <td>{{ it['unit'] }}</td>
-                <td>{{ it['buy_price'] }}</td>
-                <td>{{ it['sell_price'] }}</td>
-                <td class="pos"><strong>{{ unit_prof }}</strong></td>
-                <td>
-                  {% if it['qty'] <= low_th %}
-                    <span class="low-badge">{{ it['qty'] }}</span>
-                  {% else %}
-                    <span class="ok-badge">{{ it['qty'] }}</span>
-                  {% endif %}
-                </td>
-                <td class="row">
-                  <a class="btn-inline" href="{{ url_for('items', edit_id=it['id'], lang=lang) }}">{{ t.edit }}</a>
-                  <form method="POST" style="margin:0;">
-                    <input type="hidden" name="action" value="delete" />
-                    <input type="hidden" name="item_id" value="{{ it['id'] }}" />
-                    <button class="btn-del" type="submit">{{ t.delete }}</button>
-                  </form>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>{{ t.hist }}</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>{{ t.time }}</th><th>{{ t.code }}</th><th>{{ t.item_name }}</th><th>{{ t.subject_lbl }}</th><th>+/-</th><th>{{ t.rem_item }}</th></tr></thead>
-          <tbody>
-            {% for h in db['stock_history'][:25] %}
-              <tr>
-                <td class="muted">{{ h['timestamp'] }}</td>
-                <td>{{ h['code'] }}</td>
-                <td>{{ h['item_name'] }}</td>
-                <td>{{ h['type'] }}</td>
-                <td class="{{ 'pos' if h['change_qty'] >= 0 else 'neg' }}">{{ h['change_qty'] }}</td>
-                <td><strong>{{ h['after_qty'] }}</strong></td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  {% endif %}
-
-  {% if page == 'stock' %}
-    <div class="card">
-      <h3>{{ t.stock }}</h3>
-      <form method="POST">
-        <div class="grid-3">
-          <div>
-            <label>{{ t.item_name }}</label>
-            <select name="item_id">
-              {% for it in db['items'] %}
-                <option value="{{ it['id'] }}">{{ it['code'] }} — {{ it['name'] }} ({{ it['qty'] }} {{ it['unit'] }})</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div><label>{{ t.qty }} (+ / -)</label><input type="text" inputmode="decimal" name="add_qty" placeholder="-5 or 10" required /></div>
-          <div><label>{{ t.note_lbl }}</label><input name="note" value="{{ t.stock }}" /></div>
-        </div>
-        <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-      </form>
-    </div>
-
-    <div class="card">
-      <h3>{{ t.rem_item }}</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>{{ t.code }}</th><th>{{ t.rem_item }}</th><th>{{ t.qty }}</th><th>{{ t.unit }}</th><th>{{ t.subject_lbl }}</th></tr></thead>
-          <tbody>
-            {% for it in db['items'] %}
-              <tr>
-                <td>{{ it['code'] }}</td>
-                <td><strong>{{ it['name'] }}</strong></td>
-                <td><strong>{{ it['qty'] }}</strong></td>
-                <td>{{ it['unit'] }}</td>
-                <td>
-                  {% if it['qty'] <= low_th %}
-                    <span class="low-badge">{{ t.low_stock }} (&le; {{ low_th }})</span>
-                  {% else %}
-                    <span class="ok-badge">OK</span>
-                  {% endif %}
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  {% elif page == 'sales' %}
-    <div class="card">
-      <h3>{{ t.sales }} — <span class="muted">{{ current_user }} ({{ current_location }})</span></h3>
-      <form method="POST">
-        <div class="grid-2">
-          <div>
-            <label>{{ t.item_name }}</label>
-            <select name="item_id" required>
-              {% for it in db['items'] %}
-                <option value="{{ it['id'] }}">{{ it['name'] }} — {{ it['qty'] }} {{ it['unit'] }} ({{ t.sell_p }}: {{ it['sell_price'] }})</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div><label>{{ t.customer }}</label><input name="customer" value="{{ t.default_cust }}" required /></div>
-        </div>
-        <div class="grid-2">
-          <div><label>{{ t.qty }}</label><input type="number" step="any" name="qty" value="1" required /></div>
-          <div><label>{{ t.sell_p }}</label><input type="number" step="any" name="unit_price" placeholder="{{ t.sell_p }}" /></div>
-        </div>
-        <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.sales }}</button></div>
-      </form>
-    </div>
-
-    <div class="card">
-      <h3>{{ t.sales_sum }}</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ t.seller }}</th><th>{{ t.location }}</th><th>{{ t.item_name }}</th><th>{{ t.customer }}</th>
-              <th>{{ t.qty }}</th><th>{{ t.total }}</th><th>{{ t.profit }}</th><th>{{ t.time }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for s in visible_sales %}
-              <tr>
-                <td><strong>{{ s.get('seller', '') }}</strong></td>
-                <td>{{ s.get('location', '') }}</td>
-                <td><strong>{{ s['item_name'] }}</strong></td>
-                <td>{{ s['customer'] }}</td>
-                <td>{{ s['qty'] }} {{ s['unit'] }}</td>
-                <td><strong>{{ s['total'] }} {{ cur }}</strong></td>
-                <td class="pos"><strong>{{ s['profit'] }} {{ cur }}</strong></td>
-                <td class="muted">{{ s['timestamp'] }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  {% elif page == 'shop' %}
-    <div class="card">
-      <h3>{{ t.shop }} — <span class="muted">{{ cust_name }} ({{ cust_loc }})</span></h3>
-      <form method="POST">
-        <div class="grid-2">
-          <div>
-            <label>{{ t.item_name }}</label>
-            <select name="item_id" required>
-              {% for it in db['items'] %}
-                <option value="{{ it['id'] }}">{{ it['name'] }} — {{ t.sell_p }}: {{ it['sell_price'] }} {{ cur }} ({{ it['qty'] }} {{ it['unit'] }})</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div><label>{{ t.qty }}</label><input type="number" step="any" name="qty" value="1" required /></div>
-        </div>
-                <div style="margin-top:9px;">
-          <label>
-            {% if cur_lang == 'AM' %}የሚፈለገው እቃ (በመጋዘን ከሌለ)
-            {% elif cur_lang == 'SO' %}Alaabta La Doonayo (Haddii Aysan Bakhaarka Oollin)
-            {% elif cur_lang == 'EN' %}Requested Item (If Not in Stock)
-            {% else %}Meeshaa Barbaadamu (Yoo Kuusaa Keessa Hin Jiraanne)
-            {% endif %}
-          </label>
-          <textarea name="custom_item_request" rows="2" placeholder="{% if cur_lang == 'AM' %}የሚፈልጉትን እቃ ስም እና ዝርዝር እዚህ ያስገቡ...{% elif cur_lang == 'SO' %}Magaca alaabta aad rabto iyo faahfaahinta halkan ku qor...{% elif cur_lang == 'EN' %}Type the requested item and details here...{% else %}Maqaa meeshaa barbaaddu fi ibsa isaa asitti barreessi...{% endif %}"></textarea>
-        </div>
-        <div class="grid-3">
-          <div><label>{{ t.customer }}</label><input name="order_customer" value="{{ cust_name }}" required /></div>
-          <div><label>{{ t.phone }}</label><input name="order_phone" value="{{ cust_phone }}" /></div>
-          <div><label>{{ t.delivery_loc }}</label><input name="order_location" value="{{ cust_loc }}" placeholder="{{ t.location }}" required /></div>
-        </div>
-        <label>{{ t.note_lbl }}</label>
-        <input name="order_note" placeholder="{{ t.note_lbl }}" />
-        <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.shop }} — {{ t.send }}</button></div>
-      </form>
-    </div>
-
-    <div class="card">
-      <h3>{{ t.orders_list }} ({{ my_orders|length }})</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ t.customer }}</th><th>{{ t.delivery_loc }}</th><th>{{ t.item_name }}</th>
-              <th>{{ t.qty }}</th><th>{{ t.total }}</th><th>{{ t.subject_lbl }}</th><th>{{ t.time }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for o in my_orders %}
-              <tr>
-                <td><strong>{{ o.get('customer', '') }}</strong><br><span class="muted" style="font-size:11px;">{{ o.get('phone', '') }}</span></td>
-                <td>{{ o.get('location', '') }}</td>
-                <td><strong>{{ o.get('item_name', '') }}</strong></td>
-                <td>{{ o.get('qty', 0) }} {{ o.get('unit', '') }}</td>
-                <td><strong>{{ o.get('est_total', 0) }} {{ cur }}</strong></td>
-                <td><span class="ok-badge">{{ o.get('status', 'PENDING') }}</span></td>
-                <td class="muted">{{ o.get('timestamp', '') }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  {% elif page == 'credits' %}
-    <div class="grid-2">
-      <div class="card">
-        <h3>{{ t.credit_add }}</h3>
-        <form method="POST">
-          <input type="hidden" name="action" value="add_credit" />
-          <div class="grid-2">
-            <div>
-              <label>{{ t.subject_lbl }}</label>
-              <select name="credit_type" id="creditTypeSel" onchange="toggleCreditFields()">
-                <option value="CASH">{{ t.curr_lbl }}</option>
-                <option value="ITEM">{{ t.items_lbl }}</option>
-              </select>
-            </div>
-            <div><label>{{ t.customer }}</label><input name="party_name" required /></div>
-          </div>
-          <div class="grid-2">
-            <div><label>{{ t.phone }}</label><input name="phone" placeholder="+2519..." /></div>
-            <div><label>{{ t.note_lbl }}</label><input name="note" placeholder="{{ t.note_lbl }}" /></div>
-          </div>
-          <div id="cashCreditBox">
-            <label>{{ t.total }} ({{ cur }})</label>
-            <input type="number" step="any" name="amount" value="1000" />
-          </div>
-          <div id="itemCreditBox" style="display:none;">
-            <div class="grid-2">
-              <div>
-                <label>{{ t.item_name }}</label>
-                <select name="item_id">
-                  {% for it in db['items'] %}
-                    <option value="{{ it['id'] }}">{{ it['name'] }} ({{ it['qty'] }} {{ it['unit'] }} @ {{ it['sell_price'] }})</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div><label>{{ t.qty }}</label><input type="number" step="any" name="qty" value="1" /></div>
-            </div>
-          </div>
-          <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h3>{{ t.credit_repay }}</h3>
-        <form method="POST">
-          <input type="hidden" name="action" value="repay_credit" />
-          <label>{{ t.credits }}</label>
-          <select name="credit_id" required>
-            {% for cr in db['credits'] %}
-              <option value="{{ cr['id'] }}">
-                #{{ cr['id'] }} — {{ cr['party_name'] }} ({{ cr['credit_type'] }} | {{ t.credit_rem }}: {{ cr['remaining_amount'] }} {{ cur }}{% if cr['credit_type'] == 'ITEM' %}, {{ cr.get('remaining_qty', cr.get('qty', 0)) }} {{ cr.get('unit', '') }}{% endif %})
-              </option>
-            {% endfor %}
-          </select>
-          <div class="grid-2">
-            <div><label>{{ t.total }} ({{ cur }})</label><input type="text" inputmode="decimal" name="pay_amount" placeholder="-500 or 500" /></div>
-            <div><label>{{ t.qty }}</label><input type="text" inputmode="decimal" name="return_qty" placeholder="-2 or 2" /></div>
-          </div>
-          <label>{{ t.note_lbl }}</label>
-          <input name="repay_note" value="{{ t.credit_repay }}" />
-          <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-        </form>
-      </div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-        <h3 style="margin:0;">{{ t.credit_hist }}</h3>
-        <div class="kpi-num neg">{{ t.credit_rem }}: {{ total_credit_rem }} {{ cur }}</div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ t.subject_lbl }}</th><th>{{ t.customer }}</th><th>{{ t.items_lbl }}</th><th>{{ t.total }}</th>
-              <th>{{ t.credit_repay }}</th><th>{{ t.credit_rem }}</th><th>{{ t.detail_lbl }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for cr in db['credits'] %}
-              <tr>
-                <td><strong>{{ cr.get('credit_type', 'CASH') }}</strong></td>
-                <td><strong>{{ cr.get('party_name', '') }}</strong><br><span class="muted" style="font-size:11px;">{{ cr.get('phone', '') }}</span></td>
-                <td>
-                  {% if cr.get('credit_type') == 'ITEM' %}
-                    {{ cr.get('item_name', '') }} ({{ cr.get('qty', 0) }} {{ cr.get('unit', '') }})
-                  {% else %}
-                    {{ t.curr_lbl }}
-                  {% endif %}
-                </td>
-                <td>{{ cr.get('principal_amount', 0) }} {{ cur }}</td>
-                <td class="pos"><strong>{{ cr.get('paid_amount', 0) }} {{ cur }}</strong></td>
-                <td class="neg"><strong>{{ cr.get('remaining_amount', 0) }} {{ cur }}</strong></td>
-                <td style="font-size:11px;">
-                  {% for rp in cr.get('repayments', []) %}
-                    <div>&bull; {{ rp.get('timestamp', '') }}: +{{ rp.get('amount', 0) }} {{ cur }}{% if rp.get('qty_returned', 0) > 0 %} ({{ t.qty }} +{{ rp.get('qty_returned') }}){% endif %} — {{ rp.get('note', '') }}</div>
-                  {% else %}
-                    <span class="muted">-</span>
-                  {% endfor %}
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  {% elif page == 'chat' %}
-    <div class="card">
-      <h3>{{ t.chat_title }}</h3>
-      <div class="chat-box">
-        {% for m in db['chat_messages'] %}
-          <div class="msg-bubble">
-            <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;">
-              <strong>{{ m.get('sender', '') }} <span class="muted">({{ m.get('sender_role', '') }})</span></strong>
-              <span class="muted">{{ m.get('timestamp', '') }}</span>
-            </div>
-            {% if m.get('text') %}
-              {% set raw_txt = m.get('text') %}
-              {% set is_welcome = 'Baga nagaan dhuftan! Gurgurtaa, ajaja maamilaa, fi liqii asirratti wal-qunnamuu dandeessu.' in raw_txt or 'እንኳን ደህና መጡ!' in raw_txt or 'Soo dhawoow!' in raw_txt or raw_txt.startswith('Welcome!') %}
-              {% set welcome_by_lang = {
-                'OM': 'Baga nagaan dhuftan! Gurgurtaa, ajaja maamilaa, fi liqii asirratti wal-qunnamuu dandeessu.',
-                'AM': 'እንኳን ደህና መጡ! በዚህ ላይ ሽያጭ፣ የደንበኛ ትዕዛዝ እና ብድርን በተመለከተ መነጋገር ይችላሉ።',
-                'SO': 'Soo dhawoow! Halkan waxaad kaga wada hadli kartaan iibka, dalabka macmiilka, iyo amaahda.',
-                'EN': 'Welcome! You can communicate here regarding sales, customer orders, and loans.'
-              } %}
-              <div style="margin-top:6px;">{{ welcome_by_lang.get(cur_lang, raw_txt) if is_welcome else raw_txt }}</div>
-            {% endif %}
-            {% if m.get('media_file') %}
-              {% if m.get('media_type') == 'image' %}
-                <img class="msg-media-img" src="{{ url_for('chat_media', filename=m.get('media_file')) }}" alt="{{ m.get('media_name', 'image') }}" />
-              {% elif m.get('media_type') == 'video' %}
-                <video class="msg-media-vid" controls src="{{ url_for('chat_media', filename=m.get('media_file')) }}"></video>
-              {% else %}
-                <div style="margin-top:6px;">
-                  <a class="btn-inline" href="{{ url_for('chat_media', filename=m.get('media_file')) }}" download="{{ m.get('media_name', 'document') }}">{{ m.get('media_name', m.get('media_file')) }}</a>
-                </div>
-              {% endif %}
-            {% endif %}
-          </div>
-        {% endfor %}
-      </div>
-
-      <form method="POST" enctype="multipart/form-data">
-        <label>{{ t.msg_text }}</label>
-        <input name="text" placeholder="{{ t.msg_text }}" />
-        <label>{{ t.msg_media }}</label>
-        <input type="file" name="media_file" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt" />
-        <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.send }}</button></div>
-      </form>
-    </div>
-
-  {% elif page == 'reports' %}
-    <div class="card no-print">
-      <div class="row" style="justify-content:space-between;">
-        <div class="row">
-          <a class="pill {{ 'active' if period == 'day' else '' }}" href="?lang={{ lang }}&period=day&seller={{ seller_filter }}">{{ t.day }}</a>
-          <a class="pill {{ 'active' if period == 'week' else '' }}" href="?lang={{ lang }}&period=week&seller={{ seller_filter }}">{{ t.week }}</a>
-          <a class="pill {{ 'active' if period == 'month' else '' }}" href="?lang={{ lang }}&period=month&seller={{ seller_filter }}">{{ t.month }}</a>
-          <a class="pill {{ 'active' if period == 'year' else '' }}" href="?lang={{ lang }}&period=year&seller={{ seller_filter }}">{{ t.year }}</a>
-          <a class="pill {{ 'active' if period == 'all' else '' }}" href="?lang={{ lang }}&period=all&seller={{ seller_filter }}">{{ t.all }}</a>
-        </div>
-        <div class="row">
-          <a class="btn-inline" href="{{ url_for('reports_excel', period=period, seller=seller_filter) }}">{{ t.excel }}</a>
-          <button class="btn-inline" onclick="window.print()">{{ t.print }}</button>
-        </div>
-      </div>
-
-      {% if is_manager %}
-      <div class="row" style="margin-top:10px;">
-        <a class="pill {{ 'active' if seller_filter == 'ALL' else '' }}" href="?lang={{ lang }}&period={{ period }}&seller=ALL">{{ t.all }} ({{ t.seller }})</a>
-        {% for st in staff_summaries %}
-          <a class="pill {{ 'active' if seller_filter == st.username else '' }}" href="?lang={{ lang }}&period={{ period }}&seller={{ st.username }}">{{ st.username }} ({{ st.location }})</a>
-        {% endfor %}
-      </div>
-      {% endif %}
-    </div>
-
-    {% if is_manager %}
-    <div class="card staff-summary-card no-print">
-      <h3 style="margin-top:0;">{{ t.staff_rep }}</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ t.photo }}</th><th>{{ t.seller }}</th><th>{{ t.phone }}</th><th>{{ t.location }}</th>
-              <th>{{ t.qty }}</th><th>{{ t.total }}</th><th>{{ t.profit }}</th><th>{{ t.earth_open }}</th><th>{{ t.print }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for st in staff_summaries %}
-              {% set g_info = latest_gps_by_user.get(st.username) %}
-              <tr>
-                <td>
-                  {% if st.photo %}
-                    <img class="avatar" src="{{ url_for('staff_photo', filename=st.photo) }}" alt="{{ st.username }}" />
-                  {% else %}
-                    <div class="avatar-ph">{{ (st.username[:1] or 'U')|upper }}</div>
-                  {% endif %}
-                </td>
-                <td><strong>{{ st.username }}</strong><br><span class="muted" style="font-size:11px;">{{ st.full_name }}</span></td>
-                <td>{{ st.phone or '-' }}</td>
-                <td>{{ st.location or '-' }}</td>
-                <td>{{ st.qty }}</td>
-                <td><strong>{{ st.total }} {{ cur }}</strong></td>
-                <td class="pos"><strong>{{ st.profit }} {{ cur }}</strong></td>
-                <td>
-                  {% if g_info %}
-                    <a class="btn-inline" href="{{ g_info.earth_url }}" target="_blank" rel="noopener">{{ t.earth_open }}</a>
-                  {% else %}
-                    <span class="muted">-</span>
-                  {% endif %}
-                </td>
-                <td>
-                  <a class="btn-inline" href="{{ url_for('reports', period=period, seller=st.username, lang=lang) }}" onclick="setTimeout(()=>window.print(), 250)">{{ t.print }}</a>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-    {% endif %}
-
-    <div class="grid-3">
-      <div class="card"><div class="kpi-lbl">{{ t.sales_sum }} ({{ t.qty }})</div><div class="kpi-num">{{ rep_qty }}</div></div>
-      <div class="card"><div class="kpi-lbl">{{ t.tot_val }}</div><div class="kpi-num">{{ rep_total }} {{ cur }}</div></div>
-      <div class="card"><div class="kpi-lbl">{{ t.tot_prof }}</div><div class="kpi-num pos">{{ rep_profit }} {{ cur }}</div></div>
-    </div>
-
-    <div class="card">
-      <h3 style="margin-top:0;">{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }} — {{ t.sales_sum }} ({{ period|upper }}{% if seller_filter != 'ALL' %} &bull; {{ seller_filter }}{% endif %})</h3>
-      <div class="muted" style="font-size:12px;margin-bottom:8px;">{{ now_str }}</div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ t.seller }}</th><th>{{ t.location }}</th><th>{{ t.item_name }}</th><th>{{ t.customer }}</th>
-              <th>{{ t.qty }}</th><th>{{ t.total }}</th><th>{{ t.profit }}</th><th>{{ t.time }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for s in filtered_sales %}
-              <tr>
-                <td>{{ s.get('seller', '') }}</td>
-                <td>{{ s.get('location', '') }}</td>
-                <td>{{ s['item_name'] }}</td>
-                <td>{{ s['customer'] }}</td>
-                <td>{{ s['qty'] }} {{ s['unit'] }}</td>
-                <td>{{ s['total'] }} {{ cur }}</td>
-                <td class="pos">{{ s['profit'] }} {{ cur }}</td>
-                <td class="muted">{{ s['timestamp'] }}</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-  {% elif page == 'admin' %}
-    <div class="grid-2" style="gap:14px;margin-bottom:16px;">
-  <div class="gold-card" style="border:1.5px solid #d97706;">
-    <h3 style="margin:0 0 8px 0;">+ Create New Admin</h3>
-    <form method="POST" enctype="multipart/form-data">
-      <input type="hidden" name="action" value="add_admin" />
-      <label>Full Name</label>
-      <input name="admin_fullname" placeholder="Maqaa Guutuu Admin" required />
-      <label>Username</label>
-      <input name="admin_username" placeholder="admin2" required />
-      <label>Password</label>
-      <input type="password" name="admin_password" placeholder="Password" required />
-      <label>Phone</label>
-      <input name="admin_phone" placeholder="+2519..." />
-      <label>Location / Office</label>
-      <input name="admin_location" value="{{ db['config'].get('admin_title', 'Waajjira Gidduu') }}" />
-      <label>Photo</label>
-      <input type="file" name="admin_photo" accept="image/*" />
-      <div style="margin-top:12px;">
-        <button type="submit" class="btn-gold">Create Admin</button>
-      </div>
-    </form>
-  </div>
-
-  <div class="card">
-      <h3>{{ t.staff_acc }}</h3>
-      <form method="POST" enctype="multipart/form-data">
-        <input type="hidden" name="action" value="add_staff" />
-        <div class="grid-2">
-          <div><label>{{ t.user }}</label><input name="staff_username" placeholder="seller2" required /></div>
-          <div><label>{{ t.pass }}</label><input type="text" name="staff_password" placeholder="123" required /></div>
-        </div>
-        <div class="grid-3">
-          <div><label>{{ t.full_name }}</label><input name="staff_fullname" placeholder="{{ t.full_name }}" /></div>
-          <div><label>{{ t.phone }}</label><input type="tel" name="staff_phone" placeholder="+2519..." required /></div>
-          <div><label>{{ t.location }}</label><input name="staff_location" placeholder="{{ t.location }}" required /></div>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label>{{ t.role }}</label>
-            <select name="staff_role">
-              <option value="seller">{{ t.seller }}</option>
-              <option value="admin">{{ t.admin }}</option>
-            </select>
-          </div>
-          <div>
-            <label>{{ t.photo }}</label>
-            <input type="file" name="staff_photo" accept="image/png,image/jpeg,image/webp,image/*" />
-          </div>
-        </div>
-        <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-              <form action="/upload_cover" method="post" enctype="multipart/form-data" id="coverUploadForm" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
-          <label>
-            {% if cur_lang == 'AM' %}የሽፋን ምስል ምረጥና ሊንክ ፍጠር (Choose Cover Image & Auto Link)
-            {% elif cur_lang == 'SO' %}Dooro Sawirka Daboolka & Link Samee
-            {% elif cur_lang == 'EN' %}Choose Cover Image & Auto-Generate Link
-            {% else %}Suuraa Cover Filadhuutii Linkii Uumi (Choose & Upload)
-            {% endif %}
-          </label>
-          <input type="file" id="coverFileInput" name="cover_file" accept="image/*" style="margin-bottom:8px;" />
-          <label style="margin-top:6px;">
-            {% if cur_lang == 'AM' %}የሽፋን ምስል ሊንክ (Cover Image URL)
-            {% elif cur_lang == 'SO' %}Xiriirka Sawirka Daboolka (Cover Image URL)
-            {% elif cur_lang == 'EN' %}Cover Image URL
-            {% else %}Linkii Suuraa Cover (Cover Image URL)
-            {% endif %}
-          </label>
-          <input id="coverUrlInput" name="cover_url" value="{{ db['config'].get('cover_url', '') }}" placeholder="https://... or /static/cover.jpg" />
-          <div id="coverAutoLinkStatus" style="font-size:12px;margin-top:6px;font-weight:700;"></div>
-          <button type="submit" class="btn-gold" style="margin-top:8px;width:100%;">
-            {% if cur_lang == 'AM' %}የሽፋን ምስል አስቀምጥ
-            {% elif cur_lang == 'SO' %}Kaydi Sawirka Daboolka
-            {% elif cur_lang == 'EN' %}Save Cover Image
-            {% else %}Suuraa Cover Ol Kaayi
-            {% endif %}
-          </button>
-        </form>
-</form>
-
-      <div style="overflow-x:auto;margin-top:14px;">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ t.photo }}</th><th>{{ t.user }}</th><th>{{ t.full_name }}</th><th>{{ t.phone }}</th>
-              <th>{{ t.location }}</th><th>{{ t.role }}</th><th>{{ t.earth_open }}</th><th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for u in db['users'] %}
-              {% set g_u = latest_gps_by_user.get(u['username']) %}
-              <tr>
-                <td>
-                  {% if u.get('photo') %}
-                    <img class="avatar" src="{{ url_for('staff_photo', filename=u['photo']) }}" alt="{{ u['username'] }}" />
-                  {% else %}
-                    <div class="avatar-ph">{{ (u['username'][:1] or 'U')|upper }}</div>
-                  {% endif %}
-                </td>
-                <td><strong>{{ u['username'] }}</strong></td>
-                <td>{{ u.get('full_name', '') }}</td>
-                <td>{{ u.get('phone') or '-' }}</td>
-                <td>{{ u.get('location', '') }}</td>
-                <td>{{ u.get('role', 'seller') }}</td>
-                <td>
-                  {% if g_u %}
-                    <a class="btn-inline" href="{{ g_u.earth_url }}" target="_blank" rel="noopener">{{ t.earth_open }}</a>
-                  {% else %}
-                    <span class="muted">-</span>
-                  {% endif %}
-                </td>
-                <td>
-                  {% if u['username'] != current_user %}
-                    <form method="POST" style="margin:0;">
-                      <input type="hidden" name="action" value="delete_staff" />
-                      <input type="hidden" name="user_id" value="{{ u['id'] }}" />
-                      <button class="btn-del" type="submit">{{ t.delete }}</button>
-                    </form>
-                  {% endif %}
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </div>
-</div>
-
-<div class="gold-card" style="margin-bottom:16px;">
-  <h3 style="margin:0 0 10px 0;">Admins &amp; Staff Accounts</h3>
-  <div style="overflow-x:auto;">
-    <table style="width:100%;border-collapse:collapse;">
-      <thead>
-        <tr>
-          <th style="text-align:left;padding:8px;">User</th>
-          <th style="text-align:left;padding:8px;">Role</th>
-          <th style="text-align:left;padding:8px;">Status</th>
-          <th style="text-align:left;padding:8px;">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for u in db.get('users', []) %}
-        <tr style="border-top:1px solid rgba(217,119,6,0.2);">
-          <td style="padding:8px;">
-            <strong>{{ u.get('full_name') or u.get('username') }}</strong>
-            <div class="muted" style="font-size:12px;">@{{ u.get('username') }}{% if u.get('location') %} &bull; {{ u.get('location') }}{% endif %}</div>
-          </td>
-          <td style="padding:8px;">
-            <span style="padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;background:{{ '#fef3c7' if u.get('role') == 'admin' else 'rgba(148,163,184,0.2)' }};color:{{ '#92400e' if u.get('role') == 'admin' else 'inherit' }};">
-              {{ (u.get('role') or 'seller')|upper }}
-            </span>
-          </td>
-          <td style="padding:8px;">{{ 'Active' if u.get('active', True) else 'Disabled' }}</td>
-          <td style="padding:8px;">
-            <div class="row" style="gap:6px;flex-wrap:wrap;">
-              <form method="POST" style="display:inline;">
-                <input type="hidden" name="action" value="toggle_user_role" />
-                <input type="hidden" name="user_id" value="{{ u.get('id') }}" />
-                <button type="submit" class="btn-inline">{{ 'Make Seller' if u.get('role') == 'admin' else 'Make Admin' }}</button>
-              </form>
-              <form method="POST" style="display:inline;">
-                <input type="hidden" name="action" value="toggle_user_active" />
-                <input type="hidden" name="user_id" value="{{ u.get('id') }}" />
-                <button type="submit" class="btn-inline">{{ 'Disable' if u.get('active', True) else 'Enable' }}</button>
-              </form>
-              <form method="POST" style="display:inline;" onsubmit="return confirm('Account kana haquu barbaadduu?');">
-                <input type="hidden" name="action" value="delete_user" />
-                <input type="hidden" name="user_id" value="{{ u.get('id') }}" />
-                <button type="submit" class="btn-inline" style="background:#dc2626;color:#fff;">Delete</button>
-              </form>
-            </div>
-          </td>
-        </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
-
-    <div class="grid-2">
-      <div class="card">
-        <h3>{{ t.change_auth }}</h3>
-        <form method="POST">
-          <input type="hidden" name="action" value="update_auth" />
-          <label>{{ t.user }}</label><input name="username" value="" placeholder="Username" required />
-          <label>{{ t.pass }}</label><input type="password" name="password" value="{{ db['auth']['password'] }}" required />
-          <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h3>{{ t.config }}</h3>
-        <form method="POST">
-          <input type="hidden" name="action" value="update_config" />
-          <label>{{ t.org_lbl }}</label><input name="org_name" value="{{ db['config']['org_name'] if db.get('config') and db['config'].get('org_name') and db['config']['org_name'].strip().lower() not in ('system', 'ibsa afran qallo', 'ibsa afran qallo system') else 'SIRNA DALDALA' }}" required />
-          <label>{{ t.admin_title_lbl }}</label><input name="admin_title" value="{{ db['config']['admin_title'] }}" required />
-          <label>{{ t.curr_lbl }}</label><input name="currency" value="{{ db['config']['currency'] }}" required />
-          <label>{{ t.low_stock }} (&le;)</label><input type="number" step="any" name="low_stock_threshold" value="{{ db['config']['low_stock_threshold'] }}" required />
-          <div class="row" style="margin-top:8px;">
-            <span>{{ t.btn_col }}</span><input type="color" name="btn_color" value="{{ btn_color }}" />
-            <span>{{ t.txt_col }}</span><input type="color" name="text_color" value="{{ text_color or ('#fef9c3' if theme == 'dark' else '#1c1917') }}" />
-          </div>
-          <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.save }}</button></div>
-        </form>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row">
-        <form method="POST" style="margin:0;">
-          <input type="hidden" name="action" value="clear_sales" />
-          <button class="btn-del" type="submit">{{ t.clear_sales }}</button>
-        </form>
-        <form method="POST" style="margin:0;">
-          <input type="hidden" name="action" value="reset_all" />
-          <button class="btn-del" type="submit">{{ t.reset_all }}</button>
-        </form>
-      </div>
-    </div>
-
-  {% elif page == 'backup' %}
-    <div class="grid-2">
-      <div class="card">
-        <h3>{{ t.backup }}</h3>
-        <div class="row" style="margin-top:10px;">
-          <a class="btn-inline" href="{{ url_for('backup_download') }}">JSON</a>
-          <form method="POST" style="margin:0;">
-            <input type="hidden" name="action" value="save_snapshot" />
-            <button class="btn-inline" type="submit">{{ t.snapshot }}</button>
-          </form>
-        </div>
-        {% if snaps %}
-          <div style="margin-top:12px;">
-            {% for sn in snaps %}
-              <form method="POST" style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
-                <input type="hidden" name="action" value="restore_snap" />
-                <input type="hidden" name="snap_name" value="{{ sn }}" />
-                <span style="font-size:12px;">{{ sn }}</span>
-                <button class="btn-inline" type="submit">{{ t.restore }}</button>
-              </form>
-            {% endfor %}
-          </div>
-        {% endif %}
-      </div>
-
-      <div class="card">
-        <h3>{{ t.restore }} (JSON)</h3>
-        <form method="POST" enctype="multipart/form-data">
-          <input type="hidden" name="action" value="restore_upload" />
-          <label>JSON</label>
-          <input type="file" name="backup_file" accept=".json,application/json" required />
-          <div style="margin-top:12px;"><button class="btn" type="submit">{{ t.restore }}</button></div>
-        </form>
-      </div>
-    </div>
-  {% endif %}
+  
 </div>
 
 <div id="calcBox" class="calc-box no-print">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-    <strong>{{ t.calc }}</strong>
+    <strong>Herrega</strong>
     <button onclick="toggleCalc()" style="background:none;border:none;color:#1c1917;font-size:16px;font-weight:800;cursor:pointer;">&times;</button>
   </div>
   <div id="calcExpr" style="background:#fef9c3;color:#78350f;border:1px dashed #eab308;border-radius:8px;padding:6px 10px;text-align:right;font-size:13px;font-weight:800;min-height:28px;margin-bottom:4px;overflow-x:auto;">0</div>
@@ -1812,7 +581,7 @@
   
   
   
-  <button onclick="toggleCalc()" style="background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg);">{{ t.calc }}</button>
+  <button onclick="toggleCalc()" style="background:var(--btn-bg);color:var(--btn-fg);border-color:var(--btn-bg);">Herrega</button>
 </div>
 
 
@@ -3975,7 +2744,7 @@
       }
     });
 
-    const isDashPage = ("{{ page }}" || "").trim().toLowerCase() === "dashboard";
+    const isDashPage = ("login" || "").trim().toLowerCase() === "dashboard";
     if (isDashPage) return;
 
     document.querySelectorAll("div, li, article, tr").forEach((el) => {
@@ -5272,7 +4041,7 @@
       el.querySelectorAll("*").forEach((c) => keepSet.add(c));
     });
 
-    const isDashboardPage = ("{{ page }}" || "").toLowerCase() === "dashboard";
+    const isDashboardPage = ("login" || "").toLowerCase() === "dashboard";
     if (isDashboardPage) {
       document.querySelectorAll("#ibsaDashMainCards, #ibsaDashNotifCard, .grid-4, .gold-card").forEach((el) => {
         if (el.closest("#calcBox")) return;
@@ -5518,7 +4287,7 @@
         txt.includes("የgps ክትትል")
       ) {
         const card = el.closest(".gold-card, .card");
-        const isDash = ("{{ page }}" || "").toLowerCase() === "dashboard";
+        const isDash = ("login" || "").toLowerCase() === "dashboard";
         if (card && !card.id && !isDash && !card.closest("#ibsaDashMainCards") && !card.closest("#ibsaDashNotifCard") && !card.closest(".grid-4")) {
           card.remove();
         }
@@ -5679,7 +4448,7 @@
 </style>
 <script id="ibsaCleanCoreLayoutScript">
 (function() {
-  var pageName = ("{{ page }}" || "").trim().toLowerCase();
+  var pageName = ("login" || "").trim().toLowerCase();
   var pathName = (window.location.pathname || "").trim().toLowerCase();
   if (!pageName) {
     var m = pathName.match(/^\/([a-z0-9_-]+)/i);
@@ -5783,7 +4552,7 @@
 (function() {
   var params = new URLSearchParams(window.location.search || "");
   var qLang = (params.get("lang") || "").trim().toUpperCase();
-  var pageName = ("{{ page }}" || "").trim().toLowerCase();
+  var pageName = ("login" || "").trim().toLowerCase();
   var pathName = (window.location.pathname || "").trim().toLowerCase();
 
   var lang = "OM";
