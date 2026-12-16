@@ -834,7 +834,6 @@
 {% set next_page = pages_flow[cur_idx + 1] if cur_idx + 1 < pages_flow|length else pages_flow[0] %}
 
 <div class="wrap">
-  {% if not is_solo %}
   <div class="top-bar no-print">
     <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLang(this.value)">
       {% for c in ['OM', 'AM', 'SO', 'EN'] %}
@@ -897,7 +896,6 @@
       <a class="{{ 'active' if page == 'backup' else '' }}" href="{{ url_for('backup', lang=cur_lang, solo=1) }}">{{ t.backup }}</a>
     {% endif %}
   </div>
-  {% endif %}
   {% endif %}
   {% if page not in ['dashboard', 'login'] %}
   <div class="ibsa-dash-back-bar no-print"><div class="ibsa-dash-back-group"><a class="ibsa-nav-pill ibsa-back-btn" href="{{ url_for(prev_page, lang=cur_lang, solo=1) }}">&larr; Back</a><a class="ibsa-nav-pill ibsa-dash-btn" href="{{ url_for('dashboard', lang=cur_lang) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a></div><a class="ibsa-nav-pill ibsa-dash-btn" id="ibsaNextPageBtn" href="{{ url_for('items', lang=cur_lang, solo=1) }}">Next &rarr;</a><span class="ibsa-page-tag">{{ page|upper }}</span></div>
