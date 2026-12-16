@@ -5285,9 +5285,10 @@
     }
   };
 
-  function isDashboardRoute() {
+  function isDashboardBottomRoute() {
     const p = (window.location.pathname || "").toLowerCase().replace(/\/+\$/, "");
-    return p.endsWith("/sales") || p.endsWith("/dashboard") || p === "";
+    const hasDashCards = !!document.querySelector(".grid-4 .gold-card");
+    return p === "" || p.endsWith("/dashboard") || hasDashCards;
   }
 
   function getLang() {
@@ -5300,51 +5301,69 @@
 
   function computeStockFromDom() {
     let total = 0;
-    const selects = document.querySelectorAll("select");
-    selects.forEach((sel) => {
-      const txtAll = (sel.innerText || "").toLowerCase();
-      if (txtAll.includes("sell price") || txtAll.includes("keesa") || txtAll.includes("pcs") || txtAll.includes("bar")) {
-        Array.from(sel.options || []).forEach((opt) => {
-          const m = (opt.textContent || "").match(/—\s*[^\n(]+?\s*-\s*([0-9]+(?:\.[0-9]+)?)/);
-          if (m) {
-            const val = parseFloat(m[1]);
-            if (!isNaN(val)) total += val;
-          }
-        });
-      }
-    });
+    const bodyTxt = document.body ? document.body.innerText : "";
+    const m = bodyTxt.match(/(?:Kuusaa\s*\(Baay'ina\)|መጋዘን\s*\(ብዛት\)|Stock\s*\(Quantity\)|Kuusaa)[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i);
+    if (m) total = parseFloat(m[1]) || 0;
     if (total === 0) {
-      const bodyTxt = document.body ? document.body.innerText : "";
-      const m = bodyTxt.match(/(?:መጋዘን\s*\(ብዛት\)|Stock\s*\(Quantity\)|Kuusaa)[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i);
-      if (m) total = parseFloat(m[1]) || 0;
+      document.querySelectorAll("select").forEach((sel) => {
+        const txtAll = (sel.innerText || "").toLowerCase();
+        if (txtAll.includes("sell price") || txtAll.includes("keesa") || txtAll.includes("pcs") || txtAll.includes("bar")) {
+          Array.from(sel.options || []).forEach((opt) => {
+            const om = (opt.textContent || "").match(/—\s*[^\n(]+?\s*-\s*([0-9]+(?:\.[0-9]+)?)/);
+            if (om) {
+              const val = parseFloat(om[1]);
+              if (!isNaN(val)) total += val;
+            }
+          });
+        }
+      });
     }
     return total;
   }
 
+  function computeSalesFromDom() {
+    let total = 0;
+    const bodyTxt = document.body ? document.body.innerText : "";
+    const m = bodyTxt.match(/(?:Waliigala Bu'aa|Total Profit|ጠቅላላ ትርፍ)[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i);
+    if (m) total = parseFloat(m[1]) || 0;
+    return total;
+  }
+
+  function findDashboardBottomAnchor() {
+    const cards = Array.from(document.querySelectorAll(".gold-card, .card"));
+    for (let i = cards.length - 1; i >= 0; i--) {
+      const c = cards[i];
+      if (c.id === "ibsaDashThreeStrip") continue;
+      if (c.closest("#ibsaDashThreeStrip")) continue;
+      if (c.offsetParent !== null) return c;
+    }
+    return null;
+  }
+
   function renderDashThree() {
     const existing = document.getElementById("ibsaDashThreeStrip");
-    if (!isDashboardRoute()) {
+    if (!isDashboardBottomRoute()) {
       if (existing) existing.remove();
       return;
     }
 
     const lang = getLang();
     const t = LABELS[lang] || LABELS.OM;
-    const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
+    const anchor = findDashboardBottomAnchor();
+    if (!anchor || !anchor.parentNode) return;
 
     let strip = existing;
     if (!strip) {
       strip = document.createElement("div");
       strip.id = "ibsaDashThreeStrip";
-      const nav = host.querySelector(".nav");
-      if (nav && nav.nextSibling) {
-        host.insertBefore(strip, nav.nextSibling);
-      } else {
-        host.prepend(strip);
-      }
+      strip.style.marginTop = "14px";
+    }
+    if (anchor.nextSibling !== strip) {
+      anchor.parentNode.insertBefore(strip, anchor.nextSibling);
     }
 
     const domStock = computeStockFromDom();
+    const domSalesFallback = computeSalesFromDom();
 
     strip.innerHTML = `
       <div class="ibsa-dash-3-card">
@@ -5354,7 +5373,7 @@
       </div>
       <div class="ibsa-dash-3-card">
         <div class="ibsa-dash-3-title">${t.dailySale}</div>
-        <div class="ibsa-dash-3-val" id="ibsaDashDailySaleVal">0.00 ETB</div>
+        <div class="ibsa-dash-3-val" id="ibsaDashDailySaleVal">${domSalesFallback.toFixed(2)} ETB</div>
         <div class="ibsa-dash-3-sub">${t.saleSub}</div>
       </div>
       <div class="ibsa-dash-3-card">
@@ -5400,7 +5419,7 @@
           .then((sd) => {
             let dailyTotal = (d && (d.daily_sales !== undefined || d.total_sales !== undefined))
               ? (Number(d.daily_sales ?? d.total_sales ?? 0) || 0)
-              : 0;
+              : domSalesFallback;
 
             if (sd) {
               const list = Array.isArray(sd) ? sd : (sd.sales || sd.items || sd.records || []);
