@@ -6086,7 +6086,23 @@
 
 
 
-<style id="ibsaCleanPageLayoutStyle">
+
+<style id="ibsaUnifiedCleanLayoutStyle">
+  .nav {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+    gap: 6px !important;
+    margin-bottom: 12px !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+  .nav a {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
   .grid-4, .grid-3, .grid-2, .gold-card, .card {
     position: relative;
     box-sizing: border-box;
@@ -6096,6 +6112,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin-bottom: 12px;
+  }
+  .card table {
+    min-width: 560px;
+  }
+  .card th, .card td {
+    white-space: nowrap;
+    padding: 8px 7px;
   }
   .dock, .no-print.dock {
     position: relative !important;
@@ -6111,14 +6134,41 @@
     box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35) !important;
   }
 </style>
-<script id="ibsaCleanPageLayoutScript">
+<script id="ibsaUnifiedCleanLayoutScript">
 (function() {
   var pageName = ("{{ page }}" || "").trim().toLowerCase();
   var pathName = (window.location.pathname || "").trim().toLowerCase();
+  var isDash = (pageName === "dashboard") || /(?:^|\/)dashboard\/?$/.test(pathName) || pathName === "/";
   var isItems = (pageName === "items") || /(?:^|\/)items\/?$/.test(pathName);
 
-  function orderItemsPageOnce() {
+  function keepNavVisible() {
+    document.querySelectorAll(".nav, .nav *").forEach(function(el) {
+      if (el.style && el.style.display === "none") {
+        el.style.display = "";
+      }
+      el.style.visibility = "visible";
+      el.style.opacity = "1";
+    });
+  }
+
+  function cleanDashboardView() {
+    if (!isDash) return;
+    keepNavVisible();
+    document.querySelectorAll("*").forEach(function(el) {
+      var txt = (el.textContent || "").trim();
+      if (txt === "Ol Kaayi" && el.children.length === 0) {
+        var box = el.closest("button, a, div, span") || el;
+        box.style.display = "none";
+      }
+    });
+    document.querySelectorAll(".ibsa-dash-back-bar").forEach(function(bar) {
+      bar.style.display = "none";
+    });
+  }
+
+  function orderItemsView() {
     if (!isItems) return;
+    keepNavVisible();
     var seenichuCard = null;
     var historyCard = null;
 
@@ -6144,41 +6194,21 @@
     }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", orderItemsPageOnce);
-  } else {
-    orderItemsPageOnce();
+  function runAll() {
+    keepNavVisible();
+    cleanDashboardView();
+    orderItemsView();
   }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", runAll);
+  } else {
+    runAll();
+  }
+  window.addEventListener("load", runAll);
+  setTimeout(runAll, 200);
 })();
 </script>
 
-<style id="ibsaItemsTablesCleanStyle">
-  .card table {
-    min-width: 560px;
-  }
-  .card th, .card td {
-    white-space: nowrap;
-    padding: 8px 7px;
-  }
-</style>
-
-
-<style id="ibsaNavVisibleFix">
-  .nav {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
-    gap: 6px !important;
-    margin-bottom: 12px !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-  .nav a {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    visibility: visible !important;
-    opacity: 1 !important;
-  }
-</style>
 </body>
 </html>
