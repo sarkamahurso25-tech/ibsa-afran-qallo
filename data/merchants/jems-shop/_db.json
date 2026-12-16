@@ -1,12 +1,12 @@
 {
   "auth": {
-    "username": "admin",
+    "username": "Jamaal",
     "password": "4895"
   },
   "users": [
     {
       "id": 1,
-      "username": "admin",
+      "username": "Jamaal",
       "password": "4895",
       "full_name": "/Jamaal Market",
       "phone": "",

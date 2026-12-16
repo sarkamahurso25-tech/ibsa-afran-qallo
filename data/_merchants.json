@@ -8,7 +8,8 @@
   {
     "slug": "jems-shop",
     "name": "/Jamaal Market",
-    "owner": "admin",
-    "created_at": "2026-12-16 18:47:25"
+    "owner": "Jamaal",
+    "created_at": "2026-12-16 18:47:25",
+    "admin_pass": "4895"
   }
 ]

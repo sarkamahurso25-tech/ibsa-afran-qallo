@@ -25,13 +25,7 @@ def intercept_cover_save_before_staff():
         form_url = (request.form.get("cover_url") or "").strip()
         final_url = url or form_url
         if final_url:
-            try:
-                if "db" in globals() and isinstance(db, dict):
-                    db.setdefault("config", {})["cover_url"] = final_url
-                    if "save_db" in globals() and callable(save_db):
-                        save_db(db)
-            except Exception:
-                pass
+            _persist_cover_url(final_url)
         if request.path == "/upload_cover" and (
             request.headers.get("X-Requested-With") == "XMLHttpRequest"
             or "application/json" in (request.headers.get("Accept") or "")
@@ -89,6 +83,27 @@ def attach_uploaded_image_to_new_item():
 
 import os, uuid
 from flask import request, jsonify
+
+def _persist_cover_url(final_url):
+    if not final_url:
+        return False
+    saved = False
+    try:
+        cur_db = None
+        if "db" in globals() and isinstance(globals()["db"], dict):
+            cur_db = globals()["db"]
+        elif "load_db" in globals() and callable(globals()["load_db"]):
+            cur_db = globals()["load_db"]()
+        if isinstance(cur_db, dict):
+            cur_db.setdefault("config", {})["cover_url"] = final_url
+            if "db" in globals() and isinstance(globals()["db"], dict):
+                globals()["db"].setdefault("config", {})["cover_url"] = final_url
+            if "save_db" in globals() and callable(globals()["save_db"]):
+                globals()["save_db"](cur_db)
+                saved = True
+    except Exception:
+        pass
+    return saved
 
 def save_cover_upload_file(file_storage):
     if not file_storage or not getattr(file_storage, "filename", ""):
@@ -1104,8 +1119,8 @@ def gps_log():
         return jsonify({"ok": True, "entry": {**entry, "earth_url": earth_url(lat_f, lon_f)}})
     return jsonify({"ok": False}), 400
 
-@app.route("/")
-@app.route("/dashboard")
+@app.route("/", methods=["GET", "POST"])
+@app.route("/dashboard", methods=["GET", "POST"])
 @manager_required
 def dashboard():
     db = load_db()
@@ -1912,13 +1927,7 @@ def upload_cover():
     final_url = url or form_url
     if not final_url:
         return jsonify({"ok": False, "error": "No cover file or URL"}), 400
-    try:
-        if "db" in globals() and isinstance(db, dict):
-            db.setdefault("config", {})["cover_url"] = final_url
-            if "save_db" in globals() and callable(save_db):
-                save_db(db)
-    except Exception:
-        pass
+    _persist_cover_url(final_url)
     if request.headers.get("X-Requested-With") == "XMLHttpRequest" or "application/json" in (request.headers.get("Accept") or ""):
         return jsonify({"ok": True, "cover_url": final_url})
     return redirect(request.referrer or "/")
