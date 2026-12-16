@@ -834,7 +834,7 @@
     {% endif %}
   </div>
   {% endif %}
-  {% else %}
+  {% endif %}
   <div class="ibsa-dash-back-bar no-print"><div class="ibsa-dash-back-group"><a class="ibsa-nav-pill ibsa-back-btn" href="{{ url_for(prev_page, lang=cur_lang, solo=1) }}">&larr; Back</a>{% if page != 'dashboard' and page != 'login' %}<a class="ibsa-nav-pill ibsa-dash-btn" href="{{ url_for('dashboard', lang=cur_lang) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a>{% endif %}</div><span class="ibsa-page-tag">{{ page|upper }}</span></div>
           <span style="font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.9);color:#1c1917;"></span>
         </div>
