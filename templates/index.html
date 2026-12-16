@@ -877,7 +877,9 @@
       {% endif %}
     </div>
   </div>
+  {% endif %}
 
+  {% if logged_in and page != 'login' %}
   <div class="nav no-print">
     {% if is_manager %}
       <a class="{{ 'active' if page == 'dashboard' else '' }}" href="{{ url_for('dashboard', lang=cur_lang, solo=1) }}">{{ t.dash }}{% if unread_count > 0 %} ({{ unread_count }}){% endif %}</a>
