@@ -869,6 +869,7 @@
         </div>
       </div>
       {% endif %}
+  {% if page == 'login' %}
   <div id="loginForms" style="display:none;">
 
     <div class="grid-2" style="max-width:860px;margin:16px auto;">
@@ -908,6 +909,7 @@
   
   </div>
   </div>
+  {% endif %}
 {% if page == 'dashboard' %}
     <div class="grid-4">
       <div class="gold-card"><div class="kpi-lbl">{{ t.items_lbl }}</div><div class="kpi-num">{{ db['items']|length }}</div></div>
@@ -5845,5 +5847,46 @@
 })();
 </script>
 
+
+<script id="ibsaLoginPageOnlyGuard">
+(function() {
+  var isLoginPage = {{ 'true' if page == 'login' else 'false' }};
+  function syncLoginView() {
+    var lf = document.getElementById("loginForms");
+    var cov = document.getElementById("ibsaCoverCard");
+    if (!isLoginPage) {
+      if (lf) lf.remove();
+      return;
+    }
+    if (lf && !lf.dataset.openedByUser) {
+      lf.classList.add("login-hidden-init");
+      lf.style.setProperty("display", "none", "important");
+    }
+    if (cov) {
+      cov.style.display = "block";
+      cov.style.visibility = "visible";
+      cov.style.opacity = "1";
+    }
+  }
+  var prevGo = window.goToLoginForm;
+  window.goToLoginForm = function() {
+    var lf = document.getElementById("loginForms");
+    if (lf) {
+      lf.dataset.openedByUser = "1";
+      lf.classList.remove("login-hidden-init");
+      lf.style.setProperty("display", "grid", "important");
+      lf.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    if (typeof prevGo === "function") {
+      try { prevGo(); } catch (e) {}
+    }
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", syncLoginView);
+  } else {
+    syncLoginView();
+  }
+})();
+</script>
 </body>
 </html>
