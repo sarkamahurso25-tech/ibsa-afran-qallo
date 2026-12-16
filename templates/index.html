@@ -1414,7 +1414,30 @@
     </div>
 
   {% elif page == 'admin' %}
-    <div class="card">
+    <div class="grid-2" style="gap:14px;margin-bottom:16px;">
+  <div class="gold-card" style="border:1.5px solid #d97706;">
+    <h3 style="margin:0 0 8px 0;">+ Create New Admin</h3>
+    <form method="POST" enctype="multipart/form-data">
+      <input type="hidden" name="action" value="add_admin" />
+      <label>Full Name</label>
+      <input name="admin_fullname" placeholder="Maqaa Guutuu Admin" required />
+      <label>Username</label>
+      <input name="admin_username" placeholder="admin2" required />
+      <label>Password</label>
+      <input type="password" name="admin_password" placeholder="Password" required />
+      <label>Phone</label>
+      <input name="admin_phone" placeholder="+2519..." />
+      <label>Location / Office</label>
+      <input name="admin_location" value="{{ db['config'].get('admin_title', 'Waajjira Gidduu') }}" />
+      <label>Photo</label>
+      <input type="file" name="admin_photo" accept="image/*" />
+      <div style="margin-top:12px;">
+        <button type="submit" class="btn-gold">Create Admin</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
       <h3>{{ t.staff_acc }}</h3>
       <form method="POST" enctype="multipart/form-data">
         <input type="hidden" name="action" value="add_staff" />
@@ -1515,6 +1538,58 @@
         </table>
       </div>
     </div>
+</div>
+
+<div class="gold-card" style="margin-bottom:16px;">
+  <h3 style="margin:0 0 10px 0;">Admins &amp; Staff Accounts</h3>
+  <div style="overflow-x:auto;">
+    <table style="width:100%;border-collapse:collapse;">
+      <thead>
+        <tr>
+          <th style="text-align:left;padding:8px;">User</th>
+          <th style="text-align:left;padding:8px;">Role</th>
+          <th style="text-align:left;padding:8px;">Status</th>
+          <th style="text-align:left;padding:8px;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in db.get('users', []) %}
+        <tr style="border-top:1px solid rgba(217,119,6,0.2);">
+          <td style="padding:8px;">
+            <strong>{{ u.get('full_name') or u.get('username') }}</strong>
+            <div class="muted" style="font-size:12px;">@{{ u.get('username') }}{% if u.get('location') %} &bull; {{ u.get('location') }}{% endif %}</div>
+          </td>
+          <td style="padding:8px;">
+            <span style="padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;background:{{ '#fef3c7' if u.get('role') == 'admin' else 'rgba(148,163,184,0.2)' }};color:{{ '#92400e' if u.get('role') == 'admin' else 'inherit' }};">
+              {{ (u.get('role') or 'seller')|upper }}
+            </span>
+          </td>
+          <td style="padding:8px;">{{ 'Active' if u.get('active', True) else 'Disabled' }}</td>
+          <td style="padding:8px;">
+            <div class="row" style="gap:6px;flex-wrap:wrap;">
+              <form method="POST" style="display:inline;">
+                <input type="hidden" name="action" value="toggle_user_role" />
+                <input type="hidden" name="user_id" value="{{ u.get('id') }}" />
+                <button type="submit" class="btn-inline">{{ 'Make Seller' if u.get('role') == 'admin' else 'Make Admin' }}</button>
+              </form>
+              <form method="POST" style="display:inline;">
+                <input type="hidden" name="action" value="toggle_user_active" />
+                <input type="hidden" name="user_id" value="{{ u.get('id') }}" />
+                <button type="submit" class="btn-inline">{{ 'Disable' if u.get('active', True) else 'Enable' }}</button>
+              </form>
+              <form method="POST" style="display:inline;" onsubmit="return confirm('Account kana haquu barbaadduu?');">
+                <input type="hidden" name="action" value="delete_user" />
+                <input type="hidden" name="user_id" value="{{ u.get('id') }}" />
+                <button type="submit" class="btn-inline" style="background:#dc2626;color:#fff;">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
 
     <div class="grid-2">
       <div class="card">

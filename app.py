@@ -1246,7 +1246,62 @@ def admin():
     err = None
     if request.method == "POST":
         action = request.form.get("action")
-        if action == "add_staff":
+        if action == "add_admin":
+            au = (request.form.get("admin_username") or "").strip()
+            ap = (request.form.get("admin_password") or "").strip()
+            af = (request.form.get("admin_fullname") or au).strip()
+            aphone = (request.form.get("admin_phone") or "").strip()
+            al = (request.form.get("admin_location") or db["config"].get("admin_title") or "Waajjira Gidduu").strip()
+            aphoto, _ = save_uploaded_file(request.files.get("admin_photo"), PHOTO_DIR, {".jpg", ".jpeg", ".png", ".webp"})
+            if not au or not ap:
+                err = "Username fi Password Admin haaraa galchi."
+            elif any(u.get("username") == au for u in db.get("users", [])) or au == db.get("auth", {}).get("username"):
+                err = f"Account '{au}' duraan jira."
+            else:
+                db.setdefault("users", []).append({
+                    "id": next_id(db["users"]),
+                    "username": au,
+                    "password": ap,
+                    "full_name": af,
+                    "phone": aphone,
+                    "photo": aphoto,
+                    "location": al,
+                    "role": "admin",
+                    "active": True,
+                })
+                save_db(db)
+                msg = f"Admin haaraa '{au}' milkaa'inaan uumameera!"
+        elif action == "toggle_user_role":
+            uid = int(safe_float(request.form.get("user_id"), 0))
+            target = next((u for u in db.get("users", []) if u.get("id") == uid), None)
+            if target:
+                if target.get("username") == session.get("user"):
+                    err = "Account keessan mataa keessanii role hin jijjiirinaa."
+                else:
+                    target["role"] = "seller" if target.get("role") == "admin" else "admin"
+                    save_db(db)
+                    msg = f"Role '{target.get('username')}' gara '{target['role']}' jijjiirameera."
+        elif action == "toggle_user_active":
+            uid = int(safe_float(request.form.get("user_id"), 0))
+            target = next((u for u in db.get("users", []) if u.get("id") == uid), None)
+            if target:
+                if target.get("username") == session.get("user"):
+                    err = "Account keessan mataa keessanii hin cufinaa."
+                else:
+                    target["active"] = not bool(target.get("active", True))
+                    save_db(db)
+                    msg = f"Haalli '{target.get('username')}' jijjiirameera."
+        elif action == "delete_user":
+            uid = int(safe_float(request.form.get("user_id"), 0))
+            target = next((u for u in db.get("users", []) if u.get("id") == uid), None)
+            if target:
+                if target.get("username") == session.get("user"):
+                    err = "Account keessan mataa keessanii hin haqinaa."
+                else:
+                    db["users"] = [u for u in db.get("users", []) if u.get("id") != uid]
+                    save_db(db)
+                    msg = f"Account '{target.get('username')}' haqameera."
+        elif action == "add_staff":
             su = (request.form.get("staff_username") or "").strip()
             sp = (request.form.get("staff_password") or "").strip()
             sf = (request.form.get("staff_fullname") or su).strip()
