@@ -1106,8 +1106,16 @@
           <thead><tr><th>{{ t.time }}</th><th>{{ t.code }}</th><th>{{ t.item_name }}</th><th>{{ t.subject_lbl }}</th><th>+/-</th><th>{{ t.rem_item }}</th></tr></thead>
           <tbody>
             {% set active_names = db['items'] | map(attribute='name') | list %}
+            {% set filtered_hist = [] %}
+            {% for h in db['stock_history'] if h['item_name'] in active_names %}
+              {% if h['type'] == 'NEW_ITEM' %}
+                {% set _ = filtered_hist.insert(0, h) %}
+              {% else %}
+                {% set _ = filtered_hist.append(h) %}
+              {% endif %}
+            {% endfor %}
             {% set ns = namespace(shown=0) %}
-            {% for h in db['stock_history'] if h['item_name'] in active_names and ns.shown < 25 %}
+            {% for h in filtered_hist if ns.shown < 25 %}
               {% set ns.shown = ns.shown + 1 %}
               <tr>
                 <td class="muted">{{ h['timestamp'] }}</td>
