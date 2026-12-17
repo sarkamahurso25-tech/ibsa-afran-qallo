@@ -5983,7 +5983,32 @@
   }
 
   function computeItemsStats() {
-    var rows = document.querySelectorAll("table tbody tr");
+    var itemsTable = null;
+    document.querySelectorAll("table").forEach(function(tbl) {
+      if (itemsTable) return;
+      var ths = Array.from(tbl.querySelectorAll("thead th")).map(function(th) {
+        return (th.textContent || "").trim().toLowerCase();
+      });
+      if (ths.length >= 5 && (ths.some(function(h){ return h.includes("1700") || h.includes("buy") || h.includes("bit") || h.includes("ግዥ"); }) || tbl.querySelector("tbody tr"))) {
+        if (!tbl.closest("#ibsaDashNotifCard")) {
+          var firstCard = document.querySelector(".card:not(#ibsaSeenichuCard) table");
+          if (firstCard && tbl === firstCard) {
+            itemsTable = tbl;
+          }
+        }
+      }
+    });
+    if (!itemsTable) {
+      var cards = Array.from(document.querySelectorAll(".card"));
+      for (var i = 0; i < cards.length; i++) {
+        var t = cards[i].querySelector("table");
+        if (t && t.querySelectorAll("thead th").length >= 6) {
+          itemsTable = t;
+          break;
+        }
+      }
+    }
+    var rows = itemsTable ? itemsTable.querySelectorAll("tbody tr") : document.querySelectorAll("table tbody tr");
     var itemCount = 0;
     var sumBuy = 0;
     var sumSell = 0;
@@ -5999,6 +6024,10 @@
         }
       }
     });
+    var serverCount = Number("{{ db['items']|length }}");
+    if (!isNaN(serverCount) && serverCount >= 0) {
+      itemCount = serverCount;
+    }
     return {
       count: itemCount,
       buy: sumBuy,
