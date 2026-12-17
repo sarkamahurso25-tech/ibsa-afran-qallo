@@ -5369,7 +5369,8 @@
       el.querySelectorAll("*").forEach((c) => keepSet.add(c));
     });
 
-    const isDashboardPage = ("{{ page }}" || "").toLowerCase() === "dashboard";
+    const _pathNow = (window.location.pathname || "").toLowerCase();
+    const isDashboardPage = ("{{ page }}" || "").toLowerCase() === "dashboard" || _pathNow === "/" || _pathNow === "/dashboard";
     if (isDashboardPage) {
       document.querySelectorAll("#ibsaDashMainCards, #ibsaDashNotifCard, .grid-4, .gold-card").forEach((el) => {
         if (el.closest("#calcBox")) return;
@@ -5382,8 +5383,13 @@
     const host = document.querySelector("main, .container, .dashboard-wrap") || document.body;
     Array.from(host.children).forEach((child) => {
       if (child.tagName === "SCRIPT" || child.tagName === "STYLE") return;
-      if (child.classList && (child.classList.contains("nav") || child.querySelector(".nav"))) {
-        child.style.display = "";
+      if (
+        child.id === "ibsaDashMainCards" ||
+        child.id === "ibsaDashNotifCard" ||
+        (child.classList && (child.classList.contains("nav") || child.querySelector(".nav"))) ||
+        (child.querySelector && child.querySelector("#ibsaDashMainCards, #ibsaDashNotifCard"))
+      ) {
+        child.style.display = child.classList && child.classList.contains("grid-4") ? "grid" : "";
         child.style.visibility = "visible";
         child.style.opacity = "1";
         return;
