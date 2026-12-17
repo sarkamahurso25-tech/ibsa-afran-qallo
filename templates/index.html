@@ -942,7 +942,7 @@
       </div>
       {% endif %}
   {% if page == 'login' %}
-  <div id="loginForms" style="display:none;">
+  <div id="loginForms">
 
     <div class="grid-2" style="max-width:860px;margin:16px auto;">
       <div class="gold-cover">
@@ -6074,9 +6074,10 @@
   }
 
   function runAll() {
-    fixLabelsAndTitles();
-    var navEl = moveNavToTop();
-    renderTopKpi(navEl);
+    try { fixLabelsAndTitles(); } catch (e) {}
+    var navEl = null;
+    try { navEl = moveNavToTop(); } catch (e) {}
+    try { renderTopKpi(navEl); } catch (e) {}
   }
 
   if (document.readyState === "loading") {
