@@ -1100,11 +1100,14 @@
     </div>
 
     <div class="card">
-      <h3>{{ t.hist }}</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <h3 style="margin:0;">{{ t.hist }}</h3>
+        <input id="ibsaHistFilterInput" type="text" placeholder="Filter by code / item..." oninput="ibsaFilterStockHist(this.value)" style="max-width:220px;padding:6px 10px;border-radius:8px;" />
+      </div>
       <div style="overflow-x:auto;">
         <table>
           <thead><tr><th>{{ t.time }}</th><th>{{ t.code }}</th><th>{{ t.item_name }}</th><th>{{ t.subject_lbl }}</th><th>+/-</th><th>{{ t.rem_item }}</th></tr></thead>
-          <tbody>
+          <tbody id="ibsaStockHistBody">
             {% for h in db['stock_history'][:25] %}
               <tr>
                 <td class="muted">{{ h['timestamp'] }}</td>
@@ -6095,5 +6098,22 @@
   setTimeout(runAll, 200);
 })();
 </script>
+
+<script>
+function ibsaFilterStockHist(q) {
+  var needle = String(q || "").trim().toLowerCase();
+  var body = document.getElementById("ibsaStockHistBody");
+  if (!body) return;
+  Array.from(body.querySelectorAll("tr")).forEach(function(tr) {
+    if (!needle) {
+      tr.style.display = "";
+      return;
+    }
+    var txt = (tr.textContent || "").toLowerCase();
+    tr.style.display = txt.indexOf(needle) !== -1 ? "" : "none";
+  });
+}
+</script>
+
 </body>
 </html>
