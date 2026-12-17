@@ -1,0 +1,9 @@
+{
+  "name": "Ibsa Afran Qallo",
+  "short_name": "Ibsa Qallo",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#fff8e1",
+  "theme_color": "#d97706",
+  "orientation": "portrait"
+}
