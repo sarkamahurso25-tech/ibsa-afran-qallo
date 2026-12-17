@@ -1869,40 +1869,90 @@ def admin():
 @app.route("/backup", methods=["GET", "POST"])
 @manager_required
 def backup():
+    import tempfile
     db = load_db()
     msg = None
     err = None
+
+    def _atomic_write(target_path, payload):
+        os.makedirs(os.path.dirname(target_path), exist_ok=True)
+        fd, tmp_p = tempfile.mkstemp(prefix=".tmp_bk_", suffix=".json", dir=os.path.dirname(target_path))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(payload, f, indent=2, ensure_ascii=False)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_p, target_path)
+        except Exception:
+            if os.path.exists(tmp_p):
+                try:
+                    os.remove(tmp_p)
+                except OSError:
+                    pass
+            raise
+
+    def _save_pre_restore(current_db):
+        pre_name = f"_pre_restore_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        _atomic_write(os.path.join(DATA_DIR, pre_name), current_db)
+        return pre_name
+
     if request.method == "POST":
         action = request.form.get("action")
         if action == "save_snapshot":
             snap_name = f"_backup_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
-            with open(os.path.join(DATA_DIR, snap_name), "w", encoding="utf-8") as f:
-                json.dump(db, f, indent=2, ensure_ascii=False)
+            _atomic_write(os.path.join(DATA_DIR, snap_name), db)
             msg = f"Backup kuufameera: {snap_name}"
         elif action == "restore_upload":
             up = request.files.get("backup_file")
             if up and up.filename:
                 try:
                     parsed = json.load(up.stream)
-                    if isinstance(parsed, dict) and "items" in parsed and "sales" in parsed:
-                        save_db(parsed)
+                    if isinstance(parsed, dict) and ("items" in parsed or "sales" in parsed or "data" in parsed):
+                        restored_obj = parsed["data"] if ("data" in parsed and isinstance(parsed["data"], dict)) else parsed
+                        pre_name = _save_pre_restore(db)
+                        _atomic_write(os.path.join(DATA_DIR, "_db.json"), restored_obj)
+                        save_db(restored_obj)
                         db = load_db()
-                        msg = "Backup guutummaatti deebifameera (Restore)!"
+                        msg = f"Backup guutummaatti deebifameera! (Pre-restore: {pre_name})"
                     else:
                         err = "Faayilli backup sirrii miti."
                 except Exception as e:
                     err = f"Dogoggora restore: {e}"
+            else:
+                err = "Maaloo faayilii backup (.json) filadhu."
         elif action == "restore_snap":
             sn = os.path.basename(request.form.get("snap_name") or "")
             p = os.path.join(DATA_DIR, sn)
             if sn.endswith(".json") and os.path.exists(p):
-                with open(p, "r", encoding="utf-8") as f:
-                    parsed = json.load(f)
-                save_db(parsed)
-                db = load_db()
-                msg = f"{sn} irraa deebifameera."
+                try:
+                    with open(p, "r", encoding="utf-8") as f:
+                        parsed = json.load(f)
+                    restored_obj = parsed["data"] if (isinstance(parsed, dict) and "data" in parsed and isinstance(parsed["data"], dict)) else parsed
+                    pre_name = _save_pre_restore(db)
+                    _atomic_write(os.path.join(DATA_DIR, "_db.json"), restored_obj)
+                    save_db(restored_obj)
+                    db = load_db()
+                    msg = f"Snapshot {sn} deebifameera! (Pre-restore: {pre_name})"
+                except Exception as e:
+                    err = f"Dogoggora snapshot restore: {e}"
+            else:
+                err = "Snapshot hin argamne."
 
-    snaps = sorted([f for f in os.listdir(DATA_DIR) if f.startswith("_backup_") and f.endswith(".json")], reverse=True)
+    snaps = []
+    if os.path.isdir(DATA_DIR):
+        for fn in sorted(os.listdir(DATA_DIR), reverse=True):
+            if fn.endswith(".json") and (fn.startswith("_backup_") or fn.startswith("_pre_restore_")):
+                fp = os.path.join(DATA_DIR, fn)
+                try:
+                    st = os.stat(fp)
+                    snaps.append({
+                        "name": fn,
+                        "size_kb": round(st.st_size / 1024.0, 1),
+                        "modified": datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M:%S"),
+                    })
+                except OSError:
+                    pass
+
     return render_template("index.html", **ui_context(db, "backup", msg, err, {"snaps": snaps}))
 
 @app.route("/backup/download")
@@ -1915,9 +1965,6 @@ def backup_download():
         mimetype="application/json",
         headers={"Content-Disposition": f"attachment; filename={fname}"},
     )
-
-
-
 
 @app.route("/upload_cover", methods=["GET", "POST"])
 def upload_cover():
